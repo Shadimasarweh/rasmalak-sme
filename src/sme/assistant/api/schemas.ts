@@ -7,6 +7,8 @@ export const messageBody = z.object({
   message: z.string().trim().min(1).max(2000),
   conversation_id: z.string().uuid().nullable().optional(),
   locale: z.enum(['ar', 'en']),
+  /** Asked from a document's screen (AI-02): the answer rests on that document only. */
+  document_id: z.string().uuid().nullable().optional(),
 }).strict();
 
 export type ReplyKind = 'answer' | 'question' | 'greeting' | 'gratitude' | 'out_of_scope' | 'clarify' | 'limitation' | 'no_verified_answer' | 'fallback' | 'learning';

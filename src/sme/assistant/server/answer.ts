@@ -33,7 +33,15 @@ import type { AssistantReply, Awaiting, NextAction, ReplyKind, TurnOutput } from
 // always runs before text reaches the client (step 7). A failing answer gets one retry with its
 // violations listed, then the bilingual fallback.
 
-export interface TurnInput { db: SupabaseClient; org: string; locale: 'ar' | 'en'; message: string; conversationId: string | null; correlationId: string; idem: string }
+export interface TurnInput {
+  db: SupabaseClient; org: string; locale: 'ar' | 'en'; message: string; conversationId: string | null; correlationId: string; idem: string;
+  /** A document the question is about (AI-02); its fields and text are the only evidence. */
+  documentId?: string | null;
+}
+
+// Asked from a document's screen, every question is about that document, except the ones
+// with fixed replies.
+const OUTSIDE_DOCUMENT_SCOPE: AIIntent[] = ['greeting', 'gratitude', 'out_of_scope'];
 
 interface ToolLog { tool: ToolName; denied: boolean; error: boolean; evidence_ids: string[] }
 interface Generated { reply: AssistantReply; validation: ValidationResult[]; model: string }
@@ -110,7 +118,11 @@ export async function answerTurn(input: TurnInput): Promise<TurnOutput> {
   await callRpc(input.db, 'sme_assistant_begin', { p_org: input.org });
 
   const history = input.conversationId ? await loadHistory(input.db, input.org, input.conversationId) : { turns: [], awaiting: null };
-  const classification = classify(input.message, history.awaiting, today);
+  // Only the user's own words are classified: a document's text never chooses an intent or a tool.
+  let classification = classify(input.message, history.awaiting, today);
+  if (input.documentId && !OUTSIDE_DOCUMENT_SCOPE.includes(classification.intent)) {
+    classification = { intent: 'document_question', confidence: 'high', confidenceScore: 0.9, needsClarification: false, matchedRule: 'document_scope' };
+  }
   const ctx: ToolContext = { db: input.db, org: input.org, today, locale: input.locale };
   const toolLog: ToolLog[] = [];
   const evidence: EvidenceItem[] = [];
@@ -137,7 +149,24 @@ export async function answerTurn(input: TurnInput): Promise<TurnOutput> {
     case 'gratitude': outcome = canned(reply('gratitude', T.t('reply.gratitude'))); break;
     case 'out_of_scope': outcome = canned(reply('out_of_scope', T.t('reply.out_of_scope'))); break;
     case 'unclear': outcome = canned(reply('clarify', T.t('reply.clarify'))); break;
-    case 'document_question': outcome = canned(reply('limitation', T.t('reply.document_later'))); break;
+    case 'document_question': {
+      if (!input.documentId) {
+        outcome = canned(reply('limitation', T.t('reply.document_open'), {
+          next_action: { kind: 'open_page', target: '/sme/money/documents', label: T.t('action.open_documents') },
+        }));
+        break;
+      }
+      const toDocument: NextAction = { kind: 'open_page', target: `/sme/money/documents/${input.documentId}`, label: T.t('action.open_document') };
+      const r = await run({ tool: 'get_document', args: { id: input.documentId } });
+      if (!r.evidence.length) {
+        outcome = canned(reply('limitation', T.t(r.denied ? 'reply.tool_denied' : 'reply.document_unavailable')));
+        break;
+      }
+      outcome = await generate();
+      // Whatever the file says, the only step offered is to open the document itself.
+      if (outcome.reply.kind === 'answer') outcome.reply.next_action = toDocument;
+      break;
+    }
 
     case 'calculator_request': {
       const code = CALCULATORS.find(([p]) => p.test(input.message))?.[1];

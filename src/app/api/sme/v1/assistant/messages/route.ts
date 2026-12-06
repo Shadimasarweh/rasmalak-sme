@@ -9,6 +9,9 @@ export const POST = smeRoute(async ({ request, db, correlationId }) => {
   const key = idempotencyKeyFrom(request);
   const input = await parseBody(request, messageBody);
   return {
-    body: await answerTurn({ db, org, locale: input.locale, message: input.message, conversationId: input.conversation_id ?? null, correlationId, idem: key }),
+    body: await answerTurn({
+      db, org, locale: input.locale, message: input.message, conversationId: input.conversation_id ?? null, correlationId, idem: key,
+      documentId: input.document_id ?? null,
+    }),
   };
 });

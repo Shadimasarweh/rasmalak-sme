@@ -190,6 +190,8 @@ begin
     values (b, 'b1000000-0000-4000-b000-0000000000f1', '1.0.0', current_date, repeat('b', 64), '{}', 'request');
   insert into sme_data_requests (org_id, kind, scope, status, hold_reason, requested_by)
     values (b, 'deletion', 'personal', 'on_hold', 'retention_policy_pending', ub);
+  insert into sme_documents (org_id, file_name, storage_path, sha256, mime_type, byte_size, uploaded_by)
+    values (b, 'b-receipt.pdf', b || '/b1000000-0000-4000-b000-0000000000d1/b-receipt.pdf', repeat('b', 64), 'application/pdf', 100, ub);
 end $$;
 
 select is_empty(

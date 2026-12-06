@@ -20,6 +20,8 @@ export interface SmeEventPayloads {
   ObligationConfirmed: { obligationId: string };
   ObligationCompleted: { obligationId: string };
   LessonCompleted: { itemId: string; userId: string };
+  DocumentExtractionRequested: { documentId: string };
+  DocumentReviewed: { documentId: string; outcome: 'confirmed' | 'rejected'; targetKind?: string; targetId?: string | null };
 }
 
 export type SmeEventType = keyof SmeEventPayloads;
@@ -28,7 +30,7 @@ export const SME_EVENT_TYPES = [
   'BusinessProfileUpdated', 'RoleRevoked', 'AccountCreated', 'TransactionPosted', 'TransactionReversed',
   'TransactionClassified', 'ImportParseRequested', 'ImportCommitted', 'InvoiceStatusChanged', 'BillStatusChanged',
   'ScheduledItemChanged', 'ForecastRecalculated', 'RulePublished', 'ApplicabilityEvaluated', 'ObligationCreated',
-  'ObligationConfirmed', 'ObligationCompleted', 'LessonCompleted',
+  'ObligationConfirmed', 'ObligationCompleted', 'LessonCompleted', 'DocumentExtractionRequested', 'DocumentReviewed',
 ] as const satisfies readonly SmeEventType[];
 
 export interface OutboxEvent<T extends SmeEventType = SmeEventType> {

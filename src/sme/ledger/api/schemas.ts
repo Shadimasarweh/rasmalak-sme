@@ -52,6 +52,8 @@ export const postTransactionInput = z.object({
   external_ref: text(120).optional(),
   fx: fxInput.optional(),
   classification: classificationInput.optional(),
+  /** A confirmed document this transaction comes from (W3b-09); its confirmed total must match. */
+  document_id: uuid.optional(),
 });
 
 export const reverseInput = z.object({ reason: text(500).min(1) });

@@ -10,7 +10,7 @@
 import type { AIIntent } from '../types';
 import type { EvidenceItem } from '../context/sliceTypes';
 
-export type AgentId = 'assistant' | 'policy' | 'deal_scoring' | 'report_generator' | 'sales_advisor';
+export type AgentId = 'assistant' | 'policy' | 'deal_scoring' | 'report_generator' | 'sales_advisor' | 'document_extractor';
 
 export interface AgentPromptParams {
   language: 'ar' | 'en';

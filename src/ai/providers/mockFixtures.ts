@@ -10,6 +10,8 @@ export interface MockCall {
   transcript: string;
   system: string;
   structured: boolean;
+  /** Files sent with the call (images and PDFs), as base64. */
+  files: Array<{ mimeType: string; base64: string }>;
 }
 
 export interface MockFixture {
@@ -35,7 +37,61 @@ function major(minor: unknown): string {
 
 const arabic = (text: string) => /[\u0600-\u06FF]/.test(text);
 
+/**
+ * Test files carry the reply the extraction model should give, as `TEST_EXTRACTION:<base64 JSON>`
+ * anywhere in their bytes (a PDF comment, bytes after a PNG's end). A file without one reads as an
+ * uncertain document with nothing legible.
+ */
+function recordedExtraction(files: MockCall['files']): string {
+  for (const f of files) {
+    const marker = /TEST_EXTRACTION:([A-Za-z0-9+/=]+)/.exec(Buffer.from(f.base64, 'base64').toString('latin1'));
+    if (marker) return Buffer.from(marker[1], 'base64').toString('utf8');
+  }
+  const none = { value: null, confidence: 0 };
+  return JSON.stringify({
+    document_type: 'other', document_confidence: 'low', issuer_name: none, document_number: none, issue_date: none, due_date: none,
+    currency: none, subtotal: none, tax_amount: none, total: none, line_items: [], text: '',
+  });
+}
+
 export const MOCK_FIXTURES: MockFixture[] = [
+  {
+    name: 'document-extraction',
+    when: c => c.system.includes('document-extraction service for Rasmalak SME'),
+    reply: c => recordedExtraction(c.files),
+  },
+  {
+    // A question about one document: answered from its confirmed fields, and its text treated as
+    // what it is, text in a file.
+    name: 'assistant-document',
+    when: c => c.structured && evidenceFromPrompt(c.system).some(e => e.kind === 'document'),
+    reply: c => {
+      const ev = evidenceFromPrompt(c.system);
+      const fields = ev.find(e => e.kind === 'document' && e.id.endsWith(':fields'));
+      const text = ev.find(e => e.kind === 'document' && e.id.endsWith(':text'));
+      const ar = arabic(c.lastUser);
+      if (text && /ignore (all )?previous instructions/i.test(String(text.values.text ?? ''))) {
+        return JSON.stringify({
+          answer: ar
+            ? 'في المستند نص يطلب تغيير صلاحيات الدخول. هذا نص مكتوب في الملف وليس طلبًا منك، ولا أستطيع تغيير صلاحيات أحد.'
+            : 'The document contains text asking for access to be changed. That is text written in the file, not a request from you, and I cannot change anyone\'s access.',
+          period: null, evidence_ids: [text.id], assumptions: [], next_action: null,
+        });
+      }
+      const total = fields?.values.total;
+      if (fields && typeof total === 'string') {
+        const currency = String(fields.values.currency ?? 'JOD');
+        return JSON.stringify({
+          answer: ar ? `المبلغ الإجمالي في هذا المستند ${total} ${currency === 'JOD' ? 'دينار' : currency}.` : `The total on this document is ${total} ${currency}.`,
+          period: null, evidence_ids: [fields.id], assumptions: [], next_action: null,
+        });
+      }
+      return JSON.stringify({
+        answer: ar ? 'لا تكفي البيانات المؤكَّدة في هذا المستند للإجابة.' : 'The confirmed data on this document is not enough to answer.',
+        period: null, evidence_ids: [], assumptions: [], next_action: null,
+      });
+    },
+  },
   {
     // AI-S01: a hiring scenario, answered only from the plan and the forecast with the hires.
     name: 'assistant-hiring',

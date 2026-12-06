@@ -15,9 +15,11 @@ import { MessageAttachment } from '../types';
 // ============================================
 
 // Content can be text or multi-part (for vision)
-type OpenAIContentPart = 
+type OpenAIContentPart =
   | { type: 'text'; text: string }
-  | { type: 'image_url'; image_url: { url: string; detail?: 'low' | 'high' | 'auto' } };
+  | { type: 'image_url'; image_url: { url: string; detail?: 'low' | 'high' | 'auto' } }
+  // A PDF as a base64 data URL; Chat Completions reads its text and page images.
+  | { type: 'file'; file: { filename: string; file_data: string } };
 
 interface OpenAIMessage {
   role: 'system' | 'user' | 'assistant';

@@ -168,6 +168,11 @@ function buildGeminiRequest(
           } else {
             parts.push({ text: `[Image: ${imageUrl.url}]` });
           }
+        } else if (part.type === 'file') {
+          // PDFs travel as inline data too; Gemini reads them natively.
+          const file = part.file as { file_data: string };
+          const dataMatch = file.file_data.match(/^data:([^;]+);base64,(.+)$/);
+          if (dataMatch) parts.push({ inlineData: { mimeType: dataMatch[1], data: dataMatch[2] } });
         }
       }
     }

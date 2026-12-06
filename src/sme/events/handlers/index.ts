@@ -4,6 +4,7 @@ import { handleForecastInputChanged } from '@/sme/forecast/server/handler';
 import { handleActionInputChanged } from '@/sme/actions/server/handler';
 import { handleKpiInputChanged } from '@/sme/kpi/server/handler';
 import { handleProfileChangedForApplicability, handleRulePublished } from '@/sme/compliance/server/handler';
+import { handleDocumentExtractionRequested } from '@/sme/documents/server/extractHandler';
 
 export type EventHandler = (event: OutboxEvent) => Promise<void>;
 
@@ -42,4 +43,6 @@ export const EVENT_HANDLERS: Record<SmeEventType, EventHandler> = {
   ObligationConfirmed: acknowledge,
   ObligationCompleted: acknowledge,
   LessonCompleted: acknowledge,
+  DocumentExtractionRequested: event => handleDocumentExtractionRequested(event),
+  DocumentReviewed: acknowledge,
 };
