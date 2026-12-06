@@ -44,6 +44,8 @@ jobs:
       TEST_INVITEE_EMAIL: join.me@example.test
       TEST_INVITEE_PASSWORD: Passw0rd!local
       BASE_URL: http://localhost:3000
+      # Recorded answers instead of a real model, so the assistant's tests are deterministic.
+      AI_PROVIDER: mock
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

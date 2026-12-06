@@ -1,58 +1,37 @@
 /**
  * Agent System Types
  * ==================
- * Defines the contract all domain agents must implement.
- * Agents are prompt template modules, not separate LLM invocations.
- * The orchestrator picks one agent per request and composes a single call.
+ * The contract every agent implements. Agents are prompt templates, not separate LLM invocations:
+ * the caller picks one agent per request and makes one call. Ported from consumer main @720f174;
+ * the consumer's memory fields, deterministic layer and context slices are replaced by evidence
+ * (playbook Appendix B.5).
  */
 
-import type { AIIntent, UserFinancialContext } from '../types';
-import type { UserSemanticState } from '../memory/types';
-import type { DeterministicOutputs } from '../deterministic';
-import type { ContextSliceType } from '../context/sliceTypes';
+import type { AIIntent } from '../types';
+import type { EvidenceItem } from '../context/sliceTypes';
 
-export type AgentId =
-  | 'profile'
-  | 'insight'
-  | 'recommendation'
-  | 'policy'
-  | 'chat';
+export type AgentId = 'assistant' | 'policy' | 'deal_scoring' | 'report_generator' | 'sales_advisor';
 
 export interface AgentPromptParams {
   language: 'ar' | 'en';
-  contextSlices: FinancialContextSlice[];
-  memoryFields: Partial<UserSemanticState>;
-  deterministic: DeterministicOutputs | null;
+  /** Data the answer may rest on; rendered as a delimited block declared to be data. */
+  evidence: EvidenceItem[];
   userMessage: string;
   conversationHistory: Array<{ role: 'user' | 'assistant'; content: string }>;
-}
-
-export interface FinancialContextSlice {
-  type: ContextSliceType;
-  content: string;
-  tokenEstimate: number;
+  /** What the answer is about, shown back to the user (organization and period). */
+  scope?: { organization: string; period?: string };
 }
 
 export interface AgentDefinition {
   id: AgentId;
   name: string;
   description: string;
-  /** Intents this agent can handle. */
+  /** Intents this agent can handle; empty for agents only server tasks call. */
   supportedIntents: AIIntent[];
-  /** Memory fields this agent needs injected into its prompt. */
-  requiredMemoryFields: (keyof UserSemanticState)[];
-  /** Financial context slices this agent needs. */
-  requiredContextSlices: ContextSliceType[];
-  /** Whether deterministic computations must run before this agent. */
-  needsDeterministicLayer: boolean;
   /** Builds the system prompt for this agent's LLM call. */
   systemPromptBuilder: (params: AgentPromptParams) => string;
   /** JSON schema for structured output (null = free-text). */
   outputSchema: Record<string, unknown> | null;
   /** Max tokens this agent should consume from the context window. */
   maxContextTokens: number;
-  /** Whether this agent can write to memory. */
-  canWriteMemory: boolean;
-  /** Memory fields this agent is authorized to write. */
-  writableMemoryFields: (keyof UserSemanticState)[];
 }

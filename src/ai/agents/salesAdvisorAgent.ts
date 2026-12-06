@@ -14,25 +14,14 @@
 import type { AgentDefinition, AgentPromptParams } from './types';
 import type { AIIntent } from '../types';
 
-const SUPPORTED_INTENTS: AIIntent[] = [
-  'analyze_spending',  // Reused for deal value analysis
-  'predict_end_of_month',  // Pipeline forecasting
-  'simulate_scenario',  // Deal scenario planning
-  'explain_concept',  // Sales methodology
-  'greeting',
-  'unclear',
-];
+// Called by server tasks (cron jobs), never routed to by intent.
+const SUPPORTED_INTENTS: AIIntent[] = [];
 
 export const salesAdvisorAgent: AgentDefinition = {
-  id: 'chat' as AgentDefinition['id'],  // Routes through chat ID since AgentId union is closed
+  id: 'sales_advisor',
   name: 'Sales Advisor',
   description: 'AI sales advisor for pipeline management and deal coaching',
   supportedIntents: SUPPORTED_INTENTS,
-  requiredMemoryFields: [],
-  requiredContextSlices: [],
-  needsDeterministicLayer: false,
-  canWriteMemory: false,
-  writableMemoryFields: [],
   outputSchema: null,
   maxContextTokens: 3000,
 

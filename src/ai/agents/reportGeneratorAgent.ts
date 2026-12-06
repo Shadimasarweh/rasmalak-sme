@@ -11,20 +11,14 @@
 import type { AgentDefinition, AgentPromptParams } from './types';
 import type { AIIntent } from '../types';
 
-const SUPPORTED_INTENTS: AIIntent[] = [
-  'analyze_spending',
-];
+// Called by server tasks (cron jobs), never routed to by intent.
+const SUPPORTED_INTENTS: AIIntent[] = [];
 
 export const reportGeneratorAgent: AgentDefinition = {
-  id: 'chat' as AgentDefinition['id'],
+  id: 'report_generator',
   name: 'Report Generator',
   description: 'Generates natural language pipeline health reports for managers and reps',
   supportedIntents: SUPPORTED_INTENTS,
-  requiredMemoryFields: [],
-  requiredContextSlices: [],
-  needsDeterministicLayer: false,
-  canWriteMemory: false,
-  writableMemoryFields: [],
   maxContextTokens: 3000,
   outputSchema: null,
 

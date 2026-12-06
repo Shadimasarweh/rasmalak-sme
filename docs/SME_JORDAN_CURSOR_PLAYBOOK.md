@@ -1357,6 +1357,8 @@ alter table legal_rule_versions add constraint legal_rule_versions_no_overlap
 
 **Do**
 1. **Port the AI kernel** from the donor (Appendix B.5) into `src/ai/`, replacing the April copy. Re-wire the CRM agents kept in W0-02 (`dealScoringAgent`, `reportGeneratorAgent`, `salesAdvisorAgent`) onto the ported types. Cut the consumer seams listed in Appendix B.5 and replace each with the SME module named there. Then delete anything unreachable.
+
+   *As built (#19, W3b-07a):* W3b-07 lands in three stacked PRs: the kernel (this step and step 11), the assistant backend (steps 2–9) and the screens with the pilot scenarios (step 10 and the acceptance). The kernel keeps the donor's providers, reasoning stripper, guardrails, token budget and agent contract; personal-finance context, memory and the consumer chat flow are replaced by evidence (`EvidenceItem`), the SME assistant agent and its strict answer schema, and `orchestrator.complete()`. Every port is in `docs/PORTED_FROM_CONSUMER.md`.
 2. Tables (migration `…_assistant.sql`): `ai_conversations (id, org_id, user_id, title, created_at)`, `ai_messages (id, conversation_id, role, content_redacted, created_at)`, `ai_answer_traces (id, org_id, user_id, conversation_id, intent, intent_confidence, tool_calls jsonb, evidence_ids text[], citations jsonb, validation jsonb, model, latency_ms, redaction_log jsonb, retention_class, created_at)` and `sme_rate_limits (subject, window_start, count, primary key (subject, window_start))`. RLS: a user reads only their own conversations and messages; owners read traces (`sme.audit.read`); **there is no staff policy** (platform support has no default access to prompts or documents, §7).
 3. Pipeline `src/sme/assistant/server/answer.ts`, following blueprint §7 steps 1–6:
 

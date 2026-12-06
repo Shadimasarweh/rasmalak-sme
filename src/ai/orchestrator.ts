@@ -1,13 +1,16 @@
 /**
  * The single entry point for LLM calls (CLAUDE.md rule 3, playbook R14).
  *
- * Nothing outside src/ai/ imports a provider; ESLint enforces it. This module currently serves
- * server tasks (cron jobs). The conversational assistant is rebuilt on top of it in W3b-07.
+ * Nothing outside src/ai/ imports a provider; ESLint enforces it. It serves the CRM's server
+ * tasks (cron jobs) and, through complete(), the SME assistant (src/sme/assistant), which
+ * classifies, retrieves evidence and validates around the one call made here.
  */
 import 'server-only';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { AI_CONFIG } from './config';
+import { AI_CONFIG, isProviderConfigured } from './config';
+import { stripReasoning } from './postprocess/stripReasoning';
+import type { ComposedPrompt } from './orchestrator/promptComposer';
 import { dealScoringAgent, buildDealScoringContext } from './agents/dealScoringAgent';
 import { reportGeneratorAgent, buildManagerReportContext, buildRepBriefContext } from './agents/reportGeneratorAgent';
 import type { AgentDefinition } from './agents/types';
@@ -58,7 +61,7 @@ const SERVER_TASK_TIMEOUT_MS = 45_000;
 const MAX_TOKENS: Record<ServerTask, number> = { deal_scoring: 500, report_generation: 1000 };
 
 function promptParams(language: 'ar' | 'en'): Parameters<AgentDefinition['systemPromptBuilder']>[0] {
-  return { language, contextSlices: [], memoryFields: {}, deterministic: null, userMessage: '', conversationHistory: [] };
+  return { language, evidence: [], userMessage: '', conversationHistory: [] };
 }
 
 function buildPrompt<T extends ServerTask>(req: ServerTaskRequest<T>): { system: string; user: string } {
@@ -86,22 +89,20 @@ function parseOutput<T extends ServerTask>(task: T, text: string): ServerTaskOut
   return parsed.success ? (parsed.data as ServerTaskOutputs[T]) : null;
 }
 
-async function callProvider(system: string, user: string, maxTokens: number): Promise<{ ok: true; text: string } | { ok: false }> {
-  const messages = [
-    { role: 'system' as const, content: system },
-    { role: 'user' as const, content: user },
-  ];
-  const options = { max_tokens: maxTokens };
-  const result = AI_CONFIG.provider === 'gemini'
-    ? await (await import('./providers/gemini')).sendChatCompletion(messages, options)
-    : await (await import('./providers/openai')).sendChatCompletion(messages, options);
-  return result.success ? { ok: true, text: result.content } : { ok: false };
+type ProviderMessage = { role: 'system' | 'user' | 'assistant'; content: string };
+type ProviderOptions = { max_tokens?: number; model?: string; responseSchema?: { name: string; schema: Record<string, unknown> }; thinkingBudget?: number };
+
+async function send(messages: ProviderMessage[], options: ProviderOptions): Promise<{ ok: true; text: string } | { ok: false }> {
+  const provider = AI_CONFIG.provider === 'mock'
+    ? await import('./providers/mock')
+    : AI_CONFIG.provider === 'gemini' ? await import('./providers/gemini') : await import('./providers/openai');
+  const result = await provider.sendChatCompletion(messages, options);
+  // Thinking models sometimes leak reasoning or step labels; nothing of that reaches a reader.
+  return result.success ? { ok: true, text: stripReasoning(result.content) } : { ok: false };
 }
 
-function hasProviderKey(): boolean {
-  if (AI_CONFIG.provider === 'gemini') return Boolean(process.env.GOOGLE_AI_API_KEY);
-  if (AI_CONFIG.provider === 'openai') return Boolean(process.env.OPENAI_API_KEY);
-  return false;
+async function callProvider(system: string, user: string, maxTokens: number): Promise<{ ok: true; text: string } | { ok: false }> {
+  return send([{ role: 'system', content: system }, { role: 'user', content: user }], { max_tokens: maxTokens });
 }
 
 // Records that a call happened and how it went. Prompt and output text are not stored: they
@@ -129,7 +130,7 @@ export async function completeForServerTask<T extends ServerTask>(req: ServerTas
     return result;
   };
 
-  if (!hasProviderKey()) return finish({ ok: false, reason: 'not_configured' });
+  if (!isProviderConfigured()) return finish({ ok: false, reason: 'not_configured' });
 
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<'timeout'>(resolve => { timer = setTimeout(() => resolve('timeout'), SERVER_TASK_TIMEOUT_MS); });
@@ -146,4 +147,39 @@ export async function completeForServerTask<T extends ServerTask>(req: ServerTas
   }
 }
 
-export const orchestrator = { completeForServerTask };
+// ── The SME assistant's call ────────────────────────────────
+
+export interface CompletionRequest {
+  prompt: ComposedPrompt;
+  /** A strict JSON schema the answer must follow. */
+  schema?: { name: string; schema: Record<string, unknown> };
+  /** The fast model for greetings and simple turns; the primary model otherwise. */
+  tier?: 'primary' | 'flash';
+  maxTokens?: number;
+}
+
+export type CompletionResult = { ok: true; text: string; model: string } | { ok: false; reason: 'not_configured' | 'provider_error' | 'timeout' };
+
+const COMPLETION_TIMEOUT_MS = 45_000;
+
+/** One model call, bounded in time. Validation happens in the caller, before anything is shown. */
+export async function complete(req: CompletionRequest): Promise<CompletionResult> {
+  if (!isProviderConfigured()) return { ok: false, reason: 'not_configured' };
+  const model = req.tier === 'flash' ? AI_CONFIG.flashModel ?? AI_CONFIG.model : AI_CONFIG.model;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<'timeout'>(resolve => { timer = setTimeout(() => resolve('timeout'), COMPLETION_TIMEOUT_MS); });
+  try {
+    const response = await Promise.race([
+      send(req.prompt.messages, { model, max_tokens: req.maxTokens ?? AI_CONFIG.maxTokens, responseSchema: req.schema }),
+      timeout,
+    ]);
+    if (response === 'timeout') return { ok: false, reason: 'timeout' };
+    return response.ok ? { ok: true, text: response.text, model: AI_CONFIG.provider === 'mock' ? 'mock' : model } : { ok: false, reason: 'provider_error' };
+  } catch {
+    return { ok: false, reason: 'provider_error' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export const orchestrator = { completeForServerTask, complete };
