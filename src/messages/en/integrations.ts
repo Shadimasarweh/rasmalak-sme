@@ -5,13 +5,13 @@ export default {
   'service.microsoft_calendar': 'Microsoft Calendar',
   'service.microsoft_calendar.desc': 'Sync meetings and calls with Outlook Calendar',
   'service.teams': 'Microsoft Teams',
-  'service.teams.desc': 'Auto-log Teams calls to CRM contacts',
+  'service.teams.desc': 'Auto-log Teams calls to your contacts',
   'service.gmail': 'Gmail',
-  'service.gmail.desc': 'Sync emails and send from CRM',
+  'service.gmail.desc': 'Sync emails and send them from Rasmalak SME',
   'service.outlook': 'Outlook',
-  'service.outlook.desc': 'Sync emails and send from CRM',
+  'service.outlook.desc': 'Sync emails and send them from Rasmalak SME',
   'service.slack': 'Slack',
-  'service.slack.desc': 'CRM notifications in Slack channels',
+  'service.slack.desc': 'Rasmalak SME notifications in Slack channels',
   'service.zoom': 'Zoom',
   'service.zoom.desc': 'Auto-log Zoom meetings to contacts',
 
@@ -31,11 +31,11 @@ export default {
 
   // Privacy preview
   'privacy.title': 'Privacy Preview',
-  'privacy.matched': '{count} events match your CRM contacts',
+  'privacy.matched': '{count} events match your contacts',
   'privacy.unmatched': '{count} personal events will NOT be synced',
   'privacy.confirm': 'Confirm & Start Syncing',
   'privacy.cancel': 'Cancel',
-  'privacy.explanation': 'Only events involving your CRM contacts will be synced. Personal events stay private.',
+  'privacy.explanation': 'Only events involving your contacts will be synced. Personal events stay private.',
 
   // Sync
   'sync.lastSynced': 'Last synced',
@@ -58,7 +58,7 @@ export default {
   'tracking.clickTracking': 'Click Tracking',
   'tracking.enable': 'Enable',
   'tracking.disable': 'Disable',
-  'tracking.note': 'When enabled, a tracking pixel is added to emails sent from CRM.',
+  'tracking.note': 'When enabled, a tracking pixel is added to emails sent from Rasmalak SME.',
 
   // Connection card
   'card.connectedAs': 'Connected as',

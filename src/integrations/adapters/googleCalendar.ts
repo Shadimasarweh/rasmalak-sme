@@ -179,7 +179,7 @@ export const googleCalendarAdapter: IntegrationAdapter = {
       body: JSON.stringify({
         id: channelId,
         type: 'web_hook',
-        address: `${process.env.NEXT_PUBLIC_APP_URL || 'https://crm.rasmalak.com'}/api/webhooks/google`,
+        address: `${process.env.NEXT_PUBLIC_APP_URL || 'https://www.rasmalaksme.com'}/api/webhooks/google`,
         expiration,
         token: channelId,
       }),

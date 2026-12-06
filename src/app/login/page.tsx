@@ -115,7 +115,7 @@ export default function LoginPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
             </svg>
           </div>
-          <span className="text-[#FFFFFF] font-semibold text-lg">Rasmalak AI</span>
+          <span className="text-[#FFFFFF] font-semibold text-lg">Rasmalak SME</span>
         </div>
 
         {/* 3D Visual Placeholder - Abstract shapes */}
@@ -154,7 +154,7 @@ export default function LoginPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
               </svg>
             </div>
-            <span className="font-semibold text-lg" style={{ color: 'var(--color-text-primary)' }}>Rasmalak AI</span>
+            <span className="font-semibold text-lg" style={{ color: 'var(--color-text-primary)' }}>Rasmalak SME</span>
           </div>
 
           {/* Welcome Text */}

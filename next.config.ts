@@ -10,6 +10,14 @@ const withPWA = withPWAInit({
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  async redirects() {
+    return [
+      // Addresses from before the rename to Rasmalak SME (6 Dec 2026) keep working.
+      { source: '/crm', destination: '/sme/pipeline', permanent: true },
+      { source: '/crm/:path*', destination: '/sme/:path*', permanent: true },
+      { source: '/sme', destination: '/sme/dashboard', permanent: false },
+    ];
+  },
   webpack: (config, { dev }) => {
     if (dev) {
       config.watchOptions = {

@@ -23,7 +23,7 @@ export default {
 
   // Setup
   'setup.title': 'Connect WhatsApp Business',
-  'setup.desc': 'Connect your Meta Business account to send and receive WhatsApp messages from your CRM.',
+  'setup.desc': 'Connect your Meta Business account to send and receive WhatsApp messages from Rasmalak SME.',
   'setup.requirements': 'Requirements:',
   'setup.req1': 'Meta Business verified account',
   'setup.req2': 'WhatsApp Business API access',

@@ -38,7 +38,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(async ({ page }) => {
   await forceEnglish({ page });
   await signIn(page, process.env.TEST_EMAIL!, process.env.TEST_PASSWORD!);
-  await page.waitForURL(/\/crm\/dashboard/, { timeout: 15_000 });
+  await page.waitForURL(/\/sme\/dashboard/, { timeout: 15_000 });
 });
 
 async function balance(accountId: string) {
@@ -58,7 +58,7 @@ async function createAccount(page: Page, request: APIRequestContext, label: stri
 }
 
 async function chooseFile(page: Page, accountId: string, file: Parameters<Page['setInputFiles']>[1]) {
-  await page.goto(`/crm/money/transactions/import?account=${accountId}`);
+  await page.goto(`/sme/money/transactions/import?account=${accountId}`);
   await expect(page.getByRole('heading', { name: 'Import a bank statement' })).toBeVisible({ timeout: 15_000 });
   await page.getByLabel('Statement file (CSV or XLSX)').setInputFiles(file);
   await expect(page.getByLabel('Date column')).toHaveValue('0');
@@ -70,7 +70,7 @@ async function chooseFile(page: Page, accountId: string, file: Parameters<Page['
 
 async function uploadAndReview(page: Page): Promise<string> {
   await page.getByRole('button', { name: 'Upload and read the file' }).click();
-  await page.waitForURL(/\/crm\/money\/transactions\/import\/[0-9a-f-]{36}$/, { timeout: 15_000 });
+  await page.waitForURL(/\/sme\/money\/transactions\/import\/[0-9a-f-]{36}$/, { timeout: 15_000 });
   return page.url().split('/').pop()!;
 }
 

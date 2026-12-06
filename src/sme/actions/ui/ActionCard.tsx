@@ -105,7 +105,7 @@ export function ActionCard({ orgId, action, categories, onChanged, lessonSlug }:
             )}
           </>
         )}
-        {action.crm_task_id && <Link href="/crm/tasks" style={{ ...muted, color: 'var(--ds-primary)' }}>{A.t('actions.task.added')}</Link>}
+        {action.crm_task_id && <Link href="/sme/tasks" style={{ ...muted, color: 'var(--ds-primary)' }}>{A.t('actions.task.added')}</Link>}
         {!open && action.decision_reason !== 'condition_cleared' && (
           <button type="button" style={small} disabled={busy} onClick={() => void decide('reopen')}>{A.t('actions.reopen')}</button>
         )}

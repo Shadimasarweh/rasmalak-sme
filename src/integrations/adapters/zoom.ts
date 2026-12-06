@@ -21,7 +21,7 @@ export const zoomAdapter: IntegrationAdapter = {
     const params = new URLSearchParams({
       response_type: 'code',
       client_id: process.env.ZOOM_CLIENT_ID || '',
-      redirect_uri: process.env.ZOOM_REDIRECT_URI || process.env.GOOGLE_REDIRECT_URI || 'https://crm.rasmalak.com/api/integrations/callback',
+      redirect_uri: process.env.ZOOM_REDIRECT_URI || process.env.GOOGLE_REDIRECT_URI || 'https://www.rasmalaksme.com/api/integrations/callback',
       state: JSON.stringify(state),
     });
     return `${AUTH_URL}/authorize?${params}`;
@@ -92,7 +92,7 @@ export const zoomAdapter: IntegrationAdapter = {
     }));
   },
 
-  async pushEvent(): Promise<string> { throw new Error('Zoom meetings are created via Zoom, not CRM'); },
+  async pushEvent(): Promise<string> { throw new Error('Zoom meetings are created via Zoom, not Rasmalak SME'); },
   async updateEvent(): Promise<void> {},
   async deleteEvent(): Promise<void> {},
   async registerWebhook(): Promise<{ webhookId: string; expires: Date }> {

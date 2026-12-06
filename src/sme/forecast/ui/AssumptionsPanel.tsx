@@ -79,7 +79,7 @@ export function UncertainPanel({ result }: { result: Wire<ForecastResult> }) {
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '13px' }}>
         {result.uncertainReceivables.map(r => (
           <li key={r.id} style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 10px', alignItems: 'center' }}>
-            <Link href={`/crm/money/receivables/${r.id}`} style={{ color: 'var(--ds-primary)' }}>{r.number}</Link>
+            <Link href={`/sme/money/receivables/${r.id}`} style={{ color: 'var(--ds-primary)' }}>{r.number}</Link>
             <span style={{ flex: '1 1 120px' }}>{r.partyName}</span>
             <span style={muted}>{F.t('forecast.uncertain.overdue', { days: F.number(r.daysOverdue) })}</span>
             <span style={{ fontVariantNumeric: 'tabular-nums' }}>{F.jod(r.outstandingMinor)}</span>

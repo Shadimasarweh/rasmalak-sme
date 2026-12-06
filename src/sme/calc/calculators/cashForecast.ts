@@ -23,6 +23,6 @@ export const cashForecast = defineCalculator<Input>({
   input,
   example: {},
   fields: [],
-  screen: '/crm/money/forecast',
+  screen: '/sme/money/forecast',
   compute,
 });

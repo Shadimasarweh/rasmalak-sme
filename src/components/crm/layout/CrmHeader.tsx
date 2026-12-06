@@ -63,11 +63,11 @@ export function CrmHeader({ onMenuToggle }: CrmHeaderProps) {
     setShowNotifs(false);
     if (notif.entityType && notif.entityId) {
       const routes: Record<string, string> = {
-        deal: '/crm/deals',
-        contact: '/crm/contacts',
-        task: '/crm/tasks',
+        deal: '/sme/deals',
+        contact: '/sme/contacts',
+        task: '/sme/tasks',
       };
-      const base = routes[notif.entityType] || '/crm';
+      const base = routes[notif.entityType] || '/sme/pipeline';
       router.push(`${base}/${notif.entityId}`);
     }
   };

@@ -115,7 +115,7 @@ function AccountList({ items }: { items: AccountSummary[] }) {
               {a.hasEstimatedOpening && <Chip tone="warning">{L.t('sme.money.accounts.estimateChip')}</Chip>}
               {a.status === 'archived' && <Chip tone="info">{L.t('sme.money.accounts.archived')}</Chip>}
             </div>
-            <Link href={`/crm/money/transactions?account=${a.id}`} style={{ fontSize: '13px', color: 'var(--ds-primary)', fontWeight: 500, marginTop: 'auto' }}>
+            <Link href={`/sme/money/transactions?account=${a.id}`} style={{ fontSize: '13px', color: 'var(--ds-primary)', fontWeight: 500, marginTop: 'auto' }}>
               {L.t('sme.money.accounts.viewTransactions')}
             </Link>
           </li>

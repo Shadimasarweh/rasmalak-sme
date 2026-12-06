@@ -36,7 +36,7 @@ test('a draft is sent only after a person approves it', async ({ page, request }
   await request.get('/api/automation/scheduled', { headers: { Authorization: `Bearer ${process.env.CRON_SECRET}` } });
   expect(await status(slackId)).toBe('draft');
 
-  await page.goto('/crm/automation');
+  await page.goto('/sme/automation');
   await page.getByRole('button', { name: 'Outbox' }).click();
   const slackRow = page.getByRole('listitem').filter({ hasText: 'Overdue invoice reminder (e2e)' });
   await expect(slackRow).toBeVisible({ timeout: 15_000 });

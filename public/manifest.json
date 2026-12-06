@@ -1,8 +1,8 @@
 {
-  "name": "Rasmalak CRM",
-  "short_name": "Rasmalak CRM",
-  "description": "إدارة العملاء والمبيعات والأعمال للشركات الصغيرة",
-  "start_url": "/crm/dashboard",
+  "name": "Rasmalak SME",
+  "short_name": "Rasmalak SME",
+  "description": "المال والمبيعات والأدوات والتعلّم للشركات الصغيرة في الأردن",
+  "start_url": "/sme/dashboard",
   "display": "standalone",
   "background_color": "#F5F0EB",
   "theme_color": "#2D6A4F",

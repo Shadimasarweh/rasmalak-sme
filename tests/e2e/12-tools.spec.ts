@@ -8,7 +8,7 @@ import { forceEnglish } from './helpers';
 test.beforeEach(forceEnglish);
 
 test('CAL-S01: price a service', async ({ page }) => {
-  await page.goto('/crm/tools');
+  await page.goto('/sme/tools');
   await expect(page.getByRole('heading', { name: 'Tools', exact: true })).toBeVisible({ timeout: 15_000 });
   await page.getByRole('link', { name: /Service hourly rate/ }).click();
 
@@ -32,11 +32,11 @@ test('CAL-S01: price a service', async ({ page }) => {
   await page.getByLabel('Scenario name').fill(name);
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Saved.' })).toBeVisible();
-  await page.goto('/crm/tools/saved');
+  await page.goto('/sme/tools/saved');
   await expect(page.getByText(name)).toBeVisible();
 });
 
 test('regulated tools fail closed without a reviewed rate', async ({ page }) => {
-  await page.goto('/crm/tools/employee_cost');
+  await page.goto('/sme/tools/employee_cost');
   await expect(page.getByText('The Jordanian rates this tool needs have not been reviewed yet', { exact: false })).toBeVisible({ timeout: 15_000 });
 });

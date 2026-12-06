@@ -31,7 +31,7 @@ export function CalculatorPage() {
   if (!calc) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-        <PageHeader title={T.t('tools.title')} back={{ href: '/crm/tools', label: T.t('tools.back') }} />
+        <PageHeader title={T.t('tools.title')} back={{ href: '/sme/tools', label: T.t('tools.back') }} />
         <DataState state="empty" message={T.t('tools.error.unknown_calculator')} />
       </div>
     );
@@ -165,7 +165,7 @@ function Calculator({ calc }: { calc: RegisteredCalculator }) {
   const returnTo = safeReturnPath(search.get('return'));
   const back = returnTo
     ? { href: returnTo, label: T.t(fromLesson ? 'tools.fromLesson.back' : 'learn.link.back') }
-    : { href: '/crm/tools', label: T.t('tools.back') };
+    : { href: '/sme/tools', label: T.t('tools.back') };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
@@ -226,7 +226,7 @@ function Calculator({ calc }: { calc: RegisteredCalculator }) {
                         <FormError message={saveError} />
                         {saveState === 'saved' && (
                           <p role="status" style={{ fontSize: '13px', margin: 0 }}>
-                            {T.t('tools.save.done')} <Link href="/crm/tools/saved" style={{ color: 'var(--ds-primary)' }}>{T.t('tools.save.view')}</Link>
+                            {T.t('tools.save.done')} <Link href="/sme/tools/saved" style={{ color: 'var(--ds-primary)' }}>{T.t('tools.save.view')}</Link>
                           </p>
                         )}
                       </>

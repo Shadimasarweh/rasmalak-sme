@@ -37,7 +37,7 @@ export function CompanyDetail({ companyId }: { companyId: string }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-      <PageHeader back={{ href: '/crm/companies', label: t('crm.company.back') }} title={isAr ? company.nameAr || company.name : company.name} />
+      <PageHeader back={{ href: '/sme/companies', label: t('crm.company.back') }} title={isAr ? company.nameAr || company.name : company.name} />
       <div role="tablist" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
         {tabs.map(x => (
           <button key={x.key} role="tab" type="button" aria-selected={tab === x.key} onClick={() => setTab(x.key)}
@@ -71,7 +71,7 @@ export function CompanyDetail({ companyId }: { companyId: string }) {
           people.length === 0 ? <p style={{ margin: 0, fontSize: '13px', color: 'var(--ds-text-muted)' }}>{t('crm.company.noContacts')}</p> : (
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {people.map(p => (
-                <li key={p.id}><Link href={`/crm/contacts/${p.id}`} style={{ color: 'var(--ds-primary)', fontSize: '14px' }}>
+                <li key={p.id}><Link href={`/sme/contacts/${p.id}`} style={{ color: 'var(--ds-primary)', fontSize: '14px' }}>
                   {isAr ? [p.firstNameAr || p.firstName, p.lastNameAr || p.lastName].filter(Boolean).join(' ') : [p.firstName, p.lastName].filter(Boolean).join(' ')}
                 </Link></li>
               ))}

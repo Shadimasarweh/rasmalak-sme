@@ -56,7 +56,7 @@ export default function IntegrationsPage() {
         {t('integrations.action.configure', 'Integrations')}
       </h1>
       <p style={{ fontSize: '13px', color: 'var(--ds-text-muted)', marginBottom: '1.5rem' }}>
-        {intl.locale.startsWith('ar') ? 'ربط خدماتك الخارجية بنظام إدارة العملاء' : 'Connect your external services to CRM'}
+        {intl.locale.startsWith('ar') ? 'اربط خدماتك الخارجية بـ Rasmalak SME' : 'Connect your external services to Rasmalak SME'}
       </p>
 
       {loading ? (

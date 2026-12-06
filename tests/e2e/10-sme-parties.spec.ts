@@ -13,13 +13,13 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(async ({ page }) => {
   await forceEnglish({ page });
   await signIn(page, process.env.TEST_EMAIL!, process.env.TEST_PASSWORD!);
-  await page.waitForURL(/\/crm\/dashboard/, { timeout: 15_000 });
+  await page.waitForURL(/\/sme\/dashboard/, { timeout: 15_000 });
 });
 
 test('a supplier with a masked tax number', async ({ page }) => {
   test.skip(!KEY, 'Needs the local seed and service key');
   const name = `E2E Supplier ${Date.now().toString(36)}`;
-  await page.goto('/crm/companies');
+  await page.goto('/sme/companies');
   await expect(page.getByRole('heading', { name: 'Companies' })).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: 'Add company' }).click();
   const form = page.locator('form[aria-labelledby="add-company-title"]');

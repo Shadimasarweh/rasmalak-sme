@@ -27,7 +27,7 @@ interface NavItem {
   labelKey: string;
   labelDefault: string;
   permission?: keyof CrmPermissions;
-  /** Exact match only (the pipeline lives at /crm, a prefix of every page). */
+  /** Exact match only (a parent path would match every page below it). */
   exact?: boolean;
   /** Platform staff only (content review). */
   staffOnly?: boolean;
@@ -35,56 +35,56 @@ interface NavItem {
 interface NavGroup { id: string; labelKey?: string; labelDefault?: string; items: NavItem[] }
 
 const SALES_ITEMS: NavItem[] = [
-  { id: 'pipeline', path: '/crm', icon: Kanban, labelKey: 'crm.nav.pipeline', labelDefault: 'Pipeline', exact: true, permission: 'deals.read' },
-  { id: 'contacts', path: '/crm/contacts', icon: Users, labelKey: 'crm.nav.contacts', labelDefault: 'Contacts', permission: 'contacts.read' },
-  { id: 'companies', path: '/crm/companies', icon: Building2, labelKey: 'crm.nav.companies', labelDefault: 'Companies', permission: 'companies.read' },
-  { id: 'deals', path: '/crm/deals', icon: Handshake, labelKey: 'crm.nav.deals', labelDefault: 'Deals', permission: 'deals.read' },
-  { id: 'tasks', path: '/crm/tasks', icon: CheckSquare, labelKey: 'crm.nav.tasks', labelDefault: 'Tasks', permission: 'tasks.read' },
-  { id: 'reports', path: '/crm/reports', icon: BarChart3, labelKey: 'crm.nav.reports', labelDefault: 'Reports', permission: 'reports.view' },
-  { id: 'automation', path: '/crm/automation', icon: Zap, labelKey: 'crm.nav.automation', labelDefault: 'Automation' },
-  { id: 'documents', path: '/crm/documents', icon: FileText, labelKey: 'crm.nav.documents', labelDefault: 'Documents' },
-  { id: 'import', path: '/crm/import', icon: Upload, labelKey: 'crm.nav.import', labelDefault: 'Import Data', permission: 'import.execute' },
+  { id: 'pipeline', path: '/sme/pipeline', icon: Kanban, labelKey: 'crm.nav.pipeline', labelDefault: 'Pipeline', exact: true, permission: 'deals.read' },
+  { id: 'contacts', path: '/sme/contacts', icon: Users, labelKey: 'crm.nav.contacts', labelDefault: 'Contacts', permission: 'contacts.read' },
+  { id: 'companies', path: '/sme/companies', icon: Building2, labelKey: 'crm.nav.companies', labelDefault: 'Companies', permission: 'companies.read' },
+  { id: 'deals', path: '/sme/deals', icon: Handshake, labelKey: 'crm.nav.deals', labelDefault: 'Deals', permission: 'deals.read' },
+  { id: 'tasks', path: '/sme/tasks', icon: CheckSquare, labelKey: 'crm.nav.tasks', labelDefault: 'Tasks', permission: 'tasks.read' },
+  { id: 'reports', path: '/sme/reports', icon: BarChart3, labelKey: 'crm.nav.reports', labelDefault: 'Reports', permission: 'reports.view' },
+  { id: 'automation', path: '/sme/automation', icon: Zap, labelKey: 'crm.nav.automation', labelDefault: 'Automation' },
+  { id: 'documents', path: '/sme/documents', icon: FileText, labelKey: 'crm.nav.documents', labelDefault: 'Documents' },
+  { id: 'import', path: '/sme/import', icon: Upload, labelKey: 'crm.nav.import', labelDefault: 'Import Data', permission: 'import.execute' },
 ];
 
 // Blueprint navigation (§2): Home, Money, Tools and Learn, then the CRM as Sales, then Business settings.
 const SME_GROUPS: NavGroup[] = [
-  { id: 'home', items: [{ id: 'home', path: '/crm/dashboard', icon: Home, labelKey: 'sme.nav.home', labelDefault: 'Home' }] },
+  { id: 'home', items: [{ id: 'home', path: '/sme/dashboard', icon: Home, labelKey: 'sme.nav.home', labelDefault: 'Home' }] },
   {
     id: 'money', labelKey: 'sme.nav.money', labelDefault: 'Money', items: [
-      { id: 'actions', path: '/crm/money/actions', icon: ListChecks, labelKey: 'actions.nav', labelDefault: 'Needs attention', permission: 'sme.ledger.read' },
-      { id: 'accounts', path: '/crm/money/accounts', icon: Landmark, labelKey: 'sme.nav.accounts', labelDefault: 'Accounts', permission: 'sme.ledger.read' },
-      { id: 'transactions', path: '/crm/money/transactions', icon: ArrowLeftRight, labelKey: 'sme.nav.transactions', labelDefault: 'Transactions', permission: 'sme.ledger.read' },
-      { id: 'receivables', path: '/crm/money/receivables', icon: ReceiptText, labelKey: 'sme.nav.receivables', labelDefault: 'Invoice records', permission: 'sme.receivables.read' },
-      { id: 'payables', path: '/crm/money/payables', icon: FileMinus, labelKey: 'sme.nav.payables', labelDefault: 'Bills', permission: 'sme.payables.read' },
-      { id: 'forecast', path: '/crm/money/forecast', icon: ChartLine, labelKey: 'forecast.nav', labelDefault: 'Cash forecast', permission: 'sme.forecast.read' },
-      { id: 'money-reports', path: '/crm/money/reports', icon: FileBarChart, labelKey: 'reports.nav', labelDefault: 'Reports', permission: 'sme.ledger.read' },
+      { id: 'actions', path: '/sme/money/actions', icon: ListChecks, labelKey: 'actions.nav', labelDefault: 'Needs attention', permission: 'sme.ledger.read' },
+      { id: 'accounts', path: '/sme/money/accounts', icon: Landmark, labelKey: 'sme.nav.accounts', labelDefault: 'Accounts', permission: 'sme.ledger.read' },
+      { id: 'transactions', path: '/sme/money/transactions', icon: ArrowLeftRight, labelKey: 'sme.nav.transactions', labelDefault: 'Transactions', permission: 'sme.ledger.read' },
+      { id: 'receivables', path: '/sme/money/receivables', icon: ReceiptText, labelKey: 'sme.nav.receivables', labelDefault: 'Invoice records', permission: 'sme.receivables.read' },
+      { id: 'payables', path: '/sme/money/payables', icon: FileMinus, labelKey: 'sme.nav.payables', labelDefault: 'Bills', permission: 'sme.payables.read' },
+      { id: 'forecast', path: '/sme/money/forecast', icon: ChartLine, labelKey: 'forecast.nav', labelDefault: 'Cash forecast', permission: 'sme.forecast.read' },
+      { id: 'money-reports', path: '/sme/money/reports', icon: FileBarChart, labelKey: 'reports.nav', labelDefault: 'Reports', permission: 'sme.ledger.read' },
     ],
   },
   {
     id: 'grow', labelKey: 'sme.nav.grow', labelDefault: 'Plan and learn', items: [
-      { id: 'tools', path: '/crm/tools', icon: Calculator, labelKey: 'sme.nav.tools', labelDefault: 'Tools', permission: 'sme.calc.run' },
-      { id: 'learn', path: '/crm/learn', icon: GraduationCap, labelKey: 'sme.nav.learn', labelDefault: 'Learn', permission: 'sme.learn.use' },
+      { id: 'tools', path: '/sme/tools', icon: Calculator, labelKey: 'sme.nav.tools', labelDefault: 'Tools', permission: 'sme.calc.run' },
+      { id: 'learn', path: '/sme/learn', icon: GraduationCap, labelKey: 'sme.nav.learn', labelDefault: 'Learn', permission: 'sme.learn.use' },
     ],
   },
   {
     id: 'sales', labelKey: 'sme.nav.sales', labelDefault: 'Sales', items: [
-      { id: 'sales-overview', path: '/crm/sales', icon: TrendingUp, labelKey: 'sme.nav.salesOverview', labelDefault: 'Sales overview' },
+      { id: 'sales-overview', path: '/sme/sales', icon: TrendingUp, labelKey: 'sme.nav.salesOverview', labelDefault: 'Sales overview' },
       ...SALES_ITEMS,
     ],
   },
   {
     id: 'business', labelKey: 'sme.nav.business', labelDefault: 'Business', items: [
-      { id: 'profile', path: '/crm/settings/business/profile', icon: BriefcaseBusiness, labelKey: 'sme.nav.businessProfile', labelDefault: 'Business profile', permission: 'sme.profile.read' },
-      { id: 'access', path: '/crm/settings/business/access', icon: KeyRound, labelKey: 'sme.nav.access', labelDefault: 'Team and access', permission: 'sme.access.manage' },
-      { id: 'content-review', path: '/crm/staff/content', icon: FilePenLine, labelKey: 'sme.nav.contentReview', labelDefault: 'Content review', staffOnly: true },
-      { id: 'settings', path: '/crm/settings', icon: Settings, labelKey: 'crm.nav.settings', labelDefault: 'Settings', exact: true },
+      { id: 'profile', path: '/sme/settings/business/profile', icon: BriefcaseBusiness, labelKey: 'sme.nav.businessProfile', labelDefault: 'Business profile', permission: 'sme.profile.read' },
+      { id: 'access', path: '/sme/settings/business/access', icon: KeyRound, labelKey: 'sme.nav.access', labelDefault: 'Team and access', permission: 'sme.access.manage' },
+      { id: 'content-review', path: '/sme/staff/content', icon: FilePenLine, labelKey: 'sme.nav.contentReview', labelDefault: 'Content review', staffOnly: true },
+      { id: 'settings', path: '/sme/settings', icon: Settings, labelKey: 'crm.nav.settings', labelDefault: 'Settings', exact: true },
     ],
   },
 ];
 
 const CRM_GROUPS: NavGroup[] = [
-  { id: 'main', items: [{ id: 'dashboard', path: '/crm/dashboard', icon: LayoutDashboard, labelKey: 'crm.nav.dashboard', labelDefault: 'Dashboard' }, ...SALES_ITEMS] },
-  { id: 'settings', items: [{ id: 'settings', path: '/crm/settings', icon: Settings, labelKey: 'crm.nav.settings', labelDefault: 'Settings' }] },
+  { id: 'main', items: [{ id: 'dashboard', path: '/sme/dashboard', icon: LayoutDashboard, labelKey: 'crm.nav.dashboard', labelDefault: 'Dashboard' }, ...SALES_ITEMS] },
+  { id: 'settings', items: [{ id: 'settings', path: '/sme/settings', icon: Settings, labelKey: 'crm.nav.settings', labelDefault: 'Settings' }] },
 ];
 
 export function CrmSidebar({ isOpen, onClose }: CrmSidebarProps) {
@@ -120,7 +120,7 @@ export function CrmSidebar({ isOpen, onClose }: CrmSidebarProps) {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '0 1rem', height: '60px', borderBlockEnd: '1px solid var(--ds-border)', flexShrink: 0 }}>
           <span aria-hidden style={{ width: '32px', height: '32px', borderRadius: '9px', background: 'var(--ds-accent-primary)', color: 'var(--ds-on-primary)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '17px', fontWeight: 700 }}>ر</span>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--ds-text-heading)', lineHeight: 1.2 }}>{t('crm.brand.name', 'Rasmalak')}</div>
+            <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--ds-text-heading)', lineHeight: 1.2 }}>{t('crm.brand.name', 'Rasmalak SME')}</div>
             <div style={{ fontSize: '11px', color: 'var(--ds-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{orgName}</div>
           </div>
           <button onClick={onClose} className="crm-sidebar-close" aria-label={t('crm.nav.closeMenu', 'Close menu')}

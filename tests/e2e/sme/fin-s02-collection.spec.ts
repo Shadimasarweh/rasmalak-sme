@@ -15,7 +15,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(async ({ page }) => {
   await forceEnglish({ page });
   await signIn(page, process.env.TEST_EMAIL!, process.env.TEST_PASSWORD!);
-  await page.waitForURL(/\/crm\/dashboard/, { timeout: 15_000 });
+  await page.waitForURL(/\/sme\/dashboard/, { timeout: 15_000 });
 });
 
 test('FIN-S02: record, collect partially, and refuse over-allocation', async ({ page, request }) => {
@@ -31,7 +31,7 @@ test('FIN-S02: record, collect partially, and refuse over-allocation', async ({ 
   const customer = `Al-Noor Trading ${run}`;
   await fetch(`${REST}/crm_companies`, { method: 'POST', headers: service, body: JSON.stringify({ org_id: ORG_A, name: customer, created_by: OWNER_A }) });
 
-  await page.goto('/crm/money/receivables');
+  await page.goto('/sme/money/receivables');
   await expect(page.getByTestId('register-note')).toContainText('This is not a tax invoice and is not submitted to JoFotara.', { timeout: 15_000 });
   await page.getByRole('button', { name: 'Record an invoice' }).click();
   await page.getByLabel('Customer', { exact: true }).selectOption({ label: customer });
@@ -40,7 +40,7 @@ test('FIN-S02: record, collect partially, and refuse over-allocation', async ({ 
   await line.getByLabel('Unit price (JOD)').fill('800');
   await expect(page.getByTestId('invoice-totals')).toContainText('800.000');
   await page.getByRole('button', { name: 'Save as issued' }).click();
-  await page.waitForURL(/\/crm\/money\/receivables\/[0-9a-f-]{36}$/, { timeout: 15_000 });
+  await page.waitForURL(/\/sme\/money\/receivables\/[0-9a-f-]{36}$/, { timeout: 15_000 });
   const invoiceId = page.url().split('/').pop()!;
   await expect(page.getByTestId('register-outstanding-amount')).toHaveText('JOD 800.000');
   expect(await balance(accountId)).toBe(1000000);

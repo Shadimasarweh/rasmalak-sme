@@ -47,7 +47,7 @@ const learn: Record<string, string> = {
   'completedOn': 'اكتمل في {date}',
   'checklist.download': 'نزّل قائمة المهام (PDF)',
   'checklist.failed': 'تعذّر تنزيل قائمة المهام.',
-  'checklist.subtitle': 'قائمة مهام · راسمالك',
+  'checklist.subtitle': 'قائمة مهام · راسمالك SME',
   'checklist.item': 'ما عليك فعله',
   'checklist.done': 'تم',
   'feedback.question': 'هل كان هذا الدرس مفيدًا؟',

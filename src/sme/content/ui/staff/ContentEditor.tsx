@@ -90,7 +90,7 @@ export function ContentEditor() {
   if (load.status !== 'ready') {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-        <PageHeader title={T.t('learn.staff.title')} back={{ href: '/crm/staff/content', label: T.t('learn.staff.title') }} />
+        <PageHeader title={T.t('learn.staff.title')} back={{ href: '/sme/staff/content', label: T.t('learn.staff.title') }} />
         {load.status === 'loading' ? <DataState state="loading" /> : <DataState state={load.error.code === 'ACCESS_DENIED' ? 'denied' : 'failed'} message={errorText(load.error, T.intl.locale)} />}
       </div>
     );
@@ -141,7 +141,7 @@ export function ContentEditor() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-      <PageHeader title={<span dir="ltr">{item.slug}</span>} back={{ href: '/crm/staff/content', label: T.t('learn.staff.title') }}
+      <PageHeader title={<span dir="ltr">{item.slug}</span>} back={{ href: '/sme/staff/content', label: T.t('learn.staff.title') }}
         badge={item.regulated ? <Chip tone="warning">{T.t('learn.staff.regulated')}</Chip> : undefined}
         description={T.t('learn.staff.itemMeta', { kind: T.t(`learn.staff.kind.${item.kind}`), level: item.level ? T.t(`learn.level.${item.level}`) : '—', tags: item.topic_tags.join(', ') || '—' })} />
 

@@ -93,9 +93,9 @@ export function FinancialHome() {
     <section data-testid="home-lesson" style={{ ...card, display: 'flex', flexDirection: 'column', gap: '10px' }} aria-labelledby="home-lesson">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
         <h2 id="home-lesson" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--ds-text-heading)' }}>{L.t('learn.plan.home.title')}</h2>
-        <Link href="/crm/learn/plan" style={{ fontSize: '13px', color: 'var(--ds-accent-primary)', textDecoration: 'none' }}>{L.t('learn.plan.home.all')}</Link>
+        <Link href="/sme/learn/plan" style={{ fontSize: '13px', color: 'var(--ds-accent-primary)', textDecoration: 'none' }}>{L.t('learn.plan.home.all')}</Link>
       </div>
-      <RecommendedLessonRow item={lessons.data.items[0]} from="home" returnTo="/crm/dashboard" compact />
+      <RecommendedLessonRow item={lessons.data.items[0]} from="home" returnTo="/sme/dashboard" compact />
       {lessons.data.confidence === 'low' && <p style={muted}>{L.t('learn.plan.lowConfidence')}</p>}
     </section>
   ) : null;
@@ -106,7 +106,7 @@ export function FinancialHome() {
     return page(<>
       <SmeSetupBanner />
       <DataState state="empty" message={L.t('sme.home.noAccounts')}
-        action={<Link href="/crm/money/accounts" style={{ color: 'var(--ds-primary)', fontWeight: 500 }}>{L.t('sme.home.action.addAccount')}</Link>} />
+        action={<Link href="/sme/money/accounts" style={{ color: 'var(--ds-primary)', fontWeight: 500 }}>{L.t('sme.home.action.addAccount')}</Link>} />
       {lessonCard}
     </>);
   }
@@ -120,7 +120,7 @@ export function FinancialHome() {
       {canLedger && <DataCompletenessBanner refreshKey={reloadKey} />}
 
       {shortWeek && (
-        <Link href="/crm/money/forecast" data-testid="home-shortfall" role="status"
+        <Link href="/sme/money/forecast" data-testid="home-shortfall" role="status"
           style={{ ...card, display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', background: 'var(--ds-warning-bg)', borderColor: 'var(--ds-warning-border)', color: 'var(--ds-warning-text)' }}>
           <AlertTriangle size={18} aria-hidden />
           <span style={{ flex: 1, fontWeight: 600 }}>{L.t('forecast.summary.shortfall', { date: L.date(shortWeek.start) })}</span>
@@ -137,7 +137,7 @@ export function FinancialHome() {
               return (
                 <StatCard testId="home-cash" icon={<Landmark size={18} />} label={L.t('sme.home.cash')} value={L.amount(cash, 'JOD')}
                   basis={L.t('sme.home.cashBasis', { count: list.length, date: latest ? L.date(latest) : '—' })}
-                  href="/crm/money/accounts" link={L.t('sme.home.viewAccounts')}
+                  href="/sme/money/accounts" link={L.t('sme.home.viewAccounts')}
                   extra={list.length > 1 && (
                     <ul aria-label={L.t('sme.home.byAccount')} style={{ listStyle: 'none', margin: '4px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: '2px', fontSize: '12px', color: 'var(--ds-text-muted)' }}>
                       {[...list].sort((a, b) => (BigInt(b.baseBalanceMinor) > BigInt(a.baseBalanceMinor) ? 1 : -1)).slice(0, 3).map(a => (
@@ -159,7 +159,7 @@ export function FinancialHome() {
               <StatCard testId="home-collect" icon={<ArrowDownLeft size={18} />} label={L.t('sme.home.comingIn')} value={L.amount(d.collections.due_minor, 'JOD')}
                 basis={L.t('sme.home.comingInBasis', { count: d.collections.count, overdue: L.amount(d.collections.overdue_minor, 'JOD') })}
                 note={d.collections.other_currency > 0 ? L.t('sme.home.otherCurrency', { count: d.collections.other_currency }) : undefined}
-                warning={BigInt(d.collections.overdue_minor) > 0n} href="/crm/money/receivables" link={L.t('sme.home.viewInvoices')} />
+                warning={BigInt(d.collections.overdue_minor) > 0n} href="/sme/money/receivables" link={L.t('sme.home.viewInvoices')} />
             )}
           </PartCard>
         )}
@@ -169,7 +169,7 @@ export function FinancialHome() {
               <StatCard testId="home-pay" icon={<ArrowUpRight size={18} />} label={L.t('sme.home.goingOut')} value={L.amount(d.payments.due_minor, 'JOD')}
                 basis={L.t('sme.home.goingOutBasis', { count: d.payments.count, overdue: L.amount(d.payments.overdue_minor, 'JOD') })}
                 note={d.payments.other_currency > 0 ? L.t('sme.home.otherCurrency', { count: d.payments.other_currency }) : undefined}
-                warning={BigInt(d.payments.overdue_minor) > 0n} href="/crm/money/payables" link={L.t('sme.home.viewBills')} />
+                warning={BigInt(d.payments.overdue_minor) > 0n} href="/sme/money/payables" link={L.t('sme.home.viewBills')} />
             )}
           </PartCard>
         )}
@@ -182,7 +182,7 @@ export function FinancialHome() {
                 chip={f.stale ? <Chip tone="info">{L.t('sme.home.updating')}</Chip>
                   : f.run.result.firstBelowZeroWeek !== null ? <Chip tone="warning">{L.t('sme.home.shortfallChip', { date: L.date(f.run.result.weeks[f.run.result.firstBelowZeroWeek].start) })}</Chip>
                   : <Chip>{L.t('sme.home.noShortfall')}</Chip>}
-                href="/crm/money/forecast" link={L.t('sme.home.viewForecast')} />
+                href="/sme/money/forecast" link={L.t('sme.home.viewForecast')} />
             )}
           </PartCard>
         )}
@@ -193,7 +193,7 @@ export function FinancialHome() {
           <section style={{ ...card, display: 'flex', flexDirection: 'column', gap: '10px' }} aria-labelledby="home-actions">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
               <h2 id="home-actions" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--ds-text-heading)' }}>{L.t('sme.home.priorities')}</h2>
-              <Link href="/crm/money/actions" style={{ fontSize: '13px', color: 'var(--ds-accent-primary)', textDecoration: 'none' }}>{L.t('sme.home.seeAll')}</Link>
+              <Link href="/sme/money/actions" style={{ fontSize: '13px', color: 'var(--ds-accent-primary)', textDecoration: 'none' }}>{L.t('sme.home.seeAll')}</Link>
             </div>
             {actions.status === 'loading' ? <DataState state="loading" />
               : actions.status === 'failed' ? <DataState state="failed" onRetry={refresh} />
@@ -204,7 +204,7 @@ export function FinancialHome() {
                     const Icon = SEVERITY_ICON[a.severity];
                     return (
                       <li key={a.id}>
-                        <Link href={actionHref(a) ?? '/crm/money/actions'} className="sme-row-link"
+                        <Link href={actionHref(a) ?? '/sme/money/actions'} className="sme-row-link"
                           style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px', borderRadius: '10px', textDecoration: 'none', fontSize: '14px', color: 'var(--ds-text-body)' }}>
                           <span aria-hidden style={{ display: 'inline-flex', color: SEVERITY_COLOR[a.severity] }}><Icon size={16} /></span>
                           <span className="sr-only">{A.t(`actions.severity.${a.severity}`)}</span>
@@ -222,10 +222,10 @@ export function FinancialHome() {
           <h2 id="home-quick" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--ds-text-heading)' }}>{L.t('sme.home.quick')}</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '8px' }}>
             {[
-              { show: canLedger, href: '/crm/money/transactions/import', icon: <FileUp size={16} />, label: L.t('sme.money.tx.import') },
-              { show: canLedger, href: '/crm/money/transactions', icon: <Plus size={16} />, label: L.t('sme.money.tx.add') },
-              { show: canReceivables, href: '/crm/money/receivables', icon: <ReceiptText size={16} />, label: L.t('sme.receivables.new') },
-              { show: canPayables, href: '/crm/money/payables', icon: <FileMinus size={16} />, label: L.t('sme.payables.new') },
+              { show: canLedger, href: '/sme/money/transactions/import', icon: <FileUp size={16} />, label: L.t('sme.money.tx.import') },
+              { show: canLedger, href: '/sme/money/transactions', icon: <Plus size={16} />, label: L.t('sme.money.tx.add') },
+              { show: canReceivables, href: '/sme/money/receivables', icon: <ReceiptText size={16} />, label: L.t('sme.receivables.new') },
+              { show: canPayables, href: '/sme/money/payables', icon: <FileMinus size={16} />, label: L.t('sme.payables.new') },
             ].filter(q => q.show).map(q => (
               <Link key={q.href + q.label} href={q.href} className="sme-row-link" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 12px', borderRadius: '10px', border: '1px solid var(--ds-border)', textDecoration: 'none', fontSize: '13px', color: 'var(--ds-text-body)' }}>
                 <span style={{ display: 'inline-flex', color: 'var(--ds-accent-primary)' }}>{q.icon}</span>{q.label}

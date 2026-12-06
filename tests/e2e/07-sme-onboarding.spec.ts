@@ -23,9 +23,9 @@ test.afterAll(resetProfile);
 
 test('partial onboarding reaches the end with neutral reminders', async ({ page }) => {
   test.skip(!KEY, 'Needs the local service key');
-  await page.goto('/crm/dashboard');
+  await page.goto('/sme/dashboard');
   await page.getByRole('link', { name: 'Continue setup' }).click();
-  await page.waitForURL(/\/crm\/onboarding/);
+  await page.waitForURL(/\/sme\/onboarding/);
 
   await page.getByLabel('Business name (Arabic)').fill('استوديو لينا');
   await page.getByRole('button', { name: 'Save and continue' }).click();

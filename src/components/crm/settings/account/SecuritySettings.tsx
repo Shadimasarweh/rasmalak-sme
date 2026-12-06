@@ -152,7 +152,7 @@ function TwoFactorCard() {
           await supabase.auth.mfa.unenroll({ factorId: factor.id });
         }
       }
-      const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Rasmalak CRM' });
+      const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Rasmalak SME' });
       if (error) throw error;
       setEnrollment({ factorId: data.id, qrCode: data.totp.qr_code, secret: data.totp.secret });
       setCode('');

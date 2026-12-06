@@ -29,7 +29,7 @@ export function AccountSetup() {
           {t('whatsapp.setup.title', 'Connect WhatsApp Business')}
         </div>
         <div style={{ fontSize: '13px', color: 'var(--ds-text-muted)', marginTop: '4px', maxWidth: '400px', marginInline: 'auto' }}>
-          {t('whatsapp.setup.desc', 'Connect your Meta Business account to send and receive WhatsApp messages from your CRM.')}
+          {t('whatsapp.setup.desc', 'Connect your Meta Business account to send and receive WhatsApp messages from Rasmalak SME.')}
         </div>
         <div style={{ marginTop: '16px', padding: '12px 16px', background: 'var(--ds-bg-tinted)', borderRadius: '8px', fontSize: '12px', color: 'var(--ds-text-body)', textAlign: 'start' }}>
           <strong>{t('whatsapp.setup.requirements', 'Requirements:')}</strong>

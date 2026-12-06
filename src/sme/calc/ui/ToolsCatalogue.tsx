@@ -33,7 +33,7 @@ export function ToolsCatalogue() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <PageHeader title={T.t('tools.title')} description={T.t('tools.description')}
-        actions={<Link href="/crm/tools/saved" style={{ ...secondaryButton, textDecoration: 'none' }}>{T.t('tools.saved.link')}</Link>} />
+        actions={<Link href="/sme/tools/saved" style={{ ...secondaryButton, textDecoration: 'none' }}>{T.t('tools.saved.link')}</Link>} />
       <SmeGate permission="sme.calc.run">
         {load.status === 'loading' && <DataState state="loading" />}
         {load.status === 'failed' && <DataState state="failed" message={errorText(load.error, T.intl.locale)} onRetry={() => { setLoad({ status: 'loading' }); setReloadKey(k => k + 1); }} />}
@@ -73,5 +73,5 @@ function CatalogueCard({ item }: { item: CatalogueEntry }) {
   );
   const style = { ...card, display: 'flex', flexDirection: 'column' as const, gap: '8px', textDecoration: 'none', color: 'inherit', minHeight: '140px' };
   if (unavailable) return <div style={{ ...style, opacity: 0.75 }} aria-disabled>{body}</div>;
-  return <Link href={item.screen ?? `/crm/tools/${item.code}`} className="crm-nav-item" style={style}>{body}</Link>;
+  return <Link href={item.screen ?? `/sme/tools/${item.code}`} className="crm-nav-item" style={style}>{body}</Link>;
 }

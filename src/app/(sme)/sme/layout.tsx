@@ -8,7 +8,7 @@ import { CrmShell } from '@/components/crm/layout/CrmShell';
 import { isOrgOptionalRoute } from '@/lib/routes';
 
 /**
- * Wraps /crm/* pages in the organization guard, CRM data and shell.
+ * Wraps /sme/* pages in the organization guard, CRM data and shell.
  * Organization setup and invitation acceptance are exempt: a user without an
  * organization must reach them, and OrgGuard would redirect them away.
  */

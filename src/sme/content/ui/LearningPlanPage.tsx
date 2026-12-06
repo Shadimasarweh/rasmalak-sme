@@ -29,7 +29,7 @@ export function LearningPlanPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-      <PageHeader title={T.t('learn.plan.title')} description={T.t('learn.plan.description')} back={{ href: '/crm/learn', label: T.t('learn.back') }} />
+      <PageHeader title={T.t('learn.plan.title')} description={T.t('learn.plan.description')} back={{ href: '/sme/learn', label: T.t('learn.back') }} />
       <SmeGate permission="sme.learn.use">
         {load.status === 'loading' && <DataState state="loading" />}
         {load.status === 'failed' && <DataState state="failed" message={errorText(load.error, T.intl.locale)} onRetry={refresh} />}
@@ -41,7 +41,7 @@ export function LearningPlanPage() {
               <ol data-testid="learning-plan" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {load.data.items.map(item => (
                   <li key={item.item_id} style={card}>
-                    <RecommendedLessonRow item={item} from="plan" returnTo="/crm/learn/plan" />
+                    <RecommendedLessonRow item={item} from="plan" returnTo="/sme/learn/plan" />
                   </li>
                 ))}
               </ol>

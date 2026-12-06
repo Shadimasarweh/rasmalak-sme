@@ -44,7 +44,7 @@ test.afterAll(cleanup);
 
 test('find a lesson, skip its quiz, complete it and come back', async ({ page }) => {
   test.skip(!KEY, 'Needs the local seed and service key');
-  await page.goto('/crm/learn');
+  await page.goto('/sme/learn');
   await expect(page.getByRole('heading', { name: 'Learn', exact: true })).toBeVisible({ timeout: 15_000 });
   await page.getByLabel('Search lessons').fill('overdue');
   await page.getByRole('link', { name: /TEST_ Collecting from late customers/ }).click();
@@ -56,9 +56,9 @@ test('find a lesson, skip its quiz, complete it and come back', async ({ page })
   await page.getByRole('button', { name: 'Mark as complete' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Completed' })).toBeVisible();
 
-  await page.goto('/crm/learn');
+  await page.goto('/sme/learn');
   await expect(page.getByRole('link', { name: /TEST_ Collecting from late customers/ })).toContainText('Completed');
-  await page.goto(`/crm/learn/${SLUG}`);
+  await page.goto(`/sme/learn/${SLUG}`);
   await expect(page.getByRole('status').filter({ hasText: 'Completed' })).toBeVisible();
 });
 
@@ -67,7 +67,7 @@ test('a lesson missing in the reader’s language is reported, not translated', 
   await page.addInitScript(() => {
     localStorage.setItem('rasmalak-storage', JSON.stringify({ state: { language: 'ar', theme: 'light' } }));
   });
-  await page.goto(`/crm/learn/${SLUG}`);
+  await page.goto(`/sme/learn/${SLUG}`);
   await expect(page.getByText('هذا الدرس غير متاح بالعربية بعد.')).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: 'اقرأه بالإنجليزية' }).click();
   await expect(page.getByText('TEST_ Collecting from late customers').first()).toBeVisible();

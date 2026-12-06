@@ -60,14 +60,14 @@ export function useActionText(categories: CategoryOption[]) {
 /** Where an action's figures live, for the drill-down link (R4). */
 export function actionHref(a: ActionRow): string | null {
   switch (a.rule_code) {
-    case 'receivable_overdue': return a.subject_id ? `/crm/money/receivables/${a.subject_id}` : '/crm/money/receivables';
-    case 'payables_due_soon': return a.subject_id ? `/crm/money/payables/${a.subject_id}` : '/crm/money/payables';
-    case 'forecast_shortfall': return '/crm/money/forecast';
+    case 'receivable_overdue': return a.subject_id ? `/sme/money/receivables/${a.subject_id}` : '/sme/money/receivables';
+    case 'payables_due_soon': return a.subject_id ? `/sme/money/payables/${a.subject_id}` : '/sme/money/payables';
+    case 'forecast_shortfall': return '/sme/money/forecast';
     case 'cost_spike':
-    case 'uncategorized_backlog': return '/crm/money/transactions';
-    case 'stale_account_data': return '/crm/money/transactions/import';
-    case 'concentration_risk': return a.subject_id ? `/crm/companies/${a.subject_id}` : '/crm/money/receivables';
-    case 'profile.missing_fact': return '/crm/settings/business/profile';
+    case 'uncategorized_backlog': return '/sme/money/transactions';
+    case 'stale_account_data': return '/sme/money/transactions/import';
+    case 'concentration_risk': return a.subject_id ? `/sme/companies/${a.subject_id}` : '/sme/money/receivables';
+    case 'profile.missing_fact': return '/sme/settings/business/profile';
     default: return null;
   }
 }

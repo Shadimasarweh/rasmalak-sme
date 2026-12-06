@@ -10,7 +10,7 @@ export default {
   'plan.custom.desc': 'Tailored solution for your business',
 
   // Features by plan
-  'plan.feature.coreCrm': 'Core CRM',
+  'plan.feature.coreCrm': 'Contacts and sales pipeline',
   'plan.feature.aiAdvisor': 'AI Advisor (Mustasharak)',
   'plan.feature.pipelines': 'Pipelines',
   'plan.feature.multiplePipelines': 'Multiple Pipelines',

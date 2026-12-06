@@ -11,17 +11,17 @@ export default function CrmSettingsPage() {
     intl.formatMessage({ id: key, defaultMessage: def });
 
   const cards = [
-    { path: '/crm/settings/security', icon: Lock, title: t('settings.security', 'Security'), titleAr: 'الأمان' },
-    { path: '/crm/settings/preferences', icon: SlidersHorizontal, title: t('settings.preferences', 'Preferences'), titleAr: 'التفضيلات' },
-    { path: '/crm/settings/pipeline', icon: Kanban, title: t('org.settings.pipeline', 'Pipeline Configuration'), titleAr: 'إعداد مسار المبيعات' },
-    { path: '/crm/settings/business/profile', icon: Building2, title: t('sme.profile.title', 'Business profile'), titleAr: 'ملف المنشأة' },
-    { path: '/crm/settings/business/access', icon: KeyRound, title: t('sme.access.title', 'Roles and access'), titleAr: 'الأدوار والصلاحيات' },
-    { path: '/crm/settings/team', icon: Users, title: t('org.settings.team', 'Team Management'), titleAr: 'إدارة الفريق' },
-    { path: '/crm/settings/fields', icon: FileText, title: t('org.settings.fields', 'Custom Fields'), titleAr: 'الحقول المخصصة' },
-    { path: '/crm/settings/audit', icon: Shield, title: t('org.settings.audit', 'Audit Log'), titleAr: 'سجل المراجعة' },
-    { path: '/crm/settings/billing', icon: CreditCard, title: t('billing.subscription.plan', 'Billing'), titleAr: 'الفوترة' },
-    { path: '/crm/settings/integrations', icon: Link2, title: t('integrations.action.configure', 'Integrations'), titleAr: 'التكاملات' },
-    { path: '/crm/settings/health', icon: Activity, title: t('integrations.health.title', 'System Health'), titleAr: 'صحة النظام' },
+    { path: '/sme/settings/security', icon: Lock, title: t('settings.security', 'Security'), titleAr: 'الأمان' },
+    { path: '/sme/settings/preferences', icon: SlidersHorizontal, title: t('settings.preferences', 'Preferences'), titleAr: 'التفضيلات' },
+    { path: '/sme/settings/pipeline', icon: Kanban, title: t('org.settings.pipeline', 'Pipeline Configuration'), titleAr: 'إعداد مسار المبيعات' },
+    { path: '/sme/settings/business/profile', icon: Building2, title: t('sme.profile.title', 'Business profile'), titleAr: 'ملف المنشأة' },
+    { path: '/sme/settings/business/access', icon: KeyRound, title: t('sme.access.title', 'Roles and access'), titleAr: 'الأدوار والصلاحيات' },
+    { path: '/sme/settings/team', icon: Users, title: t('org.settings.team', 'Team Management'), titleAr: 'إدارة الفريق' },
+    { path: '/sme/settings/fields', icon: FileText, title: t('org.settings.fields', 'Custom Fields'), titleAr: 'الحقول المخصصة' },
+    { path: '/sme/settings/audit', icon: Shield, title: t('org.settings.audit', 'Audit Log'), titleAr: 'سجل المراجعة' },
+    { path: '/sme/settings/billing', icon: CreditCard, title: t('billing.subscription.plan', 'Billing'), titleAr: 'الفوترة' },
+    { path: '/sme/settings/integrations', icon: Link2, title: t('integrations.action.configure', 'Integrations'), titleAr: 'التكاملات' },
+    { path: '/sme/settings/health', icon: Activity, title: t('integrations.health.title', 'System Health'), titleAr: 'صحة النظام' },
   ];
 
   return (

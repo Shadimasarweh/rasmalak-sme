@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
-const ALLOWED_REDIRECT_PREFIXES = ['/', '/reset-password', '/crm'];
+const ALLOWED_REDIRECT_PREFIXES = ['/', '/reset-password', '/sme'];
 
 function sanitizeRedirectUrl(url: string): string {
   if (!url || typeof url !== 'string') return '/';

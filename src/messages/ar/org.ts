@@ -1,7 +1,7 @@
 export default {
   // Setup
   'setup.title': 'أنشئ منظمتك',
-  'setup.subtitle': 'أعدّ مساحة عمل إدارة العملاء',
+  'setup.subtitle': 'أعدّ مساحة عمل نشاطك التجاري',
   'setup.name': 'اسم المنظمة',
   'setup.namePlaceholder': 'أدخل اسم المنظمة',
   'setup.nameAr': 'اسم المنظمة (بالعربية)',
@@ -117,7 +117,7 @@ export default {
   'team.error.generic': 'حدث خطأ. يرجى المحاولة مرة أخرى.',
   'team.error.change': 'لا يمكنك إجراء هذا التغيير.',
   'invite.title': 'الانضمام إلى منظمة',
-  'invite.description': 'تمت دعوتك للانضمام إلى منظمة في Rasmalak CRM.',
+  'invite.description': 'تمت دعوتك للانضمام إلى منظمة في Rasmalak SME.',
   'invite.accept': 'قبول الدعوة',
   'invite.accepting': 'جارٍ الانضمام…',
   'invite.signInFirst': 'سجّل الدخول، أو أنشئ حسابًا، بالبريد الإلكتروني الذي أُرسلت إليه الدعوة.',

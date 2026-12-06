@@ -6,7 +6,7 @@ This is the primary reference for any AI assistant working on this repository. R
 
 ## What This Project Is
 
-This repository is the **Rasmalak SME platform**: the business side of Rasmalak, now a standalone product, separate from the consumer (individuals) app, with its own repository, Supabase project and Vercel project. The product name is not chosen yet; the UI and the repository still say "Rasmalak CRM" as a placeholder.
+This repository is the **Rasmalak SME platform**: the business side of Rasmalak, now a standalone product, separate from the consumer (individuals) app, with its own repository, Supabase project and Vercel project. The product is called **Rasmalak SME** (decision of 6 Dec 2026), and its pages live under `/sme/`. Old `/crm/` addresses redirect there. The GitHub repository, the Vercel project, the local folder and internal code names (`src/crm`, `components/crm`, `crm.*` message ids, database tables) still say "crm"; that is history, not the product name, so don't put "CRM" back in anything people see.
 
 It helps small businesses in Jordan run the business. Everything below is one product:
 
@@ -53,10 +53,10 @@ Arabic is the default language and RTL the default direction.
 ```
 src/
 ├── app/
-│   ├── layout.tsx                # Arabic-first root, CRM metadata
-│   ├── page.tsx                  # 307 → /crm/dashboard
+│   ├── layout.tsx                # Arabic-first root, Rasmalak SME metadata
+│   ├── page.tsx                  # 307 → /sme/dashboard
 │   ├── login/ signup/ forgot-password/ reset-password/ auth/callback/
-│   ├── (crm)/crm/                # All CRM pages (AuthGuard + OrgGuard + CRM shell)
+│   ├── (sme)/sme/                # All app pages (AuthGuard + OrgGuard + app shell)
 │   │   ├── setup/                # Organization setup (exempt from OrgGuard)
 │   │   ├── invite/[token]/       # Accept an invitation (exempt from OrgGuard)
 │   │   └── settings/security|preferences|team|...
@@ -117,7 +117,7 @@ docs/                             # Playbook, blueprint, handoff, port ledger, a
 
 ### 6. Outbound messages need a person
 - Automation never messages customers by itself. Email and WhatsApp actions always create drafts. Slack and webhooks create drafts when the workflow requires confirmation or the trigger is SME-originated.
-- Drafts are approved in the Outbox (`/crm/automation`) and delivered by the worker.
+- Drafts are approved in the Outbox (`/sme/automation`) and delivered by the worker.
 
 ### 7. Errors
 - New routes return `errorResponse(code)` from `src/lib/apiError.ts`: `{ error: { code, message_en, message_ar, details? } }`, codes from playbook Appendix C. No stack traces leave the server.
@@ -181,29 +181,29 @@ Seeded local users (password `Passw0rd!local`): `owner.a@example.test` (Org A ow
 
 | Route | Description |
 |---|---|
-| `/crm/dashboard` | Home: the financial home (FIN-01) for Jordanian organizations, the sales dashboard otherwise |
-| `/crm/onboarding` | Business onboarding (blueprint §4) |
-| `/crm/money/accounts`, `/crm/money/transactions`, `/crm/money/transactions/import` | Accounts and cashboxes, the ledger, statement imports |
-| `/crm/money/receivables`, `/crm/money/payables` | Invoice records and supplier bills, with ageing |
-| `/crm/money/forecast` | 13-week cash forecast (FIN-05): weekly in, out and closing, assumptions, scheduled items, scenarios |
-| `/crm/tools`, `/crm/tools/[code]`, `/crm/tools/saved` | Calculators (blueprint §8), one service for every screen; saved scenarios |
-| `/crm/money/reports` | Reports and summary (FIN-06): KPIs for a period (`kpi-v1-proposed`, gate G1), five reports as CSV, Excel or PDF with provenance |
-| `/crm/learn`, `/crm/learn/[slug]` | Published lessons (blueprint §6); `?from=&return=` link a lesson back to the alert or view that opened it |
-| `/crm/learn/plan` | Learning plan (LRN-03): lessons ranked from open alerts, the profile and progress, each with its reason |
-| `/crm/staff/content` | Content review for platform staff (drafts, review, publishing) |
-| `/crm/sales` | Sales overview (KPIs, recent activity, at-risk deals) |
-| `/crm` | Pipeline board |
-| `/crm/contacts`, `/crm/contacts/[id]` | Contacts |
-| `/crm/deals`, `/crm/deals/[id]` | Deals |
-| `/crm/tasks` | Tasks and calendar |
-| `/crm/reports` | Pipeline and rep reports |
-| `/crm/automation` | Workflows, templates, execution log, Outbox |
-| `/crm/documents` | Templates, quotes, proposals |
-| `/crm/import` | Contact import |
-| `/crm/settings/business/*` | Business profile, team and access |
-| `/crm/settings/*` | Security (password, TOTP), preferences, team and invitations, pipeline, fields, audit, billing, integrations, health, API keys, verticals, WhatsApp |
-| `/crm/setup` | Create an organization |
-| `/crm/invite/[token]` | Accept an invitation |
+| `/sme/dashboard` | Home: the financial home (FIN-01) for Jordanian organizations, the sales dashboard otherwise |
+| `/sme/onboarding` | Business onboarding (blueprint §4) |
+| `/sme/money/accounts`, `/sme/money/transactions`, `/sme/money/transactions/import` | Accounts and cashboxes, the ledger, statement imports |
+| `/sme/money/receivables`, `/sme/money/payables` | Invoice records and supplier bills, with ageing |
+| `/sme/money/forecast` | 13-week cash forecast (FIN-05): weekly in, out and closing, assumptions, scheduled items, scenarios |
+| `/sme/tools`, `/sme/tools/[code]`, `/sme/tools/saved` | Calculators (blueprint §8), one service for every screen; saved scenarios |
+| `/sme/money/reports` | Reports and summary (FIN-06): KPIs for a period (`kpi-v1-proposed`, gate G1), five reports as CSV, Excel or PDF with provenance |
+| `/sme/learn`, `/sme/learn/[slug]` | Published lessons (blueprint §6); `?from=&return=` link a lesson back to the alert or view that opened it |
+| `/sme/learn/plan` | Learning plan (LRN-03): lessons ranked from open alerts, the profile and progress, each with its reason |
+| `/sme/staff/content` | Content review for platform staff (drafts, review, publishing) |
+| `/sme/sales` | Sales overview (KPIs, recent activity, at-risk deals) |
+| `/sme/pipeline` | Pipeline board |
+| `/sme/contacts`, `/sme/contacts/[id]` | Contacts |
+| `/sme/deals`, `/sme/deals/[id]` | Deals |
+| `/sme/tasks` | Tasks and calendar |
+| `/sme/reports` | Pipeline and rep reports |
+| `/sme/automation` | Workflows, templates, execution log, Outbox |
+| `/sme/documents` | Templates, quotes, proposals |
+| `/sme/import` | Contact import |
+| `/sme/settings/business/*` | Business profile, team and access |
+| `/sme/settings/*` | Security (password, TOTP), preferences, team and invitations, pipeline, fields, audit, billing, integrations, health, API keys, verticals, WhatsApp |
+| `/sme/setup` | Create an organization |
+| `/sme/invite/[token]` | Accept an invitation |
 
 ---
 

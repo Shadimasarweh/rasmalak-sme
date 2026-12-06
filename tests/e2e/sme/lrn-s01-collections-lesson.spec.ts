@@ -46,7 +46,7 @@ test.afterAll(removeLesson);
 test.beforeEach(async ({ page }) => {
   await forceEnglish({ page });
   await signIn(page, process.env.TEST_EMAIL!, process.env.TEST_PASSWORD!);
-  await page.waitForURL(/\/crm\/dashboard/, { timeout: 15_000 });
+  await page.waitForURL(/\/sme\/dashboard/, { timeout: 15_000 });
 });
 
 test('late receivables lead to a collections lesson and back, with nothing changed', async ({ page, request }) => {
@@ -81,16 +81,16 @@ test('late receivables lead to a collections lesson and back, with nothing chang
     const calcsBefore = await rest<unknown[]>(`sme_calculation_records?org_id=eq.${ORG_A}&select=id`);
 
     // The dashboard recommends the collections lesson, and says why.
-    await page.goto('/crm/dashboard');
+    await page.goto('/sme/dashboard');
     const card = page.getByTestId('home-lesson');
     await expect(card.getByRole('link', { name: TITLE })).toBeVisible({ timeout: 30_000 });
     await expect(card).toContainText('Customers are paying you late');
 
     // From the receivables view, filtered to late invoices, to the lesson...
-    await page.goto('/crm/money/receivables?status=overdue');
+    await page.goto('/sme/money/receivables?status=overdue');
     await expect(page.getByRole('combobox', { name: 'Status' })).toHaveValue('overdue');
     await page.getByTestId('receivables-lesson-hint').getByRole('link').click();
-    await expect(page).toHaveURL(/\/crm\/learn\/test-lrn-s01-collections\?from=view%3Areceivables&return=%2Fcrm%2Fmoney%2Freceivables%3Fstatus%3Doverdue/);
+    await expect(page).toHaveURL(/\/sme\/learn\/test-lrn-s01-collections\?from=view%3Areceivables&return=%2Fsme%2Fmoney%2Freceivables%3Fstatus%3Doverdue/);
     await expect(page.getByRole('heading', { name: TITLE })).toBeVisible({ timeout: 15_000 });
 
     // ...to its calculator, where nothing is filled in until the reader asks...
@@ -103,7 +103,7 @@ test('late receivables lead to a collections lesson and back, with nothing chang
     await page.getByRole('link', { name: 'Back to the lesson' }).click();
     await expect(page.getByRole('heading', { name: TITLE })).toBeVisible({ timeout: 15_000 });
     await page.getByRole('link', { name: 'Back to where you were' }).click();
-    await expect(page).toHaveURL(/\/crm\/money\/receivables\?status=overdue$/);
+    await expect(page).toHaveURL(/\/sme\/money\/receivables\?status=overdue$/);
     await expect(page.getByRole('combobox', { name: 'Status' })).toHaveValue('overdue');
 
     // Nothing changed on the way.
@@ -140,7 +140,7 @@ test('an alert links to its lesson, and the lesson returns to the alert', async 
 
   try {
     expect((await request.get('/api/cron/sme-daily', { headers: { Authorization: `Bearer ${process.env.CRON_SECRET}` } })).ok()).toBe(true);
-    await page.goto('/crm/money/actions');
+    await page.goto('/sme/money/actions');
     const alert = page.getByTestId('action-card').filter({ hasText: customer });
     await expect(alert).toBeVisible({ timeout: 30_000 });
     const alertId = (await alert.getAttribute('id'))!;
@@ -150,7 +150,7 @@ test('an alert links to its lesson, and the lesson returns to the alert', async 
     await expect(page.getByText('Opened from an alert')).toBeVisible();
 
     await page.getByRole('link', { name: 'Back to where you were' }).click();
-    await expect(page).toHaveURL(new RegExp(`/crm/money/actions#${alertId}$`));
+    await expect(page).toHaveURL(new RegExp(`/sme/money/actions#${alertId}$`));
     await expect(page.locator(`#${alertId}`)).toBeInViewport({ timeout: 15_000 });
   } finally {
     await request.post(`/api/sme/v1/invoices/${invoice.invoice_id}/status`, { headers: headers('void'), data: { to: 'void', reason: 'LRN-S01 cleanup' } });

@@ -25,7 +25,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(async ({ page }) => {
   await forceEnglish({ page });
   await signIn(page, process.env.TEST_EMAIL!, process.env.TEST_PASSWORD!);
-  await page.waitForURL(/\/crm\/dashboard/, { timeout: 15_000 });
+  await page.waitForURL(/\/sme\/dashboard/, { timeout: 15_000 });
 });
 
 test('post, reverse with a reason, and keep both rows', async ({ page }) => {
@@ -34,7 +34,7 @@ test('post, reverse with a reason, and keep both rows', async ({ page }) => {
   const accountName = `E2E bank ${run}`;
   const description = `Invoice paid ${run}`;
 
-  await page.goto('/crm/money/accounts');
+  await page.goto('/sme/money/accounts');
   await expect(page.getByRole('heading', { name: 'Accounts and cash boxes' })).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: 'Add account' }).first().click();
   const accountForm = page.locator('form[aria-labelledby="add-account-title"]');
@@ -48,7 +48,7 @@ test('post, reverse with a reason, and keep both rows', async ({ page }) => {
   const href = await accountCard.getByRole('link', { name: 'View transactions' }).getAttribute('href');
   const accountId = new URL(href!, 'http://x').searchParams.get('account')!;
   await accountCard.getByRole('link', { name: 'View transactions' }).click();
-  await page.waitForURL(/\/crm\/money\/transactions\?account=/);
+  await page.waitForURL(/\/sme\/money\/transactions\?account=/);
 
   await page.getByRole('button', { name: 'Add transaction' }).click();
   const txForm = page.locator('form[aria-labelledby="add-tx-title"]');
@@ -80,7 +80,7 @@ test('post, reverse with a reason, and keep both rows', async ({ page }) => {
 
 test('API writes are idempotent and posted transactions cannot be edited', async ({ page, request }) => {
   test.skip(!KEY, 'Needs the local seed and service key');
-  await page.goto('/crm/money/accounts');
+  await page.goto('/sme/money/accounts');
   await expect(page.getByRole('heading', { name: 'Accounts and cash boxes' })).toBeVisible({ timeout: 15_000 });
   const token = await accessToken(page);
   const headers = { Authorization: `Bearer ${token}`, 'x-org-id': ORG_A, 'content-type': 'application/json' };

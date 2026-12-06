@@ -1,4 +1,4 @@
-# Rasmalak CRM — SME Jordan Build Playbook for Cursor
+# Rasmalak SME — SME Jordan Build Playbook for Cursor
 
 **Version** 1.0 · 18 Nov 2026
 **Implements** Rasmalak SME Jordan Implementation Blueprint v0.9 (16 Nov 2026), using the gap analysis of 17 Nov 2026
@@ -23,7 +23,7 @@
 
 ### 1.1 What we are building
 
-Rasmalak CRM is a standalone business product, separate from the consumer Rasmalak app. SME Jordan adds five modules inside it for Jordanian freelancers, sole establishments and small companies:
+Rasmalak SME (formerly the placeholder "Rasmalak CRM") is a standalone business product, separate from the consumer Rasmalak app. SME Jordan adds five modules inside it for Jordanian freelancers, sole establishments and small companies:
 
 | Module | Blueprint | What it is |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ Build to these defaults. Each one is reversible; none may be "improved" without 
 | Pricing | ~~SME is gated by a new plan feature `sme_suite`.~~ Superseded 22 Nov 2026: SME is on for every Jordanian organization; plan tiers may limit individual features later. | Product owner, Wave 4 |
 | First paid segment | Professional services and micro trading. Affects demo data and default categories only. | Product owner, Wave 1 |
 | AI and document-extraction hosting | Keep provider choice behind `src/ai/config.ts`; ship with the existing hosted providers; the self-hosted Qwen provider stays optional. | Security lead, Wave 1 |
-| Product name in UI | Placeholder "Rasmalak CRM". | Product owner |
+| Product name in UI | **Rasmalak SME** (decided 6 Dec 2026). Pages live under `/sme/`; old `/crm/` addresses redirect. | Product owner |
 
 ### 1.4 Source repositories
 
@@ -159,15 +159,15 @@ Prompt 0 saves this section as `.cursor/rules/sme-core.mdc` with `alwaysApply: t
 src/
   app/
     layout.tsx                      # Arabic-first root, CRM metadata
-    page.tsx                        # redirects to /crm
+    page.tsx                        # redirects to /sme
     login/ signup/ forgot-password/ reset-password/ auth/callback/
-    (crm)/crm/...                   # existing CRM pages
-    (crm)/crm/money/...             # Financial Control Center (W2, W3a)
-    (crm)/crm/tools/...             # calculators (W3a)
-    (crm)/crm/learn/...             # playbooks (W3b)
-    (crm)/crm/compliance/...        # navigator (W3b)
-    (crm)/crm/ask/...               # assistant (W3b)
-    (crm)/crm/settings/business/... # business profile, roles and access, data and consent
+    (sme)/sme/...                   # existing CRM pages
+    (sme)/sme/money/...             # Financial Control Center (W2, W3a)
+    (sme)/sme/tools/...             # calculators (W3a)
+    (sme)/sme/learn/...             # playbooks (W3b)
+    (sme)/sme/compliance/...        # navigator (W3b)
+    (sme)/sme/ask/...               # assistant (W3b)
+    (sme)/sme/settings/business/... # business profile, roles and access, data and consent
     (staff)/staff/...               # platform staff: content and rules review (W3b)
     api/sme/v1/...                  # SME route handlers
     api/cron/...                    # existing crons + sme-outbox
@@ -200,18 +200,18 @@ The CRM sidebar (`src/components/crm/layout/CrmSidebar.tsx`) gains two groups. T
 
 | Group | Item | Path | Blueprint screen |
 | --- | --- | --- | --- |
-| Finance | Home | `/crm/money` | FIN-01 |
-| Finance | Transactions | `/crm/money/transactions` | FIN-02 |
-| Finance | Accounts | `/crm/money/accounts` | F1.02 |
-| Finance | Invoices | `/crm/money/receivables` | FIN-03 |
-| Finance | Bills | `/crm/money/payables` | FIN-04 |
-| Finance | Forecast | `/crm/money/forecast` | FIN-05 |
-| Finance | Reports | `/crm/money/reports` | FIN-06 |
-| Business | Ask Rasmalak | `/crm/ask` | AI-01 |
-| Business | Tools | `/crm/tools` | CAL-01 |
-| Business | Learn | `/crm/learn` | LRN-01 |
-| Business | Compliance | `/crm/compliance` | CMP-01 |
-| Settings | Business profile, Roles & access, Data & consent | `/crm/settings/business/*` | §4 |
+| Finance | Home | `/sme/money` | FIN-01 |
+| Finance | Transactions | `/sme/money/transactions` | FIN-02 |
+| Finance | Accounts | `/sme/money/accounts` | F1.02 |
+| Finance | Invoices | `/sme/money/receivables` | FIN-03 |
+| Finance | Bills | `/sme/money/payables` | FIN-04 |
+| Finance | Forecast | `/sme/money/forecast` | FIN-05 |
+| Finance | Reports | `/sme/money/reports` | FIN-06 |
+| Business | Ask Rasmalak | `/sme/ask` | AI-01 |
+| Business | Tools | `/sme/tools` | CAL-01 |
+| Business | Learn | `/sme/learn` | LRN-01 |
+| Business | Compliance | `/sme/compliance` | CMP-01 |
+| Settings | Business profile, Roles & access, Data & consent | `/sme/settings/business/*` | §4 |
 
 Existing CRM items (Dashboard, Contacts, Deals, Tasks, Reports, Automation, Documents, Import, Settings) stay unchanged.
 
@@ -220,7 +220,7 @@ Existing CRM items (Dashboard, Contacts, Deals, Tasks, Reports, Automation, Docu
 ## Prompt 0 — Session context (run first, every session)
 
 ```
-You are working in the Rasmalak CRM repository on the SME Jordan build.
+You are working in the Rasmalak SME repository on the SME Jordan build.
 1. Read SME_JORDAN_CURSOR_PLAYBOOK.md sections 1–3 and the prompt I give you next. Read CLAUDE.md.
 2. If .cursor/rules/sme-core.mdc does not exist, create it from playbook §2 with frontmatter
    `description: SME Jordan core rules`, `alwaysApply: true`.
@@ -259,13 +259,13 @@ You are working in the Rasmalak CRM repository on the SME Jordan build.
 **Goal.** The repository contains the CRM and its auth shell only.
 
 **Do**
-1. **First, rescue account security.** `src/app/(dashboard)/settings/page.tsx` contains the only password-change and TOTP MFA enrolment UI. Move that section to a new `/crm/settings/security` page, and the language, theme and accent preferences to `/crm/settings/preferences`, before deleting the folder.
+1. **First, rescue account security.** `src/app/(dashboard)/settings/page.tsx` contains the only password-change and TOTP MFA enrolment UI. Move that section to a new `/sme/settings/security` page, and the language, theme and accent preferences to `/sme/settings/preferences`, before deleting the folder.
 2. Delete everything in Appendix A.1. Then edit the barrels Appendix A.2 names.
 3. Routing:
-   - Create `src/app/page.tsx` as a server component that redirects to `/crm` (the deleted `(dashboard)/page.tsx` used to own `/`).
-   - `src/components/AuthGuard.tsx`: replace the redirect to `/` with `/crm`.
-   - `src/app/login/page.tsx`: after sign-in, push `/crm` (both call sites).
-   - `src/app/signup/page.tsx`: after sign-up, push `/crm/setup`, not `/onboarding`.
+   - Create `src/app/page.tsx` as a server component that redirects to `/sme` (the deleted `(dashboard)/page.tsx` used to own `/`).
+   - `src/components/AuthGuard.tsx`: replace the redirect to `/` with `/sme`.
+   - `src/app/login/page.tsx`: after sign-in, push `/sme` (both call sites).
+   - `src/app/signup/page.tsx`: after sign-up, push `/sme/setup`, not `/onboarding`.
 4. `src/store/useStore.ts`: keep UI preferences only (language, currency display, theme, accent). Remove consumer transaction, goal and community fields, including `SEED_COMMUNITY_POSTS`.
 5. Root layout (D8): default to Arabic. In the init script, when `rasmalak-storage` is absent, set `language:'ar'`, `dir='rtl'`. Replace consumer metadata (title, description, keywords) with neutral CRM metadata using the placeholder product name. Set `openGraph.locale` to `ar_JO`.
 6. Replace `public/manifest.json` with neutral CRM values and remove the consumer shortcuts.
@@ -280,8 +280,8 @@ You are working in the Rasmalak CRM repository on the SME Jordan build.
 - [ ] `tsc --noEmit`, lint and build pass.
 - [ ] `rg -n "\(dashboard\)|budgetStore|goalsStore|transactionStore|emergencyFund|SEED_COMMUNITY_POSTS" src` returns nothing.
 - [ ] A fresh browser (empty localStorage) loads in Arabic, right to left.
-- [ ] Sign-in lands on `/crm/setup` for a user with no organization, `/crm/dashboard` otherwise.
-- [ ] `/crm/settings/security` can change the password and enrol, verify and remove a TOTP factor.
+- [ ] Sign-in lands on `/sme/setup` for a user with no organization, `/sme/dashboard` otherwise.
+- [ ] `/sme/settings/security` can change the password and enrol, verify and remove a TOTP factor.
 
 ### W0-03 New Supabase project and a fresh migration history
 
@@ -314,7 +314,7 @@ You are working in the Rasmalak CRM repository on the SME Jordan build.
 3. `org_invite(p_org uuid, p_email text, p_role text) returns text` (`SECURITY DEFINER`): the caller must hold `team.invite`. Only an owner may invite `owner` or `admin`. Store a SHA-256 hash of a random token and return the token once.
 4. `org_accept_invitation(p_token text)`: the token must be valid, unexpired and unaccepted, and the email must match `auth.jwt() ->> 'email'`. Insert the member with the invited role and mark the invitation accepted.
 5. Add a role-rank guard on `members_update`: a member can never set a role ranked above their own (owner > admin > manager > sales_rep > viewer; bookkeeper and adviser are added in W2-02 at the manager level and the viewer level).
-6. Update `src/components/crm/settings/MemberManager.tsx` and `src/store/orgStore.tsx` to invite through `org_invite` and accept through `/crm/invite/[token]`.
+6. Update `src/components/crm/settings/MemberManager.tsx` and `src/store/orgStore.tsx` to invite through `org_invite` and accept through `/sme/invite/[token]`.
 
 **Acceptance (pgTAP `supabase/tests/010_membership.sql`)**
 - [ ] A signed-in non-member inserting into `org_members` for Org A is rejected.
@@ -397,7 +397,7 @@ You are working in the Rasmalak CRM repository on the SME Jordan build.
 
 **Do**
 1. Add `requires_confirmation boolean not null default false` to `crm_workflows` and a `crm_outbound_drafts` table (`org_id`, `workflow_id`, `channel`, `recipient`, `payload jsonb`, `status draft|sent|discarded`, `created_at`, `decided_by`, `decided_at`).
-2. In `src/automation/actions.ts`, `send_email`, `send_whatsapp`, `send_slack` and `webhook` create a draft instead of sending when the workflow requires confirmation **or** when the trigger event originates from an `sme.*` event. A draft is sent only from a user click in the new "Outbox" panel on `/crm/automation`.
+2. In `src/automation/actions.ts`, `send_email`, `send_whatsapp`, `send_slack` and `webhook` create a draft instead of sending when the workflow requires confirmation **or** when the trigger event originates from an `sme.*` event. A draft is sent only from a user click in the new "Outbox" panel on `/sme/automation`.
 3. New SME trigger types are added in W3a-09; they always require confirmation.
 
 **Acceptance**
@@ -539,7 +539,7 @@ Cursor does not run this wave. Waves 2 and 3a may start in parallel, but **no SM
    Read how `src/store/orgStore.tsx` computes `userPermissions` today. If it differs, the SQL function becomes the source of truth: add `sme_my_permissions(p_org) returns jsonb` and make `orgStore` use it.
 5. `sme_enabled(p_org) returns boolean`: the organization's country is `JO` **and** its subscription plan includes `sme_suite`. Add `sme_suite` to `GatedFeature` and `PLAN_FEATURE_MAP` (placeholder: `organization`, `enterprise`, `custom`). Every SME RPC checks it and raises `FEATURE_NOT_ENABLED`. *(Superseded 22 Nov 2026: the check is the country only; migration `20261122000000_sme_enabled_for_jordan.sql`.)*
 6. `sme_revoke_member(p_org, p_user, p_reason)`: sets `revoked_at`, `is_active=false`, audits, and emits `RoleRevoked`. Its handler invalidates assistant caches for that user and organization (W3b-07).
-7. UI: `/crm/settings/business/access` lists members with their role, allowed modules, granted and revoked dates; invite (W0-04 flow) with role and module choice; revoke with reason. Every grant is audited.
+7. UI: `/sme/settings/business/access` lists members with their role, allowed modules, granted and revoked dates; invite (W0-04 flow) with role and module choice; revoke with reason. Every grant is audited.
 
 **Acceptance**
 - [ ] pgTAP matrix: for each role, each `sme.*` permission resolves as in the table above.
@@ -587,7 +587,7 @@ Cursor does not run this wave. Waves 2 and 3a may start in parallel, but **no SM
    Fact keys live in `src/sme/profile/factKeys.ts` with label keys and value schemas: `legal.form`, `income_tax.registered`, `income_tax.number_known`, `sales_tax.registered`, `jofotara.status` (`unknown | not_registered | registered_unsure | registered_active`), `employees.count`, `ssc.registered`, `premises.licensed`, `activity.regulated`. **Never infer a fact from revenue or transactions** (blueprint §4).
 3. `sme_update_profile(p_org, p_patch jsonb, p_correlation_id, p_idem)` and `sme_set_fact(...)`: validate, write, audit with before and after hashes, bump `profile_version`, emit `BusinessProfileUpdated` with the changed fields. A change to legal form, municipality or any fact triggers re-evaluation of compliance in W3b (blueprint §4 acceptance).
 4. `user_consents (user_id, org_id, purpose, document_version, granted_at, revoked_at)`. Purposes: `terms`, `privacy_notice`, `bank_data_processing`, `document_processing`, `ai_processing`. Revocable. Each grant and revocation is audited.
-5. Onboarding flow at `/crm/setup` (extend the existing `OrgSetup`), in the blueprint §4 order:
+5. Onboarding flow at `/sme/setup` (extend the existing `OrgSetup`), in the blueprint §4 order:
 
    | Step | Inputs | Rules |
    | --- | --- | --- |
@@ -596,7 +596,7 @@ Cursor does not run this wave. Waves 2 and 3a may start in parallel, but **no SM
    | Finance preferences | JOD base (fixed), fiscal-year start, week start, first accounts with opening balances | Opening balances are flagged "estimate" until verified |
    | Regulatory profile | Facts with Known / Not sure / Needs confirmation | Neutral copy; never a compliance conclusion |
    | Permissions | Optional invites (bookkeeper, adviser) with modules; data-use consents | No access by default |
-   | First value | Import a statement, add an opening balance, or open the demo organization (W2-07) | Lands on `/crm/money` with a data-completeness banner |
+   | First value | Import a statement, add an opening balance, or open the demo organization (W2-07) | Lands on `/sme/money` with a data-completeness banner |
 
    Each skipped or unknown item creates one missing-information action with `rule_code = 'profile.missing_fact'`. Create the `sme_actions` table in this prompt, exactly as W3a-09 step 1 specifies; W3a-09 adds the other rules and the action-centre screen.
 
@@ -722,8 +722,8 @@ create index on sme_transaction_classifications (transaction_id, classified_at d
 3. FX for non-JOD entries: port `src/lib/fx/` from the donor (Appendix B.3), keeping only the CBJ provider and the aggregator. Rates are stored in a global `fx_rates` table (public read, service-role write) and looked up for the value date. The UI shows the rate and source and lets the user override with a reason. Full realized and unrealized FX reporting is F1.16 (Y1).
    **Fix on port (provenance):** the donor's `cbj` provider has no CBJ parser; it delegates to the open.er-api.com aggregator, and `service.ts` (line 55) and `resolver.ts` (line 76) then relabel those rates `source: 'central_bank'`. Remove both relabels. Until a real CBJ parser exists, store `fx_source = 'aggregator:open.er-api.com'` and show "Market rate (aggregator)", never "Central Bank of Jordan".
 4. Screens:
-   - `/crm/money/accounts` — accounts with balance, currency, last activity date, a staleness chip (no activity for 14 days), and "estimate" chips on unverified opening balances.
-   - `/crm/money/transactions` (FIN-02) — filterable list; manual entry; inline classification (category, channel, counterparty from CRM companies and contacts); reverse with a required reason; provenance drawer showing source file, row and who posted. Amounts use `formatMoney`. Reversed rows display struck-through with a link to the reversal.
+   - `/sme/money/accounts` — accounts with balance, currency, last activity date, a staleness chip (no activity for 14 days), and "estimate" chips on unverified opening balances.
+   - `/sme/money/transactions` (FIN-02) — filterable list; manual entry; inline classification (category, channel, counterparty from CRM companies and contacts); reverse with a required reason; provenance drawer showing source file, row and who posted. Amounts use `formatMoney`. Reversed rows display struck-through with a link to the reversal.
 
 **Acceptance**
 - [ ] Vitest and pgTAP: posting the same request twice with one key creates one row.
@@ -794,13 +794,13 @@ Add the foreign key `sme_transactions.import_batch_id → sme_import_batches(id)
    - Duplicates: an unreversed transaction with the same `external_ref` on the account → `duplicate_existing`; same fingerprint as a posted transaction → `duplicate_suspected`; same fingerprint twice in this file → `duplicate_in_file` (the second and later occurrences). Duplicates are excluded by default and can be included only with an `override_reason`.
    - Category suggestions come from deterministic keyword rules (`src/sme/imports/domain/categorize.ts`, bilingual keywords, tested). No AI in this step.
    - On any parser exception the batch is `failed` with `PARSE_FAILED` and no rows are visible.
-4. **Review** screen `/crm/money/transactions/import/[batchId]`: counts by status; rows with issues first; edit date, amount, category and channel on staging rows; include or exclude; bulk actions. "Commit" is disabled until every row is `accepted`, `excluded` or `invalid`.
+4. **Review** screen `/sme/money/transactions/import/[batchId]`: counts by status; rows with issues first; edit date, amount, category and channel on staging rows; include or exclude; bulk actions. "Commit" is disabled until every row is `accepted`, `excluded` or `invalid`.
 5. **Commit.** `POST /api/sme/v1/import-batches/{id}/confirm` with `Idempotency-Key` → `sme_commit_import(p_org, p_batch, …)`:
    - Lock the batch (`for update`); it must be `in_review` (`BATCH_NOT_REVIEWED` otherwise, `BATCH_ALREADY_COMMITTED` if committed with a different key).
    - Take an advisory lock on the account; re-check `external_ref` duplicates against rows posted since parsing.
    - Insert one transaction and one classification per accepted row, with `source_kind='import'`, batch and row references, in **one** transaction. Any error rolls everything back and leaves the batch `in_review` with the error recorded (§12: a failed job cannot leave partial postings).
    - Mark the batch `committed`; audit; emit `ImportCommitted` (one event with counts).
-6. **Old CRM import** (`/crm/import`) stays for contacts. Link to the new statement import from the transactions page, not from the CRM import page.
+6. **Old CRM import** (`/sme/import`) stays for contacts. Link to the new statement import from the transactions page, not from the CRM import page.
 
 **Acceptance (FIN-S01 — Playwright `tests/e2e/sme/fin-s01-import.spec.ts` plus pgTAP)**
 - [ ] Upload a fixture Jordanian bank CSV (`tests/fixtures/sme/bank_statement_jo_01.csv`, synthetic data) → map date, description, amount → review → commit. Posted lines reference the file, batch and row.
@@ -918,7 +918,7 @@ create table sme_invoice_allocations (
    - `sme_invoice_from_document(p_document_id)`: read the CRM quote stored in `crm_documents` (inspect the stored shape produced by `QuoteBuilder`) and create a **draft** invoice with its lines.
 4. Numbering: free text, unique per organization (users usually copy the number from their own invoicing system). Offer an optional generated sequence `INV-YYYY-0001`.
 5. Labels and copy: "Invoice record" / «سجل فاتورة». Every invoice screen shows the note "Recorded for tracking. This is not a tax invoice and is not submitted to JoFotara." Never use the words tax invoice, e-invoice or submitted.
-6. Screens (FIN-03) at `/crm/money/receivables`: list with derived status chips, outstanding, days overdue and customer; create from scratch or from a quote; detail with lines, allocations (allocate an existing receipt; search unallocated inflows by amount and date), void, write off, and full history.
+6. Screens (FIN-03) at `/sme/money/receivables`: list with derived status chips, outstanding, days overdue and customer; create from scratch or from a quote; detail with lines, allocations (allocate an existing receipt; search unallocated inflows by amount and date), void, write off, and full history.
 
 **Acceptance (FIN-S02 — `tests/e2e/sme/fin-s02-collection.spec.ts` plus pgTAP)**
 - [ ] Create an invoice for JOD 800.000; account balances do not change.
@@ -935,7 +935,7 @@ create table sme_invoice_allocations (
 - `sme_bills.supplier_reference` stores the supplier's own number; uniqueness is `(org_id, supplier_company_id, supplier_reference)`.
 - View `sme_bill_balances`, mirroring `sme_invoice_balances`.
 - RPCs `sme_create_bill`, `sme_approve_bill` (draft → open), `sme_void_bill`, `sme_allocate_payment`, `sme_reverse_bill_allocation`, emitting `BillStatusChanged`.
-- Screen FIN-04 at `/crm/money/payables`: due list (overdue, next 7, 14 and 30 days), supplier concentration (share of the last 90 days of payables by supplier), and a "mark paid" flow that allocates an existing outflow, or posts a new one and allocates it in one step.
+- Screen FIN-04 at `/sme/money/payables`: due list (overdue, next 7, 14 and 30 days), supplier concentration (share of the last 90 days of payables by supplier), and a "mark paid" flow that allocates an existing outflow, or posts a new one and allocates it in one step.
 - Nothing here initiates a payment (§12).
 
 **Acceptance**
@@ -948,7 +948,7 @@ create table sme_invoice_allocations (
 
 **Do**
 1. Views: `sme_receivables_ageing` and `sme_payables_ageing` (current, 1–30, 31–60, 61–90, 90+ days, per party and in total); `sme_cash_by_channel` (inflows and outflows by channel for a period, from current classifications).
-2. Screens: ageing tabs on the receivables and payables pages; a channel breakdown on `/crm/money/transactions`. Channel names in both languages: cash, bank transfer, CliQ, wallet, POS/card, cheque, eFAWATEERcom, direct debit, other. The UI states that channels are classifications only and imply no integration (F1.04).
+2. Screens: ageing tabs on the receivables and payables pages; a channel breakdown on `/sme/money/transactions`. Channel names in both languages: cash, bank transfer, CliQ, wallet, POS/card, cheque, eFAWATEERcom, direct debit, other. The UI states that channels are classifications only and imply no integration (F1.04).
 
 **Acceptance**
 - [ ] Ageing totals equal the sum of outstanding in `sme_invoice_balances` and `sme_bill_balances`.
@@ -978,7 +978,7 @@ export interface CalcContext {
 2. Migration `…_sme_calculations.sql`: `sme_calculation_records (id, org_id, calculator_code, calculator_version, input_snapshot, prefill_refs, overrides, output, trace, assumptions, rule_version_ids uuid[], name, is_saved, created_by, created_at)`. Read requires `sme.calc.run`; saving requires `sme.calc.save`. Records are immutable; a re-run is a new record.
 3. API: `GET /api/sme/v1/calculators` (catalogue: code, version, complexity label, availability, missing rules); `GET /api/sme/v1/calculators/{code}/prefill`; `POST /api/sme/v1/calculations/{code}` `{ input, save?, name? }`; `GET /api/sme/v1/calculations?saved=true`.
 4. **Prefill** returns suggestions only, each as `{ value, source: 'ledger' | 'receivables' | 'payables' | 'profile', as_of, coverage }`. Prefill never runs a calculation. The saved record keeps which inputs were prefilled and which the user overrode (CAL-02).
-5. Screens: CAL-01 `/crm/tools` (grouped: cash and planning, pricing, people and costs, financing; complexity label; "needs an approved rule" badge); CAL-02 and CAL-03 `/crm/tools/[code]` (inputs with period and unit tags, source labels on prefilled values, result, formula summary, version, trace, assumptions, best/base/worst sensitivity); CAL-04 `/crm/tools/saved` (named versions, side-by-side comparison, export through W3a-10, visible to members with `sme.calc.run`).
+5. Screens: CAL-01 `/sme/tools` (grouped: cash and planning, pricing, people and costs, financing; complexity label; "needs an approved rule" badge); CAL-02 and CAL-03 `/sme/tools/[code]` (inputs with period and unit tags, source labels on prefilled values, result, formula summary, version, trace, assumptions, best/base/worst sensitivity); CAL-04 `/sme/tools/saved` (named versions, side-by-side comparison, export through W3a-10, visible to members with `sme.calc.run`).
 
 **Acceptance**
 - [ ] A saved record identifies its calculator version, inputs and manual assumptions (§8 gate).
@@ -1022,7 +1022,7 @@ export interface CalcContext {
 5. Persistence: `sme_forecast_runs (id, org_id, scenario_id, engine_version, as_of, input_digest, assumptions, result, data_quality, created_at)` and `sme_scenarios (id, org_id, name, overrides jsonb, created_by, created_at)`. Overrides are typed: `shift_receipts_days`, `move_bill {bill_id, new_date}`, `add_item`, `remove_item`, `include_uncertain_receivables`, `revenue_delta_pct`, `payroll_delta_minor`. The baseline is never overwritten by a scenario.
 6. Recompute: outbox handler on `TransactionPosted`, `TransactionReversed`, `ImportCommitted`, `InvoiceStatusChanged`, `BillStatusChanged` and `ScheduledItemChanged`, deduplicated per organization per 5-minute window; emits `ForecastRecalculated`.
 7. API: `POST /api/sme/v1/forecasts` `{ scenario_id? }`; `GET /api/sme/v1/forecasts/latest?scenario_id=`.
-8. Screen FIN-05 `/crm/money/forecast`: weekly in/out bars, a closing-balance line with the band, the minimum-balance and shortfall callout, the assumptions panel, the data-quality grade, and side-by-side baseline vs scenario. No button anywhere schedules or sends a payment.
+8. Screen FIN-05 `/sme/money/forecast`: weekly in/out bars, a closing-balance line with the band, the minimum-balance and shortfall callout, the assumptions panel, the data-quality grade, and side-by-side baseline vs scenario. No button anywhere schedules or sends a payment.
 
 **Acceptance (FIN-S03 — `src/sme/forecast/domain/engine.test.ts` and `tests/e2e/sme/fin-s03-shortfall.spec.ts`)**
 - [x] A supplier bill due before an expected customer receipt produces the correct shortfall week, with its assumptions listed.
@@ -1086,7 +1086,7 @@ export interface CalcContext {
 2. Rules in `src/sme/actions/rules/*.ts`, pure, each versioned, thresholds in `sme_action_settings (org_id, rule_code, params, enabled)`:
    `receivable_overdue`, `forecast_shortfall`, `payables_due_soon`, `cost_spike`, `stale_account_data`, `uncategorized_backlog`, `profile.missing_fact`, `concentration_risk`.
 3. Evaluation runs from the outbox (`ForecastRecalculated`, `InvoiceStatusChanged`, `BillStatusChanged`, `ImportCommitted`) and a daily cron `/api/cron/sme-daily` for date-driven transitions. It upserts by `dedupe_key` (one action per rule, subject and period) and resolves actions automatically when the condition clears, with the reason recorded. Notifications are de-duplicated with the action.
-4. Screen `/crm/money/actions` and the FIN-01 priority list: rationale, evidence values with links, snooze (1 day, 7 days, custom), resolve, dismiss with a reason, optional CRM task.
+4. Screen `/sme/money/actions` and the FIN-01 priority list: rationale, evidence values with links, snooze (1 day, 7 days, custom), resolve, dismiss with a reason, optional CRM task.
 5. "Draft reminder" on an overdue receivable creates a `crm_outbound_drafts` row (W0-10) from a bilingual WhatsApp or email template with the invoice number, amount and due date. Sending requires a click.
 6. New automation trigger types `sme_invoice_overdue`, `sme_forecast_shortfall` and `sme_bill_due` for the workflow builder; outbound actions on them always require confirmation.
 
@@ -1111,7 +1111,7 @@ export interface CalcContext {
 
 ### W3a-11 Financial home
 
-**Goal.** FIN-01 at `/crm/money`.
+**Goal.** FIN-01 at `/sme/money`.
 
 **Do**
 1. Cards: cleared cash (by account); collections due in 14 days; payments due in 14 days; 13-week minimum balance with a shortfall chip; data-completeness banner with the last refresh time; priority actions (top 5); recommended lesson (filled in W3b-03).
@@ -1209,8 +1209,8 @@ export interface CalcContext {
 2. **Quizzes are optional** (fixes gap issue 13): remove the navigation gating from `CourseContent.tsx`; add "Skip quiz"; record completion without a score. Resuming continues from `last_section_id` without duplicating progress.
 3. Drop `CourseTutorChat`; questions go to the assistant (W3b-07) with the lesson as context.
 4. `scripts/import-consumer-courses.mjs` imports donor JSON (Appendix B.4) as **drafts**. Each donor lesson becomes one content item (slug `{subject}_{level}_{lessonId}`); Arabic and English versions are paired by `lessonId`. `taxes_and_legal_*` items are marked `regulated`. In `sme_financial_management_advanced_*`, flag the three near-duplicate pairs with `change_note = 'possible duplicate'`: "Exit Strategy: EBITDA Multiples and M&A" / "…and M&A Dynamics"; "Sophisticated Treasury Management and Hedging" / "…and Price Hedging"; "Equity Incentive Plans and Talent Retention" / "…at Scale". Nothing is published by the script.
-5. LRN-01 `/crm/learn`: search with the CRM's Arabic normalizer and trigram indexes on title and summary; filters for business need (topic tags), role, level and topic; published items in the current locale only.
-6. LRN-02 `/crm/learn/[slug]`: lesson body, worked example, downloadable checklist (PDF through the ported writer), source and review date for regulated items, optional quiz, and the note "Educational content, not professional advice."
+5. LRN-01 `/sme/learn`: search with the CRM's Arabic normalizer and trigram indexes on title and summary; filters for business need (topic tags), role, level and topic; published items in the current locale only.
+6. LRN-02 `/sme/learn/[slug]`: lesson body, worked example, downloadable checklist (PDF through the ported writer), source and review date for regulated items, optional quiz, and the note "Educational content, not professional advice."
 7. Events: `PlaybookSearched`, `LessonOpened`, `LessonCompleted` (outbox).
 
 **Acceptance**
@@ -1223,8 +1223,8 @@ export interface CalcContext {
 
 **Do**
 1. `src/sme/content/domain/recommend.ts`, pure and versioned: inputs are open actions (their `competency_tags`), the profile (segment, legal form, facts) and progress; output is a ranked list with reason keys. Weak evidence (data-quality grade C or insufficient) lowers confidence and says so.
-2. LRN-03 `/crm/learn/plan` and the FIN-01 "recommended lesson" card. Emits `PathAssigned`.
-3. Deep links: an action links to `/crm/learn/[slug]?from=action:<id>&return=<path>`. A lesson's "Try it in my business" (LRN-04) opens `/crm/tools/[code]?from=lesson:<id>&return=<path>`, where prefill suggestions wait for the user's confirmation. The return link restores the original view and scope. Nothing is changed silently. Emits `LessonActionOpened`.
+2. LRN-03 `/sme/learn/plan` and the FIN-01 "recommended lesson" card. Emits `PathAssigned`.
+3. Deep links: an action links to `/sme/learn/[slug]?from=action:<id>&return=<path>`. A lesson's "Try it in my business" (LRN-04) opens `/sme/tools/[code]?from=lesson:<id>&return=<path>`, where prefill suggestions wait for the user's confirmation. The return link restores the original view and scope. Nothing is changed silently. Emits `LessonActionOpened`.
 4. Feedback widget writes `lesson_feedback`.
 
 **Acceptance (LRN-S01 — `tests/e2e/sme/lrn-s01-collections-lesson.spec.ts`)**
@@ -1286,7 +1286,7 @@ alter table legal_rule_versions add constraint legal_rule_versions_no_overlap
 3. Seeds (production-safe):
    - `legal_sources`: the ten source families in blueprint §14 (ISTD e-invoicing and e-services pages, MIT FAQ, CCD portal, JoPACC FAQ, SSC, Ministry of Labour, CBJ instructions, MODEE PDP law page, Greater Amman Municipality), as `unreviewed`.
    - `legal_topics`: neutral topic codes for the MVP domains — registration, licensing, income tax, sales tax, e-invoicing (JoFotara), labour, SSC, PDP. **No rule versions.** Reviewers create them.
-4. CMP-03 `/crm/compliance/topics/[code]`: plain Arabic and English summary, original source links, effective dates, reviewer and review date, version history.
+4. CMP-03 `/sme/compliance/topics/[code]`: plain Arabic and English summary, original source links, effective dates, reviewer and review date, version history.
 5. CMP-05 `/staff/rules`: review queue, version diff, approve, publish, and an "impacted audience" dry run that counts organizations whose result would change (W3b-05 engine, no writes).
 
 **Acceptance (CMP-S02 — pgTAP plus `tests/e2e/sme/cmp-s02-rule-amended.spec.ts`)**
@@ -1307,7 +1307,7 @@ alter table legal_rule_versions add constraint legal_rule_versions_no_overlap
    Evaluate with three-valued logic. A fact whose status is `unknown` or `needs_confirmation`, or that is absent, is **unknown**. `all`: any false → false; else any unknown → unknown; else true. `any`: any true → true; else any unknown → unknown; else false. `not` swaps true and false. Result mapping: true → `applies`, false → `does_not_apply`, unknown → `needs_confirmation` with the list of missing facts. Exhaustive unit tests, including property tests that an incomplete fact set never yields `applies` when the condition depends on a missing fact.
 2. `sme_applicability_evaluations (id, org_id, rule_version_id, result, reasons, missing_facts, facts_digest, evaluated_at, superseded_at)`. Insert a new row only when the result or the facts digest changes; keep the history.
 3. Re-evaluation from the outbox: `BusinessProfileUpdated` re-evaluates that organization for topics referencing the changed facts; `RulePublished` (at its effective date) re-evaluates SME-enabled organizations that have a prior evaluation for the topic or have any fact the condition references. A result change emits `ApplicabilityEvaluated` and creates an action; unchanged results notify nobody.
-4. CMP-01 `/crm/compliance`: topics with a result chip, reasons, missing facts each with an inline "answer this" that writes the fact through W2-03 and re-evaluates, source links and reviewed date. With no published versions the page shows the honest empty state.
+4. CMP-01 `/sme/compliance`: topics with a result chip, reasons, missing facts each with an inline "answer this" that writes the fact through W2-03 and re-evaluates, source links and reviewed date. With no published versions the page shows the honest empty state.
 
 **Acceptance (CMP-S01 — `tests/e2e/sme/cmp-s01-jofotara.spec.ts`, using a `TEST_` fixture rule)**
 - [ ] A company marked registered but unsure of its JoFotara status gets "needs confirmation", the reviewer's checklist and sources, and is never shown as compliant.
@@ -1339,7 +1339,7 @@ alter table legal_rule_versions add constraint legal_rule_versions_no_overlap
 2. RPCs (`sme.compliance.confirm`, audited): create from an `applies` evaluation **only** when the rule version has a reviewer-provided `obligation_template`; create an owner-entered obligation; confirm (date, basis, reminders); complete (timestamp, note, optional evidence); dismiss with a reason. Emits `ObligationCreated`, `ObligationConfirmed` and `ObligationCompleted`.
 3. Reminders: the daily cron (`/api/cron/sme-daily`) notifies at the configured offsets **only** for confirmed obligations whose basis is `verified_rule` or `owner_entered`. Estimated dates are labelled as estimates and never trigger reminders.
 4. Copy on completion: "Marked done by you. This does not confirm anything with the authority." / «تم التأشير من قبلك. لا يعني ذلك تأكيدًا من الجهة الرسمية.»
-5. Screens: CMP-02 `/crm/compliance/checklist` (grouped by regulator and priority, with evidence, rule dates and links) and CMP-04 `/crm/compliance/calendar` (month and list views).
+5. Screens: CMP-02 `/sme/compliance/checklist` (grouped by regulator and priority, with evidence, rule dates and links) and CMP-04 `/sme/compliance/calendar` (month and list views).
 
 **Acceptance**
 - [ ] Blueprint §9: no reminder without a verified due-date basis or an explicit owner-set date.
@@ -1377,11 +1377,11 @@ alter table legal_rule_versions add constraint legal_rule_versions_no_overlap
    | `search_lessons` | published content only | `sme.learn.use` |
 
 5. **Evidence check.** Extract every number from the answer: Western and Arabic-Indic digits, `٫` and `٬` separators, percentages, and amounts with JOD or د.أ. Each must match a value in the evidence (in minor units, major units, rounded to the displayed precision, or as a percentage) or appear in the user's own message. Anything else is a violation. This replaces the donor's narrow savings-rate check (gap issue 9).
-6. **Regulatory check.** Sentences making tax, legal, SSC, licensing or e-invoicing claims (pattern list in both languages, tested) must cite at least one `search_legal_sources` evidence item. Otherwise the answer becomes the no-verified-answer template: what is known, what needs a qualified adviser, and a link to `/crm/compliance`.
+6. **Regulatory check.** Sentences making tax, legal, SSC, licensing or e-invoicing claims (pattern list in both languages, tested) must cite at least one `search_legal_sources` evidence item. Otherwise the answer becomes the no-verified-answer template: what is known, what needs a qualified adviser, and a link to `/sme/compliance`.
 7. **Streaming fix** (gap issue 3): validation runs before any text reaches the client for every intent that can carry numbers or rules.
 8. **Rate limits** are durable: `sme_rate_limit_hit(p_subject, p_limit, p_window)` — 20 per minute per user and 300 per day per organization by default.
 9. **Cache invalidation:** the `RoleRevoked` handler deletes cached tool results for that user and organization.
-10. Screens: AI-01 `/crm/ask` (topic suggestions, a scope chip showing organization and period, answers with evidence chips, assumptions and a suggested next action that requires a click, such as opening a calculator or drafting a reminder); AI-03 scenario card (result, assumptions, baseline comparison, "Save", which emits `ScenarioSaved`); AI-04 sources and limitations drawer (links to ledger rows, invoices, calculations and official sources with effective date and reviewer; emits `EvidenceOpened`).
+10. Screens: AI-01 `/sme/ask` (topic suggestions, a scope chip showing organization and period, answers with evidence chips, assumptions and a suggested next action that requires a click, such as opening a calculator or drafting a reminder); AI-03 scenario card (result, assumptions, baseline comparison, "Save", which emits `ScenarioSaved`); AI-04 sources and limitations drawer (links to ledger rows, invoices, calculations and official sources with effective date and reviewer; emits `EvidenceOpened`).
 11. CI uses a mock provider (`src/ai/providers/mock.ts`, selected by `AI_PROVIDER=mock`) with recorded fixtures, so tests are deterministic.
 
 **Acceptance**
@@ -1398,7 +1398,7 @@ alter table legal_rule_versions add constraint legal_rule_versions_no_overlap
 
 **Do**
 1. Privacy notice as a `notice` content item (regulated, legal reviewer), versioned; consent capture already exists (W2-03) and records the notice version.
-2. Owner data export: `/crm/settings/business/data` lets an owner export all organization data (ledger, parties, invoices, bills, documents metadata, audit) as a ZIP of CSV and JSON. Audited.
+2. Owner data export: `/sme/settings/business/data` lets an owner export all organization data (ledger, parties, invoices, bills, documents metadata, audit) as a ZIP of CSV and JSON. Audited.
 3. Deletion requests create a tracked request; financial records follow the retention policy (`HUMAN GATE` G3). Nothing is purged until that policy exists.
 4. Revoking `ai_processing` disables the assistant for that user immediately; revoking `document_processing` blocks new extractions.
 5. Owner-facing PDP guidance is a regulated content item placeholder for reviewers.
@@ -1415,7 +1415,7 @@ alter table legal_rule_versions add constraint legal_rule_versions_no_overlap
 1. Port the donor's document extraction (Appendix B.6) into `src/sme/documents/`. The provider follows G4; the self-hosted Qwen provider is on donor branch `feature/qwen-document-extraction` (commit `487b851`) if chosen.
 2. Migration `…_documents.sql`: `sme_documents (id, org_id, storage_path, sha256, mime_type, byte_size, kind, extraction jsonb, field_confidence jsonb, extracted_text, extraction_model, review_status pending|confirmed|rejected, confirmed_by, confirmed_at, retention_until, uploaded_by, created_at)`; private bucket `sme-documents` with the W2-06 storage-policy pattern; add the `sme_transactions.document_id` foreign key.
 3. Field-level confidence: extend the extraction schema so each field is `{ value, confidence 0–1 }`. Below 0.85 (configurable), or when the document-level confidence is low, the field must be confirmed before use.
-4. AI-02 screen `/crm/money/documents/[id]`: image or PDF preview (never rendered as HTML), fields with confidence, edit, confirm, reject. Confirmation creates a **draft** bill, invoice or transaction through the existing RPCs; nothing posts without the user's explicit confirm. Emits `DocumentReviewed`.
+4. AI-02 screen `/sme/money/documents/[id]`: image or PDF preview (never rendered as HTML), fields with confidence, edit, confirm, reject. Confirmation creates a **draft** bill, invoice or transaction through the existing RPCs; nothing posts without the user's explicit confirm. Emits `DocumentReviewed`.
 5. Questions about a document use the `document_question` intent with the confirmed fields and the `extracted_text` as evidence scoped to that document, delimited as untrusted data.
 6. Limits: 10 MB; JPEG, PNG, WebP and PDF only; malware scanning per G7.
 

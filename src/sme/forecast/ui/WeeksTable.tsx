@@ -10,8 +10,8 @@ const cell: React.CSSProperties = { padding: '8px 10px', borderBottom: '1px soli
 
 function lineHref(l: Wire<ForecastLine>): string | null {
   if (!l.refId) return null;
-  if (l.source === 'receivable') return `/crm/money/receivables/${l.refId}`;
-  if (l.source === 'payable') return `/crm/money/payables/${l.refId}`;
+  if (l.source === 'receivable') return `/sme/money/receivables/${l.refId}`;
+  if (l.source === 'payable') return `/sme/money/payables/${l.refId}`;
   return null;
 }
 

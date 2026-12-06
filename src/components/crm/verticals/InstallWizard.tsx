@@ -86,7 +86,7 @@ export function InstallWizard({ slug, templateName, onComplete }: InstallWizardP
             {t('verticals.installedDesc', 'Pipeline, fields, and workflows have been created.')}
           </p>
           <button
-            onClick={() => router.push('/crm')}
+            onClick={() => router.push('/sme/pipeline')}
             style={{ padding: '9px 18px', fontSize: '13px', fontWeight: 500, borderRadius: '8px', border: 'none', background: 'var(--ds-accent-primary)', color: 'var(--ds-on-primary)', cursor: 'pointer' }}
           >
             {t('verticals.viewPipeline', 'View Pipeline')}

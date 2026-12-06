@@ -22,15 +22,15 @@ setup('authenticate', async ({ page }) => {
     localStorage.setItem('rasmalak-storage', JSON.stringify({ state: { language: 'en', theme: 'light' } }));
   });
 
-  await page.goto('/login', { waitUntil: 'domcontentloaded', timeout: 30_000 });
+  await page.goto('/login?manual=1', { waitUntil: 'domcontentloaded', timeout: 30_000 });
   await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible({ timeout: 15_000 });
 
   await page.getByPlaceholder('name@example.com').fill(email);
   await page.getByPlaceholder('Enter your password').fill(password);
   await page.getByRole('button', { name: /log in/i }).click();
 
-  // The test user must belong to an organization, so sign-in ends on the CRM dashboard.
-  await page.waitForURL(/\/crm\/dashboard/, { timeout: 15_000, waitUntil: 'domcontentloaded' });
+  // The test user must belong to an organization, so sign-in ends on the dashboard.
+  await page.waitForURL(/\/sme\/dashboard/, { timeout: 15_000, waitUntil: 'domcontentloaded' });
 
   await page.context().storageState({ path: SESSION_FILE });
 });

@@ -41,7 +41,7 @@ export const dealScoringAgent: AgentDefinition = {
   },
 
   systemPromptBuilder: (_params: AgentPromptParams): string => {
-    return `You are Mustasharak's deal scoring engine, part of Rasmalak CRM.
+    return `You are Mustasharak's deal scoring engine, part of Rasmalak SME.
 
 Your task: analyze the provided deal context and produce a JSON score.
 

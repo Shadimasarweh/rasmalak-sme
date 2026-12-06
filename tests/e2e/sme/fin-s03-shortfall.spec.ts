@@ -22,7 +22,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(async ({ page }) => {
   await forceEnglish({ page });
   await signIn(page, process.env.TEST_EMAIL!, process.env.TEST_PASSWORD!);
-  await page.waitForURL(/\/crm\/dashboard/, { timeout: 15_000 });
+  await page.waitForURL(/\/sme\/dashboard/, { timeout: 15_000 });
 });
 
 test('FIN-S03: a bill due before a customer pays shows a shortfall; a scenario moving it removes it', async ({ page, request }) => {
@@ -71,7 +71,7 @@ test('FIN-S03: a bill due before a customer pays shows a shortfall; a scenario m
     expect(after.result.weeks[short].lines.map(l => l.refId)).toContain(bill.bill_id);
     expect(after.result.weeks[short].start <= billDue && billDue <= addDays(after.result.weeks[short].start, 6)).toBe(true);
 
-    await page.goto('/crm/money/forecast');
+    await page.goto('/sme/money/forecast');
     const callout = page.getByTestId('forecast-shortfall');
     await expect(callout).toContainText('Cash runs short in the week of', { timeout: 30_000 });
     await callout.getByRole('button', { name: 'Show that week' }).click();

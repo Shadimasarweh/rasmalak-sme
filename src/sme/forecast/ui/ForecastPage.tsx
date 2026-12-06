@@ -127,7 +127,7 @@ function ForecastScreen() {
 
       {r.accounts.length === 0 ? (
         <DataState state="empty" message={F.t('forecast.empty')}
-          action={<Link href="/crm/money/accounts" style={{ ...primaryButton, textDecoration: 'none' }}>{F.t('forecast.emptyAction')}</Link>} />
+          action={<Link href="/sme/money/accounts" style={{ ...primaryButton, textDecoration: 'none' }}>{F.t('forecast.emptyAction')}</Link>} />
       ) : (
         <DataState state={stale ? 'stale' : partial ? 'partial' : 'validated'} message={stale ? undefined : F.t('forecast.partial')} onRetry={refresh}>
           <Summary result={r} onShowWeek={i => { setOpenWeek(i); document.getElementById(`week-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} />
@@ -223,7 +223,7 @@ function Summary({ result, onShowWeek }: { result: Wire<ForecastResult>; onShowW
           <h2 id="forecast-opening" style={label}>{F.t('forecast.summary.opening')}</h2>
           <p style={value} data-testid="forecast-opening">{F.jod(result.openingClearedMinor)}</p>
           <p style={muted}>
-            <Link href="/crm/money/accounts" style={{ color: 'var(--ds-primary)' }}>
+            <Link href="/sme/money/accounts" style={{ color: 'var(--ds-primary)' }}>
               {F.t('forecast.summary.openingBasis', { count: result.accounts.length, date: F.date(result.asOf) })}
             </Link>
           </p>

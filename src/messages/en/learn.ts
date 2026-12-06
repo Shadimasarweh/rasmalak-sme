@@ -47,7 +47,7 @@ const learn: Record<string, string> = {
   'completedOn': 'Completed {date}',
   'checklist.download': 'Download the checklist (PDF)',
   'checklist.failed': 'The checklist could not be downloaded.',
-  'checklist.subtitle': 'Checklist · Rasmalak',
+  'checklist.subtitle': 'Checklist · Rasmalak SME',
   'checklist.item': 'What to do',
   'checklist.done': 'Done',
   'feedback.question': 'Was this lesson useful?',

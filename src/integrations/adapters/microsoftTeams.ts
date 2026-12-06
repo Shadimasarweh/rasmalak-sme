@@ -102,7 +102,7 @@ export const microsoftTeamsAdapter: IntegrationAdapter = {
     });
   },
 
-  async pushEvent(): Promise<string> { throw new Error('Teams calls cannot be pushed from CRM'); },
+  async pushEvent(): Promise<string> { throw new Error('Teams calls cannot be pushed from Rasmalak SME'); },
   async updateEvent(): Promise<void> { /* Not applicable */ },
   async deleteEvent(): Promise<void> { /* Not applicable */ },
   async registerWebhook(): Promise<{ webhookId: string; expires: Date }> {

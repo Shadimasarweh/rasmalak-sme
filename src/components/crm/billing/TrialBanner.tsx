@@ -32,7 +32,7 @@ export function TrialBanner() {
         {t('billing.trial.banner', 'Trial: {days} days remaining').replace('{days}', String(trialDaysRemaining))}
       </span>
       <button
-        onClick={() => router.push('/crm/settings/billing')}
+        onClick={() => router.push('/sme/settings/billing')}
         style={{
           background: 'var(--ds-accent-primary)',
           color: 'var(--ds-on-primary)',

@@ -20,7 +20,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(async ({ page }) => {
   await forceEnglish({ page });
   await signIn(page, process.env.TEST_EMAIL!, process.env.TEST_PASSWORD!);
-  await page.waitForURL(/\/crm\/dashboard/, { timeout: 15_000 });
+  await page.waitForURL(/\/sme\/dashboard/, { timeout: 15_000 });
 });
 
 test('an overdue invoice becomes one action with its figures, a draft reminder, and clears itself', async ({ page, request }) => {
@@ -59,11 +59,11 @@ test('an overdue invoice becomes one action with its figures, a draft reminder, 
     expect(notifications).toHaveLength(owners.length);
 
     // The action shows the numbers that triggered it and links to their source.
-    await page.goto('/crm/money/actions');
+    await page.goto('/sme/money/actions');
     const card = page.getByTestId('action-card').filter({ hasText: customer });
     await expect(card).toContainText(`${customer} owes you JOD 750.000, 12 days late`, { timeout: 30_000 });
     await expect(card).toContainText('Still owed');
-    await expect(card.getByRole('link', { name: 'Open' })).toHaveAttribute('href', `/crm/money/receivables/${invoice.invoice_id}`);
+    await expect(card.getByRole('link', { name: 'Open' })).toHaveAttribute('href', `/sme/money/receivables/${invoice.invoice_id}`);
 
     // No message is sent without a click: the reminder is a draft, or opens the owner's own WhatsApp.
     await card.getByRole('button', { name: 'Send a reminder' }).click();

@@ -13,7 +13,7 @@ export const triggers = {
     noun: 'Contact',
     display: {
       label: 'New Contact',
-      description: 'Triggers when a new contact is created in Rasmalak CRM.',
+      description: 'Triggers when a new contact is created in Rasmalak SME.',
     },
     operation: {
       type: 'polling' as const,

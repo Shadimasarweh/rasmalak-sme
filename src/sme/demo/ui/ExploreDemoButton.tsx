@@ -25,7 +25,7 @@ export function ExploreDemoButton({ style }: { style?: CSSProperties }) {
     setBusy(false);
     if (error || !data?.org_id) return setFailed(true);
     switchOrg(data.org_id as string);
-    router.push('/crm/money/accounts');
+    router.push('/sme/money/accounts');
   };
 
   return (

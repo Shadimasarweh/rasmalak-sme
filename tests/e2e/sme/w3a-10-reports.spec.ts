@@ -20,7 +20,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(async ({ page }) => {
   await forceEnglish({ page });
   await signIn(page, process.env.TEST_EMAIL!, process.env.TEST_PASSWORD!);
-  await page.waitForURL(/\/crm\/dashboard/, { timeout: 15_000 });
+  await page.waitForURL(/\/sme\/dashboard/, { timeout: 15_000 });
 });
 
 test('the summary, the exports and their isolation between organizations', async ({ page, request }) => {
@@ -72,7 +72,7 @@ test('the summary, the exports and their isolation between organizations', async
     expect(audit.every(a => /^[0-9a-f]{64}$/.test(a.payload.filters_digest))).toBe(true);
 
     // The screen: each metric with its basis, and a real download.
-    await page.goto('/crm/money/reports');
+    await page.goto('/sme/money/reports');
     const grid = page.getByTestId('kpi-grid');
     await expect(grid.locator('[data-metric="cleared_cash"]')).toContainText('JOD', { timeout: 30_000 });
     await expect(grid.locator('[data-metric="revenue_recognized"]')).toContainText('A receipt matched to an invoice is not counted twice.');

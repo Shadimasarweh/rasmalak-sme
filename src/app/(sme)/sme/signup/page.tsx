@@ -24,7 +24,7 @@ const FEATURES = [
 ];
 
 /**
- * Public CRM signup page. No AuthGuard — accessible to anyone.
+ * Public sign-up page. No AuthGuard — accessible to anyone.
  * Arabic-first. English toggle available.
  */
 export default function CrmSignupPage() {
@@ -91,7 +91,7 @@ export default function CrmSignupPage() {
 
       // 3. Create trial subscription via API
       // (Stripe customer creation will happen when they upgrade)
-      router.push('/crm');
+      router.push('/sme/dashboard');
     } catch (err) {
       setError(isAr ? 'حدث خطأ. يرجى المحاولة مرة أخرى.' : 'An error occurred. Please try again.');
     } finally {
@@ -110,12 +110,12 @@ export default function CrmSignupPage() {
         boxShadow: 'inset 0 0 60px rgba(34,197,94,0.04)',
       }}>
         <h1 style={{ fontSize: '28px', fontWeight: 700, color: '#F0FDF4', lineHeight: 1.3, maxWidth: '600px', margin: '0 auto 8px' }}>
-          {isAr ? 'أول نظام إدارة عملاء مبني للعالم العربي' : 'The First CRM Built for the Arabic-Speaking World'}
+          {isAr ? 'منصة أعمال مبنية للشركات الصغيرة في الأردن' : 'The business platform built for small businesses in Jordan'}
         </h1>
         <p style={{ fontSize: '15px', color: '#9CA3AF', maxWidth: '500px', margin: '0 auto 24px', lineHeight: 1.6 }}>
           {isAr
-            ? 'إدارة العملاء بالعربية أولاً. مستشار ذكي مدمج. تكامل واتساب. مسار مبيعات مرئي.'
-            : 'Arabic-first CRM. Built-in AI advisor. WhatsApp integration. Visual sales pipeline.'}
+            ? 'المال والمبيعات والأدوات والتعلّم في مكان واحد، بالعربية أولاً.'
+            : 'Money, sales, tools and learning in one place, Arabic first.'}
         </p>
         <a href="#signup" style={{ display: 'inline-block', background: 'var(--ds-accent-primary)', color: 'var(--ds-on-primary)', padding: '12px 28px', borderRadius: '8px', fontSize: '15px', fontWeight: 600, textDecoration: 'none' }}>
           {isAr ? 'ابدأ تجربتك المجانية' : 'Start Your Free Trial'}

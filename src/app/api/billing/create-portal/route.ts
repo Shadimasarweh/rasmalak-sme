@@ -25,7 +25,7 @@ export async function POST(request: Request) {
 
     const session = await getStripe().billingPortal.sessions.create({
       customer: sub.stripe_customer_id,
-      return_url: `${APP_URL}/crm/settings/billing`,
+      return_url: `${APP_URL}/sme/settings/billing`,
     });
 
     return NextResponse.json({ url: session.url });

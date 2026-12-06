@@ -102,7 +102,7 @@ export default function SignupPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
             </svg>
           </div>
-          <span className="text-[#FFFFFF] font-semibold text-lg">Rasmalak AI</span>
+          <span className="text-[#FFFFFF] font-semibold text-lg">Rasmalak SME</span>
         </div>
 
         {/* Abstract Growth Chart Visual */}
@@ -131,7 +131,7 @@ export default function SignupPage() {
         <div className="relative z-10">
           <h1 className="text-4xl font-bold text-[#FFFFFF] leading-tight mb-4">
             Master your money<br />
-            with <span style={{ color: 'var(--color-accent-growth)' }}>Rasmalak AI</span>
+            with <span style={{ color: 'var(--color-accent-growth)' }}>Rasmalak SME</span>
           </h1>
           <p className="text-[#FFFFFF]/60 text-base max-w-md mb-8">
             Join thousands of users in the MENA region taking control of their financial future. Track expenses, set budgets, and grow your wealth.
@@ -168,7 +168,7 @@ export default function SignupPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
               </svg>
             </div>
-            <span className="font-semibold text-lg" style={{ color: 'var(--color-text-primary)' }}>Rasmalak AI</span>
+            <span className="font-semibold text-lg" style={{ color: 'var(--color-text-primary)' }}>Rasmalak SME</span>
           </div>
 
           {/* Welcome Text */}

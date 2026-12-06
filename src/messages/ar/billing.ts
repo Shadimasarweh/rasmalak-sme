@@ -10,7 +10,7 @@ export default {
   'plan.custom.desc': 'حل مصمم خصيصاً لأعمالك',
 
   // Features by plan
-  'plan.feature.coreCrm': 'إدارة العملاء الأساسية',
+  'plan.feature.coreCrm': 'جهات الاتصال ومسار المبيعات',
   'plan.feature.aiAdvisor': 'المستشار الذكي (مستشارك)',
   'plan.feature.pipelines': 'مسارات المبيعات',
   'plan.feature.multiplePipelines': 'مسارات مبيعات متعددة',

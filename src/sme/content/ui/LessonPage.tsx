@@ -109,7 +109,7 @@ export function LessonPage() {
     URL.revokeObjectURL(url);
   };
 
-  const back = returnTo ? { href: returnTo, label: T.t('learn.link.back') } : { href: '/crm/learn', label: T.t('learn.back') };
+  const back = returnTo ? { href: returnTo, label: T.t('learn.link.back') } : { href: '/sme/learn', label: T.t('learn.back') };
   const other: Locale = locale === 'ar' ? 'en' : 'ar';
 
   return (

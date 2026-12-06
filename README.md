@@ -3,8 +3,7 @@
 The business side of Rasmalak as its own product: an Arabic-first platform that helps small
 businesses in Jordan run the business. Money (accounts, transactions, invoices, bills, cash
 forecast), Sales (the CRM), Tools (business calculators), Learn (Jordan playbooks), Ask Rasmalak
-(AI assistant) and Compliance. The product name is not chosen yet; "Rasmalak CRM" in the UI is a
-placeholder.
+(AI assistant) and Compliance. The product is called **Rasmalak SME**.
 
 - Product spec: [`docs/blueprint/`](docs/blueprint/)
 - Build order: [`docs/SME_JORDAN_CURSOR_PLAYBOOK.md`](docs/SME_JORDAN_CURSOR_PLAYBOOK.md)

@@ -2,8 +2,8 @@
   "slug": "healthcare",
   "name": "Healthcare",
   "nameAr": "الرعاية الصحية",
-  "description": "Healthcare CRM for patient relationship management with treatment pipeline, referral tracking, and follow-up automation.",
-  "descriptionAr": "نظام إدارة علاقات المرضى مع مسار العلاج وتتبع الإحالات وأتمتة المتابعة.",
+  "description": "Patient relationships for healthcare, with a treatment pipeline, referral tracking and follow-up automation.",
+  "descriptionAr": "إدارة علاقات المرضى مع مسار العلاج وتتبع الإحالات وأتمتة المتابعة.",
   "industry": "healthcare",
   "region": "MENA",
   "icon": "HeartPulse",
@@ -54,7 +54,7 @@
     }
   ],
   "aiPrompts": {
-    "context": "This is a healthcare CRM. When advising, consider patient care timelines, treatment completion rates, referral sources, insurance processing, and follow-up compliance. Respect patient privacy in all communications.",
+    "context": "This is a healthcare business. When advising, consider patient care timelines, treatment completion rates, referral sources, insurance processing, and follow-up compliance. Respect patient privacy in all communications.",
     "contextAr": "هذا نظام إدارة رعاية صحية. عند تقديم النصائح، راعِ الجداول الزمنية لرعاية المرضى ومعدلات إتمام العلاج ومصادر الإحالات ومعالجة التأمين والامتثال للمتابعة."
   }
 }

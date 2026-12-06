@@ -219,7 +219,7 @@ export function MigrationWizard() {
             <Stat label={t('crm.import.skipped', 'Skipped')} value={importStats.skipped} color="#F59E0B" />
             <Stat label={t('crm.import.errors', 'Errors')} value={importStats.errors} color="#EF4444" />
           </div>
-          <button onClick={() => window.location.href = '/crm/contacts'} style={primaryBtnStyle}>
+          <button onClick={() => window.location.href = '/sme/contacts'} style={primaryBtnStyle}>
             {t('crm.import.viewContacts', 'View Contacts')}
           </button>
         </div>

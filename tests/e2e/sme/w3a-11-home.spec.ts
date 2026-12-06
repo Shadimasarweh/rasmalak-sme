@@ -15,23 +15,23 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(async ({ page }) => {
   await forceEnglish({ page });
   await signIn(page, process.env.TEST_EMAIL!, process.env.TEST_PASSWORD!);
-  await page.waitForURL(/\/crm\/dashboard/, { timeout: 15_000 });
+  await page.waitForURL(/\/sme\/dashboard/, { timeout: 15_000 });
 });
 
 test('FIN-01: every card has its figure and a way to the figures behind it', async ({ page }) => {
   test.skip(!KEY, 'Needs the local seed and service key');
   const since = new Date().toISOString();
-  await page.goto('/crm/dashboard');
+  await page.goto('/sme/dashboard');
 
   await expect(page.getByTestId('home-cash')).toContainText('JOD', { timeout: 30_000 });
-  await expect(page.getByTestId('home-cash').getByRole('link', { name: 'View accounts' })).toHaveAttribute('href', '/crm/money/accounts');
+  await expect(page.getByTestId('home-cash').getByRole('link', { name: 'View accounts' })).toHaveAttribute('href', '/sme/money/accounts');
   await expect(page.getByTestId('home-collect')).toContainText('Coming in, next 14 days');
-  await expect(page.getByTestId('home-collect').getByRole('link')).toHaveAttribute('href', '/crm/money/receivables');
+  await expect(page.getByTestId('home-collect').getByRole('link')).toHaveAttribute('href', '/sme/money/receivables');
   await expect(page.getByTestId('home-pay')).toContainText('Going out, next 14 days');
   const lowest = page.getByTestId('home-lowest');
   await expect(lowest).toContainText('Lowest cash in the next 13 weeks', { timeout: 30_000 });
-  await expect(lowest.getByRole('link', { name: 'View the forecast' })).toHaveAttribute('href', '/crm/money/forecast');
-  await expect(page.getByRole('link', { name: 'See all' })).toHaveAttribute('href', '/crm/money/actions');
+  await expect(lowest.getByRole('link', { name: 'View the forecast' })).toHaveAttribute('href', '/sme/money/forecast');
+  await expect(page.getByRole('link', { name: 'See all' })).toHaveAttribute('href', '/sme/money/actions');
 
   // DashboardViewed is recorded once, with flags only.
   await expect.poll(async () => {

@@ -33,7 +33,7 @@ export const reportGeneratorAgent: AgentDefinition = {
     const isAr = language === 'ar';
 
     if (isAr) {
-      return `أنت مستشارك للتقارير — محرك التقارير في منصة رسمالك لإدارة العملاء.
+      return `أنت مستشارك للتقارير — محرك التقارير في منصة Rasmalak SME للشركات الصغيرة.
 
 مهمتك: إنشاء تقرير صحة خط المبيعات بناءً على البيانات المقدمة.
 
@@ -49,7 +49,7 @@ export const reportGeneratorAgent: AgentDefinition = {
 - اجعل التقرير مختصراً وعملياً`;
     }
 
-    return `You are Mustasharak's Report Generator — the reporting engine in Rasmalak CRM.
+    return `You are Mustasharak's Report Generator — the reporting engine in Rasmalak SME.
 
 Your task: generate a pipeline health report based on the provided data.
 
