@@ -1743,7 +1743,7 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 | F3.02 Cash collections advisor | W3a-09, W3b-07 | ☑ | [#20](https://github.com/shadisaliba/rasmalak-crm/pull/20), [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
 | F3.03 Jordan tax information assistant | W3b-04, W3b-07 | ☐ | Structure in [#20](https://github.com/shadisaliba/rasmalak-crm/pull/20), [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21); answers wait for reviewed rules |
 | F3.04 Business setup assistant | W3b-04, W3b-05, W3b-07 | ☐ | Structure in [#20](https://github.com/shadisaliba/rasmalak-crm/pull/20), [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21); answers wait for reviewed rules |
-| F3.05 Document analysis | W3b-09 | ☐ | |
+| F3.05 Document analysis | W3b-09 | ☐ | Backend in [#23](https://github.com/shadisaliba/rasmalak-crm/pull/23); the AI-02 screens follow in W3b-09b |
 | F3.06 Playbook and calculator routing | W3b-03, W3b-07 | ☑ | [#20](https://github.com/shadisaliba/rasmalak-crm/pull/20), [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
 | F3.11 Assistant governance | W3b-07 | ☑ | [#20](https://github.com/shadisaliba/rasmalak-crm/pull/20), [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
 | F4.01 Cash forecast | W3a-06, W3a-07 | ☑ | [#8](https://github.com/shadisaliba/rasmalak-crm/pull/8) (opens FIN-05) |
@@ -1769,7 +1769,7 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 | Screen | Prompt | Done | | Screen | Prompt | Done |
 | --- | --- | --- | --- | --- | --- | --- |
 | FIN-01 | W3a-11 | ☑ | | AI-01 | W3b-07 | ☑ [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
-| FIN-02 | W2-05, W2-06 | ☑ | | AI-02 | W3b-09 | ☐ |
+| FIN-02 | W2-05, W2-06 | ☑ | | AI-02 | W3b-09 | ☐ backend in [#23](https://github.com/shadisaliba/rasmalak-crm/pull/23) |
 | FIN-03 | W3a-02 | ☑ | | AI-03 | W3b-07 | ☑ [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
 | FIN-04 | W3a-03 | ☑ | | AI-04 | W3b-07 | ☑ [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
 | FIN-05 | W3a-07 | ☑ | | CAL-01 to CAL-04 | W3a-05 | ☑ |
