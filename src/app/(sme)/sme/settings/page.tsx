@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useIntl } from 'react-intl';
-import { Kanban, Users, FileText, Shield, CreditCard, Link2, Activity, Lock, SlidersHorizontal, KeyRound, Building2 } from 'lucide-react';
+import { Kanban, Users, FileText, Shield, CreditCard, Link2, Activity, Lock, SlidersHorizontal, KeyRound, Building2, DatabaseBackup } from 'lucide-react';
 
 export default function CrmSettingsPage() {
   const intl = useIntl();
@@ -16,6 +16,7 @@ export default function CrmSettingsPage() {
     { path: '/sme/settings/pipeline', icon: Kanban, title: t('org.settings.pipeline', 'Pipeline Configuration'), titleAr: 'إعداد مسار المبيعات' },
     { path: '/sme/settings/business/profile', icon: Building2, title: t('sme.profile.title', 'Business profile'), titleAr: 'ملف المنشأة' },
     { path: '/sme/settings/business/access', icon: KeyRound, title: t('sme.access.title', 'Roles and access'), titleAr: 'الأدوار والصلاحيات' },
+    { path: '/sme/settings/business/data', icon: DatabaseBackup, title: t('privacy.nav', 'Data and privacy'), titleAr: 'البيانات والخصوصية' },
     { path: '/sme/settings/team', icon: Users, title: t('org.settings.team', 'Team Management'), titleAr: 'إدارة الفريق' },
     { path: '/sme/settings/fields', icon: FileText, title: t('org.settings.fields', 'Custom Fields'), titleAr: 'الحقول المخصصة' },
     { path: '/sme/settings/audit', icon: Shield, title: t('org.settings.audit', 'Audit Log'), titleAr: 'سجل المراجعة' },

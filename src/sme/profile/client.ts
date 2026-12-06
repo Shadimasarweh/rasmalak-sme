@@ -86,9 +86,10 @@ export async function setFact(orgId: string, key: FactKey, status: FactStatus, v
   return error ? { ok: false, ...parseRpcError(error) } : { ok: true };
 }
 
-export async function setConsent(orgId: string | null, purpose: ConsentPurpose, grant: boolean): Promise<Result> {
+/** documentVersion: the version the person read, e.g. the published privacy notice's label. */
+export async function setConsent(orgId: string | null, purpose: ConsentPurpose, grant: boolean, documentVersion?: string): Promise<Result> {
   const { error } = await supabase.rpc('sme_record_consent', {
-    p_org: orgId, p_purpose: purpose, p_document_version: CONSENT_DOCUMENT_VERSIONS[purpose], p_grant: grant,
+    p_org: orgId, p_purpose: purpose, p_document_version: documentVersion ?? CONSENT_DOCUMENT_VERSIONS[purpose], p_grant: grant,
     p_correlation_id: crypto.randomUUID(),
   });
   return error ? { ok: false, ...parseRpcError(error) } : { ok: true };

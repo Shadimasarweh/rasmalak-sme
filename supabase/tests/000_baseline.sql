@@ -188,6 +188,8 @@ begin
     values (b, ub, 'b1000000-0000-4000-b000-0000000000a3', 'financial_qa', 'high', 'mock', 1);
   insert into sme_forecast_runs (org_id, scenario_id, engine_version, as_of, input_digest, result, trigger)
     values (b, 'b1000000-0000-4000-b000-0000000000f1', '1.0.0', current_date, repeat('b', 64), '{}', 'request');
+  insert into sme_data_requests (org_id, kind, scope, status, hold_reason, requested_by)
+    values (b, 'deletion', 'personal', 'on_hold', 'retention_policy_pending', ub);
 end $$;
 
 select is_empty(

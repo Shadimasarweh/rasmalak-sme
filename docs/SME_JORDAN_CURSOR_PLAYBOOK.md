@@ -1430,9 +1430,16 @@ alter table legal_rule_versions add constraint legal_rule_versions_no_overlap
 4. Revoking `ai_processing` disables the assistant for that user immediately; revoking `document_processing` blocks new extractions.
 5. Owner-facing PDP guidance is a regulated content item placeholder for reviewers.
 
+   *As built (#22):*
+   - **Notice and guidance.** The privacy notice (`privacy-notice`, kind `notice`) and the owner guidance (`pdp-owner-guide`, a playbook) are registered as regulated items with no versions; staff write and publish them in the content register. `content_published_notice` serves the published notice to anyone at `/privacy`. A privacy-notice consent records its label (`privacy-notice/<locale>/v<n>`), or the draft version until one is published, and Data and privacy (`/sme/settings/business/data`) asks to accept a newer version.
+   - **What an export contains.** `sme_data_export_tables()` classifies every tenant table: 60 are exported and 16 are left out with a reason (credentials, integration settings, billing, internal). pgTAP fails when a table with `org_id` is missing from it, so W3b-09 adds `sme_documents` there.
+   - **The export.** `/api/sme/v1/data/export` (owner only) reads each table under the owner's RLS with an explicit organization filter and an explicit column list, so token hashes, storage paths and full identifier values are never selected. It writes CSV and JSON with sha256 checksums, a manifest and a bilingual README. It records a completed `sme_data_requests` row and the `data.exported` audit event before the ZIP is returned.
+   - **Deletion requests.** Any member may ask for their personal data to be deleted, and the owner for the organization's. Requests are created on hold (`retention_policy_pending`), audited, and withdrawable by the person who asked. No purge exists until G3.
+   - **Consent.** The assistant checks `ai_processing` on every question (W3b-07), so a withdrawal applies to the next one. W3b-09's extraction checks `document_processing` the same way.
+
 **Acceptance**
-- [ ] The export contains only the requesting organization's data.
-- [ ] Consent revocation takes effect on the next request.
+- [x] The export contains only the requesting organization's data (`tests/e2e/sme/pdp-data.spec.ts`; pgTAP `270_data_protection.sql`).
+- [x] Consent revocation takes effect on the next request (the assistant now; document extraction with W3b-09).
 
 ### W3b-09 Document analysis
 
@@ -1744,7 +1751,7 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 | F5.06 JoFotara compliance navigator | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17); content waits for reviewers |
 | F5.07 Jordan labour and SSC guidance | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17); content waits for reviewers |
 | F5.08 Compliance calendar | W3b-06 | ☑ | [#18](https://github.com/shadisaliba/rasmalak-crm/pull/18) |
-| F5.09 Jordan PDP practices | W3b-08 | ☐ | |
+| F5.09 Jordan PDP practices | W3b-08 | ☐ | Mechanics in [#22](https://github.com/shadisaliba/rasmalak-crm/pull/22); the notice, the owner guidance and the retention policy wait for G3 |
 | F5.15 Regulation update governance | W3b-04 | ☑ | [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), impacted-audience dry run in [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17) |
 
 | Screen | Prompt | Done | | Screen | Prompt | Done |

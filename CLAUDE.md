@@ -206,6 +206,8 @@ Seeded local users (password `Passw0rd!local`): `owner.a@example.test` (Org A ow
 | `/sme/documents` | Templates, quotes, proposals |
 | `/sme/import` | Contact import |
 | `/sme/settings/business/*` | Business profile, team and access |
+| `/sme/settings/business/data` | Data and privacy (F5.09): the privacy notice and its accepted version, data-use consents, the owner's ZIP export of all organization data, deletion requests (held until the retention policy, gate G3) |
+| `/privacy` | Public privacy notice: the published reviewed version, or a "being reviewed" note |
 | `/sme/settings/*` | Security (password, TOTP), preferences, team and invitations, pipeline, fields, audit, billing, integrations, health, API keys, verticals, WhatsApp |
 | `/sme/setup` | Create an organization |
 | `/sme/invite/[token]` | Accept an invitation |
