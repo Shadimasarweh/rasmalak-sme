@@ -62,7 +62,7 @@ select is_empty(
        and c.relname not in (select table_name from tests.rows_per_table('00000000-0000-4000-b000-00000000000b'))
        and c.relname not in ('crm_vertical_templates', 'crm_workflow_templates', 'sme_lookup_values', 'sme_currencies', 'fx_rates',
                              'platform_staff', 'content_items', 'content_versions',
-                             'legal_sources', 'legal_topics', 'legal_rule_versions') $$,
+                             'legal_sources', 'legal_topics', 'legal_rule_versions', 'sme_rate_limits') $$,
   'every table except the global catalogues is covered by the tenancy check'
 );
 
@@ -182,6 +182,10 @@ begin
     values ('b1000000-0000-4000-b000-0000000000a2', b, 'owner', 'B obligation', current_date + 3, 'owner_entered', 'scheduled', now(), ub);
   insert into sme_obligation_reminders (org_id, obligation_id, due_date, offset_days)
     values (b, 'b1000000-0000-4000-b000-0000000000a2', current_date + 3, 7);
+  insert into ai_conversations (id, org_id, user_id, title) values ('b1000000-0000-4000-b000-0000000000a3', b, ub, 'B question');
+  insert into ai_messages (org_id, conversation_id, role, content_redacted) values (b, 'b1000000-0000-4000-b000-0000000000a3', 'user', 'B question');
+  insert into ai_answer_traces (org_id, user_id, conversation_id, intent, intent_confidence, model, latency_ms)
+    values (b, ub, 'b1000000-0000-4000-b000-0000000000a3', 'financial_qa', 'high', 'mock', 1);
   insert into sme_forecast_runs (org_id, scenario_id, engine_version, as_of, input_digest, result, trigger)
     values (b, 'b1000000-0000-4000-b000-0000000000f1', '1.0.0', current_date, repeat('b', 64), '{}', 'request');
 end $$;

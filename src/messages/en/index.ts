@@ -22,6 +22,7 @@ import actions from './actions';
 import kpi from './kpi';
 import reports from './reports';
 import compliance from './compliance';
+import assistant from './assistant';
 
 // Flatten all domain messages into a single object with prefixed keys
 function flatten(obj: Record<string, string>, prefix: string): Record<string, string> {
@@ -57,6 +58,7 @@ const messages: Record<string, string> = {
   ...flatten(kpi, 'kpi'),
   ...flatten(reports, 'reports'),
   ...flatten(compliance, 'compliance'),
+  ...flatten(assistant, 'assistant'),
 };
 
 export default messages;

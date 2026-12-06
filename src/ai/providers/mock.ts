@@ -24,6 +24,7 @@ export async function sendChatCompletion(
   const text = (m?: { content: unknown }) => (typeof m?.content === 'string' ? m.content : '');
   const call = {
     lastUser: text([...messages].reverse().find(m => m.role === 'user')),
+    transcript: messages.filter(m => m.role === 'user').map(m => text(m)).join('\n'),
     system: text(messages.find(m => m.role === 'system')),
     structured: Boolean(options?.responseSchema),
   };

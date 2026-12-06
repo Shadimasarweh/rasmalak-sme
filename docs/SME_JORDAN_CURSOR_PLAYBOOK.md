@@ -1389,6 +1389,16 @@ alter table legal_rule_versions add constraint legal_rule_versions_no_overlap
 7. **Streaming fix** (gap issue 3): validation runs before any text reaches the client for every intent that can carry numbers or rules.
 8. **Rate limits** are durable: `sme_rate_limit_hit(p_subject, p_limit, p_window)` — 20 per minute per user and 300 per day per organization by default.
 9. **Cache invalidation:** the `RoleRevoked` handler deletes cached tool results for that user and organization.
+
+   *As built (#20, W3b-07b), steps 2–9:*
+   - Tools follow a fixed plan per intent; the model never picks a tool or passes an organization.
+   - Greetings, thanks, out-of-scope, unclear questions (one clarifying question), document questions (until W3b-09) and calculator requests get fixed bilingual replies without a model call.
+   - Tax, compliance and setup questions read the applicability engine. With nothing reviewed in force they get the no-verified-answer reply; with eligibility facts missing they get a question listing them. Neither makes a model call.
+   - The hiring scenario reads count, wage and start date from the owner's words, across turns. Cost comes from `employee_cost` through `runCalculation`. Without a reviewed social security rate the cost leaves it out and says so. The forecast runs with an `add_item` change, and the plan's totals are computed by code.
+   - Nothing is streamed.
+   - Step 9: no tool result is cached, so a revoked role takes effect on the next request and there is nothing to invalidate.
+   - Rate limits and the consent check run in `sme_assistant_begin` before any tool or model.
+   - Stored text is redacted. Traces keep ids, codes, model, latency and redaction counts, never text.
 10. Screens: AI-01 `/sme/ask` (topic suggestions, a scope chip showing organization and period, answers with evidence chips, assumptions and a suggested next action that requires a click, such as opening a calculator or drafting a reminder); AI-03 scenario card (result, assumptions, baseline comparison, "Save", which emits `ScenarioSaved`); AI-04 sources and limitations drawer (links to ledger rows, invoices, calculations and official sources with effective date and reviewer; emits `EvidenceOpened`).
 11. CI uses a mock provider (`src/ai/providers/mock.ts`, selected by `AI_PROVIDER=mock`) with recorded fixtures, so tests are deterministic.
 
