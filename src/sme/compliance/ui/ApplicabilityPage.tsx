@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useOrg, useOrgPermission } from '@/store/orgStore';
 import { smeApi, errorText, type SmeApiError } from '@/sme/api/client';
@@ -10,7 +11,7 @@ import { SmeGate } from '@/sme/profile/ui/SmeGate';
 import { FactValueInput } from '@/sme/profile/ui/ProfileSections';
 import { setFact } from '@/sme/profile/client';
 import { FACTS, factLabelKey, isValidFactValue, type FactKey } from '@/sme/profile/factKeys';
-import { Chip, FormError, card, muted, primaryButton } from '@/sme/ledger/ui/shared';
+import { Chip, FormError, card, muted, primaryButton, useIdempotencyKey } from '@/sme/ledger/ui/shared';
 import type { ApplicabilityItem, ApplicabilityView, LegalSource } from '../api/schemas';
 import type { Reason } from '../domain/evaluate';
 import { useComplianceText } from './text';
@@ -129,6 +130,7 @@ function TopicResult({ item, view, onAnswered }: { item: ApplicabilityItem; view
         {item.rule.approved_at && <span>{C.t('compliance.applies.reviewed', { date: C.date(item.rule.approved_at) })}</span>}
         <Link href={`/sme/compliance/topics/${item.topic.code}`} style={{ color: 'var(--ds-primary)', fontWeight: 500 }}>{C.t('compliance.applies.guide')}</Link>
       </div>
+      {item.result === 'applies' && item.rule.obligation && <AddToChecklist topicCode={item.topic.code} obligation={item.rule.obligation} />}
     </article>
   );
 }
@@ -159,6 +161,34 @@ function AnswerFact({ fact, onSaved }: { fact: FactKey; onSaved: () => void }) {
       <span style={{ fontSize: '12px', fontWeight: 500 }}>{C.t('compliance.applies.answer')}</span>
       <FactValueInput factKey={fact} value={value} onChange={setValue} />
       <button type="button" style={primaryButton} disabled={busy || !isValidFactValue(fact, value)} onClick={save}>{C.t('compliance.applies.save')}</button>
+      <FormError message={error} />
+    </div>
+  );
+}
+
+/** A rule that applies and whose reviewer gave a dated template can become a checklist item (CMP-02). */
+function AddToChecklist({ topicCode, obligation }: { topicCode: string; obligation: { title_en: string; title_ar: string } }) {
+  const C = useComplianceText();
+  const router = useRouter();
+  const { currentOrg } = useOrg();
+  const canChange = useOrgPermission('sme.compliance.confirm');
+  const key = useIdempotencyKey();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!canChange) return null;
+  const add = async () => {
+    if (!currentOrg) return;
+    setBusy(true); setError(null);
+    const r = await smeApi<{ obligation_id: string }>('compliance/obligations/from-rule', { orgId: currentOrg.id, method: 'POST', idempotencyKey: key.current(), body: { topic_code: topicCode } });
+    setBusy(false);
+    if (!r.ok) { setError(errorText(r.error, C.intl.locale)); return; }
+    key.rotate();
+    router.push(`/sme/compliance/checklist#obligation-${r.data.obligation_id}`);
+  };
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', paddingBlockStart: '8px', borderBlockStart: '0.5px solid var(--ds-border)' }}>
+      <span style={{ fontSize: '13px' }}>{C.t('compliance.applies.checklistItem', { title: C.localName(obligation.title_en, obligation.title_ar) })}</span>
+      <button type="button" style={primaryButton} disabled={busy} onClick={add}>{C.t('compliance.applies.addToChecklist')}</button>
       <FormError message={error} />
     </div>
   );

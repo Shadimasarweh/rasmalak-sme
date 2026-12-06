@@ -9,6 +9,7 @@ import { Chip, Field, FormError, asciiDecimal, card, formGrid, input, muted, pri
 import type { StaffRuleVersion } from '../../api/schemas';
 import { condSchema } from '../../domain/conditions';
 import { diffRuleVersions } from '../../domain/diff';
+import { obligationTemplateSchema } from '../../domain/obligations';
 import { useComplianceText } from '../text';
 import { staffErrorText } from './staffErrors';
 import { RULE_STATE_TONE, useStaffRules, type StaffTopic } from './useStaffRules';
@@ -22,11 +23,32 @@ interface Form {
   effective_from: string; effective_to: string;
   summary_en: string; summary_ar: string; interpretation_en: string; interpretation_ar: string;
   applicability: string; params: Record<string, string>; source_ids: string[]; change_note: string;
+  template: TemplateForm;
+}
+interface TemplateForm { kind: 'none' | 'annual' | 'monthly' | 'once'; title_en: string; title_ar: string; priority: 'high' | 'normal' | 'low'; month: string; day: string; date: string }
+const NO_TEMPLATE: TemplateForm = { kind: 'none', title_en: '', title_ar: '', priority: 'normal', month: '', day: '', date: '' };
+
+function templateForm(raw: unknown): TemplateForm {
+  const t = obligationTemplateSchema.safeParse(raw);
+  if (!t.success) return NO_TEMPLATE;
+  const sch = t.data.schedule;
+  return { kind: sch.kind, title_en: t.data.title_en, title_ar: t.data.title_ar, priority: t.data.priority,
+    month: sch.kind === 'annual' ? String(sch.month) : '', day: sch.kind === 'once' ? '' : String(sch.day), date: sch.kind === 'once' ? sch.date : '' };
+}
+
+/** The reviewer's template, or null when there is none; undefined when it is incomplete. */
+function templateValue(f: TemplateForm): unknown {
+  if (f.kind === 'none') return null;
+  const schedule = f.kind === 'once' ? { kind: 'once', date: f.date }
+    : f.kind === 'monthly' ? { kind: 'monthly', day: Number(asciiDecimal(f.day)) }
+    : { kind: 'annual', month: Number(asciiDecimal(f.month)), day: Number(asciiDecimal(f.day)) };
+  const t = obligationTemplateSchema.safeParse({ title_en: f.title_en.trim(), title_ar: f.title_ar.trim(), priority: f.priority, schedule });
+  return t.success ? t.data : undefined;
 }
 const EXAMPLE = '{"all":[{"fact":"employees.count","op":"gte","value":1}]}';
 const EMPTY: Form = {
   effective_from: '', effective_to: '', summary_en: '', summary_ar: '', interpretation_en: '', interpretation_ar: '',
-  applicability: '{"all":[]}', params: {}, source_ids: [], change_note: '',
+  applicability: '{"all":[]}', params: {}, source_ids: [], change_note: '', template: NO_TEMPLATE,
 };
 const area: CSSProperties = { ...input, minHeight: '84px', resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.6 };
 
@@ -35,7 +57,7 @@ function formFrom(v: StaffRuleVersion): Form {
     effective_from: v.effective_from, effective_to: v.effective_to ?? '',
     summary_en: v.summary_en, summary_ar: v.summary_ar, interpretation_en: v.interpretation_en ?? '', interpretation_ar: v.interpretation_ar ?? '',
     applicability: JSON.stringify(v.applicability), params: Object.fromEntries(Object.entries(v.parameters).map(([k, p]) => [k, p.value])),
-    source_ids: v.source_ids, change_note: v.change_note ?? '',
+    source_ids: v.source_ids, change_note: v.change_note ?? '', template: templateForm(v.obligation_template),
   };
 }
 
@@ -82,6 +104,8 @@ export function RuleVersionEditor() {
     let applicability: unknown;
     try { applicability = JSON.parse(form.applicability); } catch { applicability = null; }
     if (!condSchema.safeParse(applicability).success) { setError(C.t('compliance.staff.editor.applicabilityInvalid')); return null; }
+    const obligation_template = templateValue(form.template);
+    if (obligation_template === undefined) { setError(C.t('compliance.staff.editor.templateInvalid')); return null; }
     const parameters = Object.fromEntries(Object.entries(topic?.param_units ?? {})
       .filter(([k]) => (form.params[k] ?? '').trim())
       .map(([k, unit]) => [k, { value: asciiDecimal(form.params[k]), unit }]));
@@ -89,7 +113,7 @@ export function RuleVersionEditor() {
       effective_from: form.effective_from, effective_to: form.effective_to || null,
       summary_en: form.summary_en, summary_ar: form.summary_ar,
       interpretation_en: form.interpretation_en || null, interpretation_ar: form.interpretation_ar || null,
-      applicability, parameters, source_ids: form.source_ids, change_note: form.change_note || null,
+      applicability, parameters, source_ids: form.source_ids, obligation_template, change_note: form.change_note || null,
     };
   };
 
@@ -187,6 +211,7 @@ export function RuleVersionEditor() {
               </label>
             ))}
           </div>
+          <TemplateFields value={form.template} onChange={template => setForm({ ...form, template })} />
           <Field text={C.t('compliance.staff.editor.change_note')}>
             <input value={form.change_note} onChange={e => setForm({ ...form, change_note: e.target.value })} style={input} />
           </Field>
@@ -265,5 +290,38 @@ function ImpactPanel({ versionId }: { versionId: string }) {
       )}
       <FormError message={error} />
     </section>
+  );
+}
+
+/** The reviewer's dated checklist item for businesses the rule applies to (W3b-06). */
+function TemplateFields({ value: t, onChange }: { value: TemplateForm; onChange: (t: TemplateForm) => void }) {
+  const C = useComplianceText();
+  const set = (patch: Partial<TemplateForm>) => onChange({ ...t, ...patch });
+  return (
+    <div data-testid="rule-template" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <span style={{ fontSize: '13px', fontWeight: 500 }}>{C.t('compliance.staff.editor.template')}</span>
+      <span style={muted}>{C.t('compliance.staff.editor.templateHint')}</span>
+      <div style={formGrid}>
+        <Field text={C.t('compliance.staff.editor.template.kind')}>
+          <select value={t.kind} onChange={e => set({ kind: e.target.value as TemplateForm['kind'] })} style={input}>
+            {(['none', 'annual', 'monthly', 'once'] as const).map(k => <option key={k} value={k}>{C.t(`compliance.staff.editor.template.kind.${k}`)}</option>)}
+          </select>
+        </Field>
+        {t.kind !== 'none' && (
+          <>
+            <Field text={C.t('compliance.staff.editor.template.title_ar')}><input dir="rtl" value={t.title_ar} onChange={e => set({ title_ar: e.target.value })} style={input} /></Field>
+            <Field text={C.t('compliance.staff.editor.template.title_en')}><input dir="ltr" value={t.title_en} onChange={e => set({ title_en: e.target.value })} style={input} /></Field>
+            <Field text={C.t('compliance.staff.editor.template.priority')}>
+              <select value={t.priority} onChange={e => set({ priority: e.target.value as TemplateForm['priority'] })} style={input}>
+                {(['high', 'normal', 'low'] as const).map(p => <option key={p} value={p}>{C.t(`compliance.checklist.priority.${p}`)}</option>)}
+              </select>
+            </Field>
+            {t.kind === 'annual' && <Field text={C.t('compliance.staff.editor.template.month')}><input inputMode="numeric" value={t.month} onChange={e => set({ month: e.target.value })} style={input} /></Field>}
+            {t.kind !== 'once' && <Field text={C.t('compliance.staff.editor.template.day')}><input inputMode="numeric" value={t.day} onChange={e => set({ day: e.target.value })} style={input} /></Field>}
+            {t.kind === 'once' && <Field text={C.t('compliance.staff.editor.template.date')}><input type="date" value={t.date} onChange={e => set({ date: e.target.value })} style={input} /></Field>}
+          </>
+        )}
+      </div>
+    </div>
   );
 }

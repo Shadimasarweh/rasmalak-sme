@@ -1,11 +1,13 @@
 /**
  * Cron: daily SME evaluation. Date-driven changes (an invoice becoming overdue, a snooze running
- * out, a bill coming due) happen without any event, so every Jordanian organization is checked.
+ * out, a bill coming due, a checklist item's reminder) happen without any event, so every Jordanian
+ * organization is checked.
  */
 import { NextResponse } from 'next/server';
 import { requireCronSecret } from '@/lib/serverAuth';
 import { serviceDb } from '@/lib/supabaseServer';
 import { evaluateActionsForOrg } from '@/sme/actions/server/evaluate';
+import { sendObligationReminders } from '@/sme/compliance/server/reminders';
 
 export async function GET(request: Request) {
   const unauthorized = requireCronSecret(request);
@@ -27,5 +29,12 @@ export async function GET(request: Request) {
       console.error('[sme-daily] evaluation failed', org.id, err instanceof Error ? err.message : err);
     }
   }
-  return NextResponse.json({ ok: failed === 0, evaluated, failed });
+  let reminders = 0;
+  try {
+    reminders = await sendObligationReminders();
+  } catch (err) {
+    failed++;
+    console.error('[sme-daily] obligation reminders failed', err instanceof Error ? err.message : err);
+  }
+  return NextResponse.json({ ok: failed === 0, evaluated, failed, reminders });
 }

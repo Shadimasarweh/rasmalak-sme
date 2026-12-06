@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { condSchema } from '../domain/conditions';
 import type { Evaluation, FactSet } from '../domain/evaluate';
+import { obligationTemplateSchema, type ObligationRow } from '../domain/obligations';
 
 export const TOPIC_CODE = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
 export const SOURCE_CATEGORIES = [
@@ -45,6 +46,7 @@ export const ruleDraft = z.object({
   applicability: condSchema,
   parameters: z.record(z.string(), z.unknown()).default({}),
   source_ids: z.array(z.string().uuid()).min(1).max(20),
+  obligation_template: obligationTemplateSchema.nullable().optional(),
   change_note: optional(1000),
 }).strict().refine(d => !d.effective_to || d.effective_to > d.effective_from, { path: ['effective_to'], message: 'ends before it starts' });
 export type RuleDraft = z.infer<typeof ruleDraft>;
@@ -127,6 +129,8 @@ export interface ApplicabilityRule {
   source_ids: string[];
   reviewer_name: string | null;
   approved_at: string | null;
+  /** The reviewer's dated template, when there is one: such a rule can add an item to the checklist. */
+  obligation: { title_en: string; title_ar: string; priority: string } | null;
 }
 
 export interface ApplicabilityItem extends Evaluation {
@@ -142,3 +146,30 @@ export interface ApplicabilityView {
   facts: FactSet;
   sources: LegalSource[];
 }
+
+// ── CMP-02, CMP-04 ──────────────────────────────────────────
+
+const reminderOffsets = z.array(z.number().int().min(0).max(60)).max(5);
+
+export const ownerObligationBody = z.object({
+  title: z.string().trim().min(2).max(200),
+  due_date: isoDate.nullable().optional(),
+  due_basis: z.enum(['owner_entered', 'estimated']).optional(),
+  priority: z.enum(['high', 'normal', 'low']).optional(),
+  reminder_offsets_days: reminderOffsets.optional(),
+}).strict();
+export const fromRuleBody = z.object({ topic_code: z.string().max(80).regex(TOPIC_CODE) }).strict();
+export const confirmObligationBody = z.object({
+  due_date: isoDate,
+  due_basis: z.enum(['verified_rule', 'owner_entered', 'estimated']),
+  reminder_offsets_days: reminderOffsets.optional(),
+}).strict();
+export const completeObligationBody = z.object({ note: z.string().trim().max(1000).optional() }).strict();
+export const dismissObligationBody = z.object({ reason: z.string().trim().min(1).max(500) }).strict();
+
+export interface ObligationView extends ObligationRow {
+  /** For items from a rule: its topic, dates and first source, for the links on the checklist. */
+  rule: { topic_code: string; topic_en: string; topic_ar: string; effective_from: string; effective_to: string | null; source_url: string | null; source_en: string | null; source_ar: string | null } | null;
+}
+
+export interface ChecklistView { today: string; week_start: number; items: ObligationView[] }

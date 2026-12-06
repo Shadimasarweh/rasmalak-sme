@@ -1345,9 +1345,11 @@ alter table legal_rule_versions add constraint legal_rule_versions_no_overlap
 4. Copy on completion: "Marked done by you. This does not confirm anything with the authority." / «تم التأشير من قبلك. لا يعني ذلك تأكيدًا من الجهة الرسمية.»
 5. Screens: CMP-02 `/sme/compliance/checklist` (grouped by regulator and priority, with evidence, rule dates and links) and CMP-04 `/sme/compliance/calendar` (month and list views).
 
+   *As built (#18):* the reviewer's `obligation_template` is `{title_en, title_ar, priority, schedule}` with an annual, monthly or one-off schedule (staff rule editor, "Checklist item for businesses"); the database computes the next date within the version's dates and keeps it as `rule_due_date`, the only date that can carry `verified_rule`. "Add to my checklist" on an applying rule records the live evaluation with the item. Rule items are superseded when the rule stops applying or another version takes effect; done items stay done, and the next item starts after the last one done. Owners add items of their own (their date, or an estimate). Reminders: `sme_obligation_reminders_claim` (worker only) picks confirmed items dated by the rule or the owner, logs each offset once per date, and catches up a missed day with one reminder; owners and admins get an in-app notification that opens the item. Evidence documents wait for W3b-09; the column is there.
+
 **Acceptance**
-- [ ] Blueprint §9: no reminder without a verified due-date basis or an explicit owner-set date.
-- [ ] Blueprint §9: completing a task does not mark any government filing as completed anywhere in the product.
+- [x] Blueprint §9: no reminder without a verified due-date basis or an explicit owner-set date.
+- [x] Blueprint §9: completing a task does not mark any government filing as completed anywhere in the product.
 
 ### W3b-07 AI Business Assistant
 
@@ -1720,7 +1722,7 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 | F5.05 General sales tax guidance | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17); content waits for reviewers |
 | F5.06 JoFotara compliance navigator | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17); content waits for reviewers |
 | F5.07 Jordan labour and SSC guidance | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17); content waits for reviewers |
-| F5.08 Compliance calendar | W3b-06 | ☐ | |
+| F5.08 Compliance calendar | W3b-06 | ☑ | [#18](https://github.com/shadisaliba/rasmalak-crm/pull/18) |
 | F5.09 Jordan PDP practices | W3b-08 | ☐ | |
 | F5.15 Regulation update governance | W3b-04 | ☑ | [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), impacted-audience dry run in [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17) |
 
@@ -1732,7 +1734,7 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 | FIN-04 | W3a-03 | ☑ | | AI-04 | W3b-07 | ☐ |
 | FIN-05 | W3a-07 | ☑ | | CAL-01 to CAL-04 | W3a-05 | ☑ |
 | FIN-06 | W3a-10 | ☑ | | CMP-01 | W3b-05 | ☑ [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17) |
-| LRN-01, LRN-02 | W3b-02 | ☑ | | CMP-02, CMP-04 | W3b-06 | ☐ |
+| LRN-01, LRN-02 | W3b-02 | ☑ | | CMP-02, CMP-04 | W3b-06 | ☑ [#18](https://github.com/shadisaliba/rasmalak-crm/pull/18) |
 | LRN-03, LRN-04 | W3b-03 | ☑ | [#14](https://github.com/shadisaliba/rasmalak-crm/pull/14) | CMP-03, CMP-05 | W3b-04 | ☑ [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16) |
 
 ---

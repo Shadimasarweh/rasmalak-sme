@@ -178,6 +178,10 @@ begin
             'B', 'B', array[(select id from legal_sources order by created_at limit 1)], ub);
   insert into sme_applicability_evaluations (org_id, topic_id, rule_version_id, engine_version, result, facts_digest)
     values (b, (select id from legal_topics where code = 'jo.registration'), 'b1000000-0000-4000-b000-0000000000a1', 'app-1.0.0', 'applies', repeat('b', 64));
+  insert into sme_obligations (id, org_id, source, title_custom, due_date, due_basis, status, owner_confirmed_at, created_by)
+    values ('b1000000-0000-4000-b000-0000000000a2', b, 'owner', 'B obligation', current_date + 3, 'owner_entered', 'scheduled', now(), ub);
+  insert into sme_obligation_reminders (org_id, obligation_id, due_date, offset_days)
+    values (b, 'b1000000-0000-4000-b000-0000000000a2', current_date + 3, 7);
   insert into sme_forecast_runs (org_id, scenario_id, engine_version, as_of, input_digest, result, trigger)
     values (b, 'b1000000-0000-4000-b000-0000000000f1', '1.0.0', current_date, repeat('b', 64), '{}', 'request');
 end $$;

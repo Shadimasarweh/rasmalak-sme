@@ -3,24 +3,26 @@ import { createHash } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { callRpc } from '@/sme/api/route';
-import { fromDbError } from '@/sme/api/errors';
+import { SmeError, fromDbError } from '@/sme/api/errors';
 import { serviceDb } from '@/lib/supabaseServer';
 import { todayInAmman } from '@/sme/ledger/domain/dates';
 import { FACT_KEYS } from '@/sme/profile/factKeys';
 import type { ApplicabilityItem, ApplicabilityView, LegalSource } from '../api/schemas';
 import { condSchema } from '../domain/conditions';
-import { APPLICABILITY_VERSION, factsFingerprint, type FactSet } from '../domain/evaluate';
+import { obligationTemplateSchema } from '../domain/obligations';
+import { APPLICABILITY_VERSION, factsFingerprint, type ApplicabilityResult, type FactSet } from '../domain/evaluate';
 import { evaluateRule, rulesTouchedBy, type RuleInForce } from '../domain/plan';
 import { SOURCE_COLUMNS } from './topics';
 
 export const factSet = z.record(z.string(), z.object({ status: z.enum(['known', 'unknown', 'needs_confirmation']), value: z.unknown() }))
   .transform(raw => Object.fromEntries(Object.entries(raw).filter(([k]) => (FACT_KEYS as string[]).includes(k))) as FactSet);
 
-const RULE_COLUMNS = 'id, topic_id, version, effective_from, effective_to, applicability, summary_en, summary_ar, interpretation_en, interpretation_ar, source_ids, reviewer_name, approved_at, legal_topics(code, title_en, title_ar, sort_order)';
+const RULE_COLUMNS = 'id, topic_id, version, effective_from, effective_to, applicability, obligation_template, summary_en, summary_ar, interpretation_en, interpretation_ar, source_ids, reviewer_name, approved_at, legal_topics(code, title_en, title_ar, sort_order)';
 
-type RuleRow = ApplicabilityItem['rule'] & {
+type RuleRow = Omit<ApplicabilityItem['rule'], 'obligation'> & {
   topic_id: string;
   applicability: unknown;
+  obligation_template: unknown;
   legal_topics: { code: string; title_en: string; title_ar: string; sort_order: number } | null;
 };
 
@@ -43,11 +45,14 @@ export async function getApplicability(db: SupabaseClient, org: string): Promise
   if (rules.error) throw fromDbError(rules.error);
   if (topics.error) throw fromDbError(topics.error);
   const rows = ((rules.data ?? []) as unknown as RuleRow[]).sort((a, b) => (a.legal_topics?.sort_order ?? 0) - (b.legal_topics?.sort_order ?? 0));
-  const items: ApplicabilityItem[] = rows.map(({ legal_topics: t, applicability, topic_id, ...rule }) => ({
+  const items: ApplicabilityItem[] = rows.map(({ legal_topics: t, applicability, topic_id, obligation_template, ...rule }) => {
+    const template = obligationTemplateSchema.safeParse(obligation_template);
+    return {
     topic: { code: t?.code ?? '', title_en: t?.title_en ?? '', title_ar: t?.title_ar ?? '' },
-    rule,
+    rule: { ...rule, obligation: template.success ? { title_en: template.data.title_en, title_ar: template.data.title_ar, priority: template.data.priority } : null },
     ...evaluateRule({ topic_id, rule_version_id: rule.id, applicability }, inputs.facts),
-  }));
+    };
+  });
   const covered = new Set(rows.map(r => r.topic_id));
   const sourceIds = [...new Set(rows.flatMap(r => r.source_ids))];
   let sources: LegalSource[] = [];
@@ -107,4 +112,26 @@ export async function concernsOrganization(org: string, topicId: string, readsFa
   if (prior.error) throw new Error(`evaluation lookup failed: ${prior.error.message}`);
   if (answered.error) throw new Error(`facts lookup failed: ${answered.error.message}`);
   return (prior.count ?? 0) > 0 || (answered.count ?? 0) > 0;
+}
+
+/**
+ * One topic's live result, as the checklist records it with a new item: the user's JWT throughout, so
+ * reading the answers still needs sme.compliance.read.
+ */
+export async function evaluateTopicLive(db: SupabaseClient, org: string, topicCode: string): Promise<{
+  rule_version_id: string;
+  evaluation: { result: ApplicabilityResult; engine_version: string; reasons: unknown[]; missing_facts: string[]; facts_digest: string };
+}> {
+  const inputs = z.object({ today: z.string(), facts: factSet }).parse(await callRpc<unknown>(db, 'sme_compliance_facts', { p_org: org }));
+  const { data, error } = await db.from('legal_rule_versions').select('id, topic_id, applicability, legal_topics!inner(code)')
+    .eq('legal_topics.code', topicCode).eq('state', 'published').lte('effective_from', inputs.today)
+    .or(`effective_to.is.null,effective_to.gt.${inputs.today}`).maybeSingle();
+  if (error) throw fromDbError(error);
+  if (!data) throw new SmeError('NOT_FOUND', { field: 'topic_code' });
+  const rule: RuleInForce = { topic_id: data.topic_id, rule_version_id: data.id, applicability: data.applicability };
+  const e = evaluateRule(rule, inputs.facts);
+  return {
+    rule_version_id: data.id,
+    evaluation: { result: e.result, engine_version: APPLICABILITY_VERSION, reasons: e.reasons, missing_facts: e.missing_facts, facts_digest: digest(rule, inputs.facts) },
+  };
 }
