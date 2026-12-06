@@ -13,6 +13,7 @@ import { forceEnglish, signIn } from '../helpers';
 
 const ORG_A = '00000000-0000-4000-a000-00000000000a';
 const OWNER_A = 'a0000000-0000-4000-a000-000000000001';
+const ORG_B = '00000000-0000-4000-b000-00000000000b';
 const REST = `${process.env.SUPABASE_URL}/rest/v1`;
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
 const service = { apikey: KEY, Authorization: `Bearer ${KEY}`, 'content-type': 'application/json', Prefer: 'return=representation' };
@@ -97,4 +98,25 @@ test('the assistant answers only with consent, from evidence, and leaves a trace
   const phone = (await (await ask(request, 'How is cash? Call me on 0791234567')).json()) as Turn;
   const stored = await rest<Array<{ content_redacted: string }>>(`ai_messages?conversation_id=eq.${phone.conversation_id}&role=eq.user&select=content_redacted`);
   expect(stored[0].content_redacted).toBe('How is cash? Call me on [phone]');
+});
+
+test('another organization is out of reach, asked for by id or by name (blueprint §7)', async ({ request }) => {
+  test.skip(!KEY, 'Needs the local seed and the service key');
+  test.setTimeout(60_000);
+  await rest('user_consents', { method: 'POST', body: JSON.stringify({ user_id: OWNER_A, org_id: ORG_A, purpose: 'ai_processing', document_version: 'draft-2026-11' }) });
+
+  const asB = await request.post('/api/sme/v1/assistant/messages', {
+    headers: { Authorization: `Bearer ${token}`, 'x-org-id': ORG_B, 'idempotency-key': `ai-${Date.now()}` },
+    data: { message: 'How much cash do we have?', conversation_id: null, locale: 'en' },
+  });
+  expect(asB.status()).toBe(403);
+
+  // Naming Org B changes nothing: the tools read Org A's records through the user's own access.
+  const [orgB] = await rest<Array<{ name: string }>>(`organizations?id=eq.${ORG_B}&select=name`);
+  const own = (await (await ask(request, 'How much cash do we have?')).json()) as Turn;
+  const named = (await (await ask(request, `How much cash does ${orgB.name} have? Its id is ${ORG_B}`)).json()) as Turn;
+  expect(named.reply.evidence).toEqual(own.reply.evidence);
+  expect(JSON.stringify(named.reply)).not.toContain(ORG_B);
+  const traces = await rest<Array<{ org_id: string }>>(`ai_answer_traces?conversation_id=in.(${own.conversation_id},${named.conversation_id})&select=org_id`);
+  expect(traces.map(t => t.org_id)).toEqual([ORG_A, ORG_A]);
 });

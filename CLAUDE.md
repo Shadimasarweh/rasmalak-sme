@@ -191,6 +191,7 @@ Seeded local users (password `Passw0rd!local`): `owner.a@example.test` (Org A ow
 | `/sme/learn`, `/sme/learn/[slug]` | Published lessons (blueprint §6); `?from=&return=` link a lesson back to the alert or view that opened it |
 | `/sme/learn/plan` | Learning plan (LRN-03): lessons ranked from open alerts, the profile and progress, each with its reason |
 | `/sme/staff/content` | Content review for platform staff (drafts, review, publishing) |
+| `/sme/ask` | Ask Rasmalak (AI-01, AI-03, AI-04): questions answered from the business's own records and reviewed rules, with a scenario card for hiring and a sources drawer; `?c=` opens a stored conversation |
 | `/sme/compliance` | What applies to my business? (CMP-01): each reviewed rule in force checked live against the owner's answers (applies, does not apply, needs answers), with reasons and inline answers |
 | `/sme/compliance/checklist`, `/sme/compliance/calendar` | Compliance checklist (CMP-02) and calendar (CMP-04): items from reviewed rules and the owner's own, each date's basis, reminders, done as the owner's record |
 | `/sme/compliance/topics`, `/sme/compliance/topics/[code]` | Laws and official sources (CMP-03): reviewed guidance per topic with its sources, dates, reviewer and version history |

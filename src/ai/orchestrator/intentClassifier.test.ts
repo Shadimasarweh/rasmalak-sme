@@ -18,6 +18,8 @@ describe('intent classifier (SME)', () => {
     ['قديش الكاش اللي معي هلأ؟', 'financial_qa'],
     ['How much did we spend last month?', 'financial_qa'],
     ['What if I hire a second designer in March?', 'scenario_request'],
+    ['Can I hire two employees at 500 JOD each from next month?', 'scenario_request'],
+    ['Could we take on a part-time accountant?', 'scenario_request'],
     ['ما رأيك بمباراة اليوم؟', 'out_of_scope'],
     ['مرحبا', 'greeting'],
     ['شكراً كتير', 'gratitude'],

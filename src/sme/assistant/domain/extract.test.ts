@@ -18,6 +18,7 @@ describe('hiring details', () => {
   it('reads English', () => {
     expect(extractHiring('Can I hire 2 designers at 800 JOD a month from 2027-03-15?', today)).toEqual({ count: 2, wage_minor: '800000', start_date: '2027-03-15' });
     expect(extractHiring('salary 1,200 starting next month', today)).toEqual({ wage_minor: '1200000', start_date: '2027-01-01' });
+    expect(extractHiring('Can I hire two employees at 500 JOD each from next month?', today)).toEqual({ count: 2, wage_minor: '500000', start_date: '2027-01-01' });
   });
 
   it('knows a hiring question when it sees one', () => {

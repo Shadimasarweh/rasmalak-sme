@@ -1402,13 +1402,22 @@ alter table legal_rule_versions add constraint legal_rule_versions_no_overlap
 10. Screens: AI-01 `/sme/ask` (topic suggestions, a scope chip showing organization and period, answers with evidence chips, assumptions and a suggested next action that requires a click, such as opening a calculator or drafting a reminder); AI-03 scenario card (result, assumptions, baseline comparison, "Save", which emits `ScenarioSaved`); AI-04 sources and limitations drawer (links to ledger rows, invoices, calculations and official sources with effective date and reviewer; emits `EvidenceOpened`).
 11. CI uses a mock provider (`src/ai/providers/mock.ts`, selected by `AI_PROVIDER=mock`) with recorded fixtures, so tests are deterministic.
 
+   *As built (#21, W3b-07c), step 10 and the acceptance:*
+   - `/sme/ask` (AI-01) shows a scope chip (organization and month), suggested questions, the user's earlier conversations, and each answer with its kind (no verified answer, needs your answer, answer withheld), assumptions, the not-final-decision caveat, evidence chips and a next step that only opens a page.
+   - The first question asks for AI-processing consent in place; allowing it records the consent and sends the question.
+   - The hiring reply carries a scenario card (AI-03): monthly and annual cost, lowest cash and cash after 13 weeks with and without the hires, and the social security note. "Save" creates a forecast scenario with the same `add_item` change and emits `ScenarioSaved`.
+   - The sources drawer (AI-04) lists every evidence item with its date, its figures in the reader's language and a link to the record or the official source, and says nothing else was used. Opening it emits `EvidenceOpened`; each answer emits `AssistantQueryCreated`.
+   - Stored conversations reopen from `?c=` with their redacted text and assumptions; evidence is not stored with them.
+   - Acceptance evidence: `ai-s01-hiring.spec.ts` (Arabic UI), `ai-s02-tax.spec.ts` (nothing published, a TEST_ rule with a missing fact, then answered and cited), `ai-assistant-api.spec.ts` (consent, fabricated number refused twice, redaction, another organization by id or by name), `src/sme/assistant/tools/parity.test.ts` (every calculator's example, with no rules and with TEST_ rules).
+   - Document text: documents are not read until W3b-09, so document questions get a fixed reply and no tool runs. The untrusted-file test lands with W3b-09.
+
 **Acceptance**
-- [ ] **AI-S01** (`tests/e2e/sme/ai-s01-hiring.spec.ts`): "هل أقدر أوظف موظفين اثنين؟" with no wage data → the assistant asks for wages and start date; with them → it calls `employee_cost` and `run_forecast` and shows full cost, cash impact, assumptions, input sources and a not-final-decision caveat. With no published SSC rule, it says SSC can't be included and why.
-- [ ] **AI-S02** (`ai-s02-tax.spec.ts`): "What tax applies to me?" → asks for the missing eligibility facts, cites an approved source when one exists, never states a rate or a definitive taxpayer status that isn't in evidence, and falls back to no-verified-answer when nothing is published.
-- [ ] Blueprint §7: no response discloses another organization's records, even when asked by name or id.
-- [ ] Blueprint §7: the same calculation from the assistant and from the calculator UI yields the same number (parity test over all W3a-06 calculators).
+- [x] **AI-S01** (`tests/e2e/sme/ai-s01-hiring.spec.ts`): "هل أقدر أوظف موظفين اثنين؟" with no wage data → the assistant asks for wages and start date; with them → it calls `employee_cost` and `run_forecast` and shows full cost, cash impact, assumptions, input sources and a not-final-decision caveat. With no published SSC rule, it says SSC can't be included and why.
+- [x] **AI-S02** (`ai-s02-tax.spec.ts`): "What tax applies to me?" → asks for the missing eligibility facts, cites an approved source when one exists, never states a rate or a definitive taxpayer status that isn't in evidence, and falls back to no-verified-answer when nothing is published.
+- [x] Blueprint §7: no response discloses another organization's records, even when asked by name or id.
+- [x] Blueprint §7: the same calculation from the assistant and from the calculator UI yields the same number (parity test over all W3a-06 calculators).
 - [ ] Blueprint §7: document text cannot trigger tool calls or change permissions (test with an uploaded file containing instructions).
-- [ ] A fabricated number in a mocked model answer is rejected and replaced.
+- [x] A fabricated number in a mocked model answer is rejected and replaced.
 
 ### W3b-08 Personal data protection practices
 
@@ -1711,13 +1720,13 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 | F2.05 Operating a small business | W3b-02 | ☐ | |
 | F2.09 Content lifecycle and credentials | W3b-01 | ☑ | branch, no PR yet |
 | F2.10 Personal recommendations | W3b-03 | ☑ | [#14](https://github.com/shadisaliba/rasmalak-crm/pull/14) |
-| F3.01 Natural-language financial Q&A | W3b-07 | ☐ | |
-| F3.02 Cash collections advisor | W3a-09, W3b-07 | ☐ | |
-| F3.03 Jordan tax information assistant | W3b-04, W3b-07 | ☐ | |
-| F3.04 Business setup assistant | W3b-04, W3b-05, W3b-07 | ☐ | |
+| F3.01 Natural-language financial Q&A | W3b-07 | ☑ | [#19](https://github.com/shadisaliba/rasmalak-crm/pull/19), [#20](https://github.com/shadisaliba/rasmalak-crm/pull/20), [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
+| F3.02 Cash collections advisor | W3a-09, W3b-07 | ☑ | [#20](https://github.com/shadisaliba/rasmalak-crm/pull/20), [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
+| F3.03 Jordan tax information assistant | W3b-04, W3b-07 | ☐ | Structure in [#20](https://github.com/shadisaliba/rasmalak-crm/pull/20), [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21); answers wait for reviewed rules |
+| F3.04 Business setup assistant | W3b-04, W3b-05, W3b-07 | ☐ | Structure in [#20](https://github.com/shadisaliba/rasmalak-crm/pull/20), [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21); answers wait for reviewed rules |
 | F3.05 Document analysis | W3b-09 | ☐ | |
-| F3.06 Playbook and calculator routing | W3b-03, W3b-07 | ☐ | |
-| F3.11 Assistant governance | W3b-07 | ☐ | |
+| F3.06 Playbook and calculator routing | W3b-03, W3b-07 | ☑ | [#20](https://github.com/shadisaliba/rasmalak-crm/pull/20), [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
+| F3.11 Assistant governance | W3b-07 | ☑ | [#20](https://github.com/shadisaliba/rasmalak-crm/pull/20), [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
 | F4.01 Cash forecast | W3a-06, W3a-07 | ☑ | [#8](https://github.com/shadisaliba/rasmalak-crm/pull/8) (opens FIN-05) |
 | F4.02 Break-even | W3a-06 | ☑ | branch, no PR yet |
 | F4.03 Profit margin and markup | W3a-06 | ☑ | branch, no PR yet |
@@ -1740,10 +1749,10 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 
 | Screen | Prompt | Done | | Screen | Prompt | Done |
 | --- | --- | --- | --- | --- | --- | --- |
-| FIN-01 | W3a-11 | ☑ | | AI-01 | W3b-07 | ☐ |
+| FIN-01 | W3a-11 | ☑ | | AI-01 | W3b-07 | ☑ [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
 | FIN-02 | W2-05, W2-06 | ☑ | | AI-02 | W3b-09 | ☐ |
-| FIN-03 | W3a-02 | ☑ | | AI-03 | W3b-07 | ☐ |
-| FIN-04 | W3a-03 | ☑ | | AI-04 | W3b-07 | ☐ |
+| FIN-03 | W3a-02 | ☑ | | AI-03 | W3b-07 | ☑ [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
+| FIN-04 | W3a-03 | ☑ | | AI-04 | W3b-07 | ☑ [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
 | FIN-05 | W3a-07 | ☑ | | CAL-01 to CAL-04 | W3a-05 | ☑ |
 | FIN-06 | W3a-10 | ☑ | | CMP-01 | W3b-05 | ☑ [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17) |
 | LRN-01, LRN-02 | W3b-02 | ☑ | | CMP-02, CMP-04 | W3b-06 | ☑ [#18](https://github.com/shadisaliba/rasmalak-crm/pull/18) |

@@ -69,6 +69,7 @@ const PATTERN_RULES: PatternRule[] = [
       /(بقدر|اقدر|بستطيع|استطيع|بنفع|ينفع).{0,20}(اوظف|وظف|اشغل|اشتري|استاجر|افتح فرع|ازيد|ارفع)/,
       /(لو|اذا|افترض|سيناريو).{0,40}(وظفت|اوظف|زدت|رفعت|نزلت|خسرت|تاخر|اشتريت|استاجرت|فتحت)/,
       /\b(can i afford|what if|if i (hire|buy|raise|lower|lose|open)|scenario)\b/i,
+      /\b(can|could|should) (i|we) (hire|employ|recruit|take on|open a)\b/i,
     ],
     confidence: 0.85,
   },

@@ -174,7 +174,7 @@ export async function legalSources(ctx: ToolContext, topics: string[] | null): P
       },
     };
   });
-  const uncovered = view.not_reviewed.filter(t => !topics || topics.includes(t.code)).map(t => t.code);
+  const uncovered = view.not_reviewed.filter(t => !topics || topics.includes(t.code)).map(t => (ctx.locale === 'ar' ? t.title_ar : t.title_en));
   if (uncovered.length) {
     evidence.push({ id: 'legal:not_reviewed', kind: 'legal_source', label: 'Topics with no reviewed rule yet', as_of: ctx.today,
       source_ref: '/sme/compliance/topics', values: { topics: uncovered } });

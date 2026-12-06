@@ -24,6 +24,8 @@ import { checkEvidence } from '../domain/evidenceCheck';
 import { checkRegulatory } from '../domain/regulatoryCheck';
 import { extractHiring, isHiring, missingHiring, type HiringParams } from '../domain/extract';
 import { redact, type RedactionLog } from '../domain/redact';
+import type { ScenarioOverride } from '@/sme/forecast/domain/types';
+import type { AssistantReply, Awaiting, NextAction, ReplyKind, TurnOutput } from '../api/schemas';
 
 // The answer pipeline (playbook W3b-07 step 3, blueprint §7 steps 1–6): classify the user's own
 // words, authorize, retrieve evidence with permissioned tools, check it is enough, generate one
@@ -31,24 +33,7 @@ import { redact, type RedactionLog } from '../domain/redact';
 // always runs before text reaches the client (step 7). A failing answer gets one retry with its
 // violations listed, then the bilingual fallback.
 
-export type ReplyKind = 'answer' | 'question' | 'greeting' | 'gratitude' | 'out_of_scope' | 'clarify' | 'limitation' | 'no_verified_answer' | 'fallback' | 'learning';
-export interface NextAction { kind: 'open_calculator' | 'open_page' | 'open_lesson' | 'draft_reminder'; target: string; label: string }
-export interface Awaiting { intent: 'scenario_request'; scenario: 'hiring'; known: HiringParams }
-export interface AssistantReply {
-  kind: ReplyKind;
-  text: string;
-  period: string | null;
-  assumptions: string[];
-  /** The evidence the answer cites, for its chips and the sources drawer (AI-04). */
-  evidence: EvidenceItem[];
-  next_action: NextAction | null;
-  /** Not a final decision: shown with scenarios and estimates. */
-  caveat: string | null;
-  awaiting: Awaiting | null;
-}
-
 export interface TurnInput { db: SupabaseClient; org: string; locale: 'ar' | 'en'; message: string; conversationId: string | null; correlationId: string; idem: string }
-export interface TurnOutput { conversation_id: string; message_id: string; reply: AssistantReply }
 
 interface ToolLog { tool: ToolName; denied: boolean; error: boolean; evidence_ids: string[] }
 interface Generated { reply: AssistantReply; validation: ValidationResult[]; model: string }
@@ -87,7 +72,7 @@ function prefixed(messages: Record<string, string>, prefix: string): Record<stri
 }
 
 function reply(kind: ReplyKind, text: string, extra: Partial<AssistantReply> = {}): AssistantReply {
-  return { kind, text, period: null, assumptions: [], evidence: [], next_action: null, caveat: null, awaiting: null, ...extra };
+  return { kind, text, period: null, assumptions: [], evidence: [], next_action: null, caveat: null, awaiting: null, scenario: null, ...extra };
 }
 
 /** Only links inside the app: the model may suggest where to go, never send anyone elsewhere. */
@@ -207,6 +192,14 @@ export async function answerTurn(input: TurnInput): Promise<TurnOutput> {
         const hire = await hiringEvidence(run, known, T);
         if (hire.plan) evidence.unshift(hire.plan);
         outcome = await generate(hire.assumptions, T.t('reply.caveat'));
+        if (hire.plan && outcome.reply.kind === 'answer') {
+          outcome.reply.scenario = {
+            plan: hire.plan.values,
+            baseline: evidence.find(e => e.id === 'forecast:baseline')?.values ?? null,
+            changed: evidence.find(e => e.id === 'forecast:scenario')?.values ?? null,
+            overrides: hire.overrides,
+          };
+        }
         if (outcome.reply.kind === 'answer' && !outcome.reply.next_action) {
           outcome.reply.next_action = { kind: 'open_calculator', target: '/sme/tools/employee_cost', label: T.t('action.open_calculator') };
         }
@@ -252,12 +245,10 @@ async function hiringEvidence(run: (c: ToolCall) => Promise<{ evidence: Evidence
   }
   const each = typeof calc?.values.monthly_cost_minor === 'string' ? BigInt(calc.values.monthly_cost_minor) : null;
   const assumptions = sscIncluded ? [] : [T.t('reply.ssc_not_included')];
-  if (each === null) return { assumptions, plan: null };
+  if (each === null) return { assumptions, plan: null, overrides: [] };
   const all = each * BigInt(count);
-  await run({
-    tool: 'run_forecast',
-    args: { overrides: [{ type: 'add_item', label: 'New hires', direction: 'out', amount_minor: all.toString(), date: p.start_date!, recurrence: 'monthly' }] },
-  });
+  const overrides: ScenarioOverride[] = [{ type: 'add_item', label: 'New hires', direction: 'out', amount_minor: all.toString(), date: p.start_date!, recurrence: 'monthly' }];
+  await run({ tool: 'run_forecast', args: { overrides } });
   const plan: EvidenceItem = {
     id: 'hiring:plan', kind: 'calculation', label: 'The hiring being considered', as_of: p.start_date ?? null, source_ref: '/sme/tools/employee_cost',
     values: { employees: count, gross_monthly_wage_minor: p.wage_minor!, start_date: p.start_date!, monthly_cost_each_minor: each.toString(),
@@ -265,7 +256,7 @@ async function hiringEvidence(run: (c: ToolCall) => Promise<{ evidence: Evidence
       social_security_reason: sscIncluded ? null : 'no_reviewed_rule' },
   };
   await run({ tool: 'get_financial_summary' });
-  return { assumptions, plan };
+  return { assumptions, plan, overrides };
 }
 
 async function generateAnswer(args: {

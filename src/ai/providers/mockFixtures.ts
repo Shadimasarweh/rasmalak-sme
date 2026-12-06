@@ -60,6 +60,19 @@ export const MOCK_FIXTURES: MockFixture[] = [
     },
   },
   {
+    // AI-S02 once a reviewed rule is in force: the reviewer's own summary, citing its source.
+    name: 'assistant-legal',
+    when: c => c.structured && evidenceFromPrompt(c.system).some(e => e.kind === 'legal_source' && e.id !== 'legal:not_reviewed'),
+    reply: c => {
+      const legal = evidenceFromPrompt(c.system).find(e => e.kind === 'legal_source' && e.id !== 'legal:not_reviewed')!;
+      const ar = arabic(c.lastUser);
+      return JSON.stringify({
+        answer: `${ar ? 'بحسب القاعدة المراجَعة' : 'According to the reviewed rule'}: ${String(legal.values.summary)}`,
+        period: null, evidence_ids: [legal.id], assumptions: [], next_action: { kind: 'open_page', target: '/sme/compliance', label: ar ? 'ما الذي ينطبق عليّ' : 'What applies to me' },
+      });
+    },
+  },
+  {
     // A model that makes a figure up: the evidence check must refuse it, twice, and fall back.
     name: 'assistant-fabricates',
     when: c => c.structured && c.transcript.includes('TEST_FABRICATE'),

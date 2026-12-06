@@ -6,7 +6,7 @@ import { useIntl } from 'react-intl';
 import type { LucideIcon } from 'lucide-react';
 import {
   Home, LayoutDashboard, Kanban, Users, Building2, Handshake, CheckSquare, BarChart3, Zap, FileText,
-  Upload, Settings, LogOut, X, Landmark, ArrowLeftRight, ReceiptText, FileMinus, BriefcaseBusiness, KeyRound, TrendingUp, ChartLine, ListChecks, FileBarChart, Calculator, GraduationCap, FilePenLine, Scale, ShieldCheck, ClipboardCheck, ListTodo, CalendarDays,
+  Upload, Settings, LogOut, X, Landmark, ArrowLeftRight, ReceiptText, FileMinus, BriefcaseBusiness, KeyRound, TrendingUp, ChartLine, ListChecks, FileBarChart, Calculator, GraduationCap, FilePenLine, Scale, ShieldCheck, ClipboardCheck, ListTodo, CalendarDays, MessagesSquare,
 } from 'lucide-react';
 import { useLogout } from '@/store/useStore';
 import { useAuthStore } from '@/store/authStore';
@@ -64,6 +64,7 @@ const SME_GROUPS: NavGroup[] = [
     id: 'grow', labelKey: 'sme.nav.grow', labelDefault: 'Plan and learn', items: [
       { id: 'tools', path: '/sme/tools', icon: Calculator, labelKey: 'sme.nav.tools', labelDefault: 'Tools', permission: 'sme.calc.run' },
       { id: 'learn', path: '/sme/learn', icon: GraduationCap, labelKey: 'sme.nav.learn', labelDefault: 'Learn', permission: 'sme.learn.use' },
+      { id: 'ask', path: '/sme/ask', icon: MessagesSquare, labelKey: 'assistant.nav.ask', labelDefault: 'Ask Rasmalak', permission: 'sme.assistant.use' },
     ],
   },
   {
