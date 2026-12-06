@@ -29,19 +29,19 @@ insert into tests.ids select 'customer', id from c;
 
 -- ── An invoice for JOD 800.000 does not move cash ───────────
 insert into tests.ids select 'inv', (sme_create_invoice('00000000-0000-4000-a000-00000000000a', jsonb_build_object(
-  'number', 'INV-77', 'customer_company_id', tests.id('customer'), 'issue_date', '2026-11-01', 'due_date', '2026-12-01', 'status', 'open',
+  'number', 'INV-77', 'customer_company_id', tests.id('customer'), 'issue_date', '2026-11-01', 'due_date', (current_date + 60)::text, 'status', 'open',
   'lines', jsonb_build_array(jsonb_build_object('description', 'Design work', 'quantity', '2', 'unit_price_minor', '400000', 'tax_rate_bp', 0)),
   'expected', jsonb_build_object('subtotal_minor', '800000', 'tax_minor', '0', 'total_minor', '800000')), null, 'rcv-inv-1') ->> 'invoice_id')::uuid;
 select is((tests.inv(tests.id('inv'))).outstanding_minor, 800000::bigint, 'the invoice is outstanding in full');
 select is(tests.balance(tests.id('bank')), 1000000::bigint, 'and account balances do not change');
 select is((select party_roles from crm_companies where id = tests.id('customer')), array['customer'], 'invoicing makes the party a customer');
 select throws_ok($$ select sme_create_invoice('00000000-0000-4000-a000-00000000000a', jsonb_build_object(
-  'customer_company_id', tests.id('customer'), 'issue_date', '2026-11-01', 'due_date', '2026-12-01',
+  'customer_company_id', tests.id('customer'), 'issue_date', '2026-11-01', 'due_date', (current_date + 60)::text,
   'lines', jsonb_build_array(jsonb_build_object('description', 'x', 'quantity', '1.5', 'unit_price_minor', '333', 'tax_rate_bp', 1600)),
   'expected', jsonb_build_object('subtotal_minor', '499', 'tax_minor', '80', 'total_minor', '579')), null, 'rcv-inv-bad') $$,
   'P0001', 'VALIDATION_FAILED', 'totals that differ from the database computation are refused');
 select is((sme_create_invoice('00000000-0000-4000-a000-00000000000a', jsonb_build_object(
-  'customer_company_id', tests.id('customer'), 'issue_date', '2026-11-01', 'due_date', '2026-12-01',
+  'customer_company_id', tests.id('customer'), 'issue_date', '2026-11-01', 'due_date', (current_date + 60)::text,
   'lines', jsonb_build_array(jsonb_build_object('description', 'x', 'quantity', '1.5', 'unit_price_minor', '333', 'tax_rate_bp', 1600))), null, 'rcv-inv-2') ->> 'total_minor'),
   '580', 'line amounts round once, half away from zero (499.5 → 500, tax 80)');
 select ok((select number ~ '^INV-2026-[0-9]{4}$' and number > coalesce((select max(number) from sme_invoices
