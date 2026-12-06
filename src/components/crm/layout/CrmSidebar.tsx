@@ -6,7 +6,7 @@ import { useIntl } from 'react-intl';
 import type { LucideIcon } from 'lucide-react';
 import {
   Home, LayoutDashboard, Kanban, Users, Building2, Handshake, CheckSquare, BarChart3, Zap, FileText,
-  Upload, Settings, LogOut, X, Landmark, ArrowLeftRight, ReceiptText, FileMinus, BriefcaseBusiness, KeyRound, TrendingUp, ChartLine, ListChecks, FileBarChart, Calculator, GraduationCap, FilePenLine,
+  Upload, Settings, LogOut, X, Landmark, ArrowLeftRight, ReceiptText, FileMinus, BriefcaseBusiness, KeyRound, TrendingUp, ChartLine, ListChecks, FileBarChart, Calculator, GraduationCap, FilePenLine, Scale, ShieldCheck,
 } from 'lucide-react';
 import { useLogout } from '@/store/useStore';
 import { useAuthStore } from '@/store/authStore';
@@ -67,6 +67,11 @@ const SME_GROUPS: NavGroup[] = [
     ],
   },
   {
+    id: 'compliance', labelKey: 'compliance.nav.group', labelDefault: 'Compliance', items: [
+      { id: 'compliance-topics', path: '/sme/compliance/topics', icon: Scale, labelKey: 'compliance.nav.topics', labelDefault: 'Guides and sources', permission: 'sme.compliance.read' },
+    ],
+  },
+  {
     id: 'sales', labelKey: 'sme.nav.sales', labelDefault: 'Sales', items: [
       { id: 'sales-overview', path: '/sme/sales', icon: TrendingUp, labelKey: 'sme.nav.salesOverview', labelDefault: 'Sales overview' },
       ...SALES_ITEMS,
@@ -77,6 +82,7 @@ const SME_GROUPS: NavGroup[] = [
       { id: 'profile', path: '/sme/settings/business/profile', icon: BriefcaseBusiness, labelKey: 'sme.nav.businessProfile', labelDefault: 'Business profile', permission: 'sme.profile.read' },
       { id: 'access', path: '/sme/settings/business/access', icon: KeyRound, labelKey: 'sme.nav.access', labelDefault: 'Team and access', permission: 'sme.access.manage' },
       { id: 'content-review', path: '/sme/staff/content', icon: FilePenLine, labelKey: 'sme.nav.contentReview', labelDefault: 'Content review', staffOnly: true },
+      { id: 'rules-review', path: '/sme/staff/rules', icon: ShieldCheck, labelKey: 'compliance.nav.staffRules', labelDefault: 'Rules review', staffOnly: true },
       { id: 'settings', path: '/sme/settings', icon: Settings, labelKey: 'crm.nav.settings', labelDefault: 'Settings', exact: true },
     ],
   },

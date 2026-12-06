@@ -191,6 +191,8 @@ Seeded local users (password `Passw0rd!local`): `owner.a@example.test` (Org A ow
 | `/sme/learn`, `/sme/learn/[slug]` | Published lessons (blueprint §6); `?from=&return=` link a lesson back to the alert or view that opened it |
 | `/sme/learn/plan` | Learning plan (LRN-03): lessons ranked from open alerts, the profile and progress, each with its reason |
 | `/sme/staff/content` | Content review for platform staff (drafts, review, publishing) |
+| `/sme/compliance/topics`, `/sme/compliance/topics/[code]` | Laws and official sources (CMP-03): reviewed guidance per topic with its sources, dates, reviewer and version history |
+| `/sme/staff/rules` | Rules and sources for platform staff (CMP-05): source register, rule versions, legal review, publication |
 | `/sme/sales` | Sales overview (KPIs, recent activity, at-risk deals) |
 | `/sme/pipeline` | Pipeline board |
 | `/sme/contacts`, `/sme/contacts/[id]` | Contacts |

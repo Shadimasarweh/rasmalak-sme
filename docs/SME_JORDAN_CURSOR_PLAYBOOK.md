@@ -1287,11 +1287,13 @@ alter table legal_rule_versions add constraint legal_rule_versions_no_overlap
    - `legal_sources`: the ten source families in blueprint §14 (ISTD e-invoicing and e-services pages, MIT FAQ, CCD portal, JoPACC FAQ, SSC, Ministry of Labour, CBJ instructions, MODEE PDP law page, Greater Amman Municipality), as `unreviewed`.
    - `legal_topics`: neutral topic codes for the MVP domains — registration, licensing, income tax, sales tax, e-invoicing (JoFotara), labour, SSC, PDP. **No rule versions.** Reviewers create them.
 4. CMP-03 `/sme/compliance/topics/[code]`: plain Arabic and English summary, original source links, effective dates, reviewer and review date, version history.
-5. CMP-05 `/staff/rules`: review queue, version diff, approve, publish, and an "impacted audience" dry run that counts organizations whose result would change (W3b-05 engine, no writes).
+5. CMP-05 `/sme/staff/rules`: review queue, version diff, approve, publish, and an "impacted audience" dry run that counts organizations whose result would change (W3b-05 engine, no writes).
+
+   *As built (#16):* also `rule_version_request_changes` and `rule_version_retire` (abandon an unpublished version, or withdraw a published one before its date, which hands its dates back to the version before it). Publication is in date order and, after the first version, never earlier than today, so nothing is rewritten retroactively. `RulePublished` is emitted once per SME organization (the outbox is per organization), due at the effective date. The impacted-audience dry run moves to W3b-05, which builds the engine it needs. Regulated lessons now publish only when every cited source is checked.
 
 **Acceptance (CMP-S02 — pgTAP plus `tests/e2e/sme/cmp-s02-rule-amended.spec.ts`)**
-- [ ] Publishing a future-dated amendment keeps the previous version active until its date; both remain readable; affected organizations are flagged for re-evaluation at the effective date; nothing is overwritten retroactively.
-- [ ] Blueprint §9: official source URL, reviewer and effective date are visible for every Jordanian legal claim.
+- [x] Publishing a future-dated amendment keeps the previous version active until its date; both remain readable; affected organizations are flagged for re-evaluation at the effective date; nothing is overwritten retroactively.
+- [x] Blueprint §9: official source URL, reviewer and effective date are visible for every Jordanian legal claim.
 
 ### W3b-05 Applicability engine and "What applies to my business?"
 
@@ -1709,7 +1711,7 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 | F4.07 Product pricing | W3a-06 | ☑ | branch, no PR yet |
 | F4.08 Service hourly pricing | W3a-06 | ☑ | branch, no PR yet |
 | F4.09 Employee cost | W3a-06 (+ reviewer rule) | ☑ | branch, no PR yet |
-| F5.01 Jordan legal-source register | W3b-04 | ☐ | |
+| F5.01 Jordan legal-source register | W3b-04 | ☑ | [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16) |
 | F5.02 Registration navigator | W3b-04, W3b-05 (structure); reviewers | ☐ | |
 | F5.03 Municipal and profession licensing | W3b-04, W3b-05 (structure); reviewers | ☐ | |
 | F5.04 Income tax guidance | W3b-04, W3b-05 (structure); reviewers | ☐ | |
@@ -1718,7 +1720,7 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 | F5.07 Jordan labour and SSC guidance | W3b-04, W3b-05 (structure); reviewers | ☐ | |
 | F5.08 Compliance calendar | W3b-06 | ☐ | |
 | F5.09 Jordan PDP practices | W3b-08 | ☐ | |
-| F5.15 Regulation update governance | W3b-04 | ☐ | |
+| F5.15 Regulation update governance | W3b-04 | ☑ | [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16) (impacted-audience dry run with W3b-05) |
 
 | Screen | Prompt | Done | | Screen | Prompt | Done |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1729,7 +1731,7 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 | FIN-05 | W3a-07 | ☑ | | CAL-01 to CAL-04 | W3a-05 | ☑ |
 | FIN-06 | W3a-10 | ☑ | | CMP-01 | W3b-05 | ☐ |
 | LRN-01, LRN-02 | W3b-02 | ☑ | | CMP-02, CMP-04 | W3b-06 | ☐ |
-| LRN-03, LRN-04 | W3b-03 | ☑ | [#14](https://github.com/shadisaliba/rasmalak-crm/pull/14) | CMP-03, CMP-05 | W3b-04 | ☐ |
+| LRN-03, LRN-04 | W3b-03 | ☑ | [#14](https://github.com/shadisaliba/rasmalak-crm/pull/14) | CMP-03, CMP-05 | W3b-04 | ☑ [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16) |
 
 ---
 
@@ -1745,7 +1747,7 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 | AI-S02 What tax applies? | `tests/e2e/sme/ai-s02-tax.spec.ts` (mock provider) | W3b-07 |
 | CAL-S01 Price a service | `src/sme/calc/calculators/serviceHourlyRate.test.ts`, `tests/e2e/sme/cal-s01-pricing.spec.ts` | W3a-06 |
 | CMP-S01 JoFotara checklist | `tests/e2e/sme/cmp-s01-jofotara.spec.ts` (`TEST_` fixture rule) | W3b-05 |
-| CMP-S02 Rule amended | `supabase/tests/compliance_rules.sql`, `tests/e2e/sme/cmp-s02-rule-amended.spec.ts` | W3b-04 |
+| CMP-S02 Rule amended | `supabase/tests/230_compliance_rules.sql`, `tests/e2e/sme/cmp-s02-rule-amended.spec.ts` | W3b-04 |
 | COM-S01 Browse an SME programme | Year 1 (F6.01–F6.02) | — |
 
 All test data is synthetic. Fixture files live in `tests/fixtures/sme/`.
