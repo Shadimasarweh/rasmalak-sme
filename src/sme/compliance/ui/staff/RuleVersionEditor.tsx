@@ -216,6 +216,8 @@ export function RuleVersionEditor() {
         </section>
       )}
 
+      {v && v.state !== 'retired' && <ImpactPanel versionId={v.id} />}
+
       {v && (
         <section style={{ ...card, display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <h2 style={{ fontSize: '14px', fontWeight: 600, margin: 0 }}>{C.t(data?.previous ? 'compliance.staff.editor.diff' : 'compliance.staff.editor.diffFirst')}</h2>
@@ -229,5 +231,39 @@ export function RuleVersionEditor() {
         </section>
       )}
     </div>
+  );
+}
+
+interface Impact { organizations: number; would_change: number; results: { applies: number; does_not_apply: number; needs_confirmation: number } }
+
+/** CMP-05 impacted audience: a dry run that counts, names nobody and writes nothing. */
+function ImpactPanel({ versionId }: { versionId: string }) {
+  const C = useComplianceText();
+  const [impact, setImpact] = useState<Impact | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true); setError(null);
+    const r = await smeApi<Impact>(`/api/staff/v1/rules/versions/${versionId}/impact`, {});
+    setBusy(false);
+    if (r.ok) setImpact(r.data); else setError(staffErrorText(r.error, C.t, C.intl.locale));
+  };
+  return (
+    <section data-testid="rule-impact" style={{ ...card, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+        <h2 style={{ fontSize: '14px', fontWeight: 600, margin: 0 }}>{C.t('compliance.staff.impact.title')}</h2>
+        <button type="button" style={secondaryButton} disabled={busy} onClick={run}>{C.t('compliance.staff.impact.run')}</button>
+      </div>
+      <p style={muted}>{C.t('compliance.staff.impact.hint')}</p>
+      {impact && (
+        <div role="status" style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px' }}>
+          <span>{C.t('compliance.staff.impact.result', { changed: C.number(impact.would_change), total: C.number(impact.organizations) })}</span>
+          <span style={muted}>{C.t('compliance.staff.impact.breakdown', {
+            applies: C.number(impact.results.applies), does_not_apply: C.number(impact.results.does_not_apply), needs_confirmation: C.number(impact.results.needs_confirmation),
+          })}</span>
+        </div>
+      )}
+      <FormError message={error} />
+    </section>
   );
 }

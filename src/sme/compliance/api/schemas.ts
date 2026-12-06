@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { condSchema } from '../domain/conditions';
+import type { Evaluation, FactSet } from '../domain/evaluate';
 
 export const TOPIC_CODE = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
 export const SOURCE_CATEGORIES = [
@@ -112,4 +113,32 @@ export interface StaffRuleVersion extends PublishedRuleVersion {
   retired_at: string | null;
   retired_reason: string | null;
   updated_at: string;
+}
+
+// ── CMP-01 ──────────────────────────────────────────────────
+
+export interface ApplicabilityRule {
+  id: string;
+  version: number;
+  effective_from: string;
+  effective_to: string | null;
+  summary_en: string; summary_ar: string;
+  interpretation_en: string | null; interpretation_ar: string | null;
+  source_ids: string[];
+  reviewer_name: string | null;
+  approved_at: string | null;
+}
+
+export interface ApplicabilityItem extends Evaluation {
+  topic: { code: string; title_en: string; title_ar: string };
+  rule: ApplicabilityRule;
+}
+
+export interface ApplicabilityView {
+  today: string;
+  items: ApplicabilityItem[];
+  /** Topics with no reviewed version in force: nothing is said about them. */
+  not_reviewed: Array<{ code: string; title_en: string; title_ar: string }>;
+  facts: FactSet;
+  sources: LegalSource[];
 }

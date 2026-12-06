@@ -140,7 +140,8 @@ select is((select count(*)::int from legal_sources), 1, 'a business sees checked
 reset role;
 select throws_ok(format($$ update legal_rule_versions set state = 'published', effective_from = '2026-06-01' where id = %L $$, (select id from v3)),
   '23P01', null, 'published versions of a topic can never overlap');
-select is((select count(*)::int from sme_audit_events where subject_type in ('legal_source', 'legal_rule_version') and org_id is null), 15,
+select is((select count(*)::int from sme_audit_events where org_id is null
+           and subject_id in ((select id from src), (select id from v), (select id from v2), (select id from v3))), 15,
   'every change to sources and rule versions is audited');
 
 select * from finish();

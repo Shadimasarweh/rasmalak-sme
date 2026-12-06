@@ -3,6 +3,7 @@ import { handleImportParseRequested } from '@/sme/imports/server/parseHandler';
 import { handleForecastInputChanged } from '@/sme/forecast/server/handler';
 import { handleActionInputChanged } from '@/sme/actions/server/handler';
 import { handleKpiInputChanged } from '@/sme/kpi/server/handler';
+import { handleProfileChangedForApplicability, handleRulePublished } from '@/sme/compliance/server/handler';
 
 export type EventHandler = (event: OutboxEvent) => Promise<void>;
 
@@ -23,7 +24,7 @@ const forecastAndKpis: EventHandler = async event => {
 };
 
 export const EVENT_HANDLERS: Record<SmeEventType, EventHandler> = {
-  BusinessProfileUpdated: acknowledge,
+  BusinessProfileUpdated: event => handleProfileChangedForApplicability(event),
   RoleRevoked: acknowledge,
   AccountCreated: acknowledge,
   TransactionPosted: forecastAndKpis,
@@ -35,7 +36,7 @@ export const EVENT_HANDLERS: Record<SmeEventType, EventHandler> = {
   BillStatusChanged: forecastThenActions,
   ScheduledItemChanged: event => handleForecastInputChanged(event),
   ForecastRecalculated: event => handleActionInputChanged(event),
-  RulePublished: acknowledge,
+  RulePublished: event => handleRulePublished(event),
   ApplicabilityEvaluated: acknowledge,
   ObligationCreated: acknowledge,
   ObligationConfirmed: acknowledge,

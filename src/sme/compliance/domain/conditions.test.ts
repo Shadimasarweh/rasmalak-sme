@@ -20,6 +20,8 @@ describe('applicability conditions', () => {
     expect(condSchema.safeParse({ fact: 'employees.count', op: 'gte', value: '1' }).success).toBe(false);
     expect(condSchema.safeParse({ fact: 'ssc.registered', op: 'exists', value: true }).success).toBe(false);
     expect(condSchema.safeParse({ all: [], extra: 1 }).success).toBe(false);
+    expect(condSchema.safeParse({ fact: 'jofotara.status', op: 'eq', value: 'registered' }).success).toBe(false);
+    expect(condSchema.safeParse({ fact: 'ssc.registered', op: 'gte', value: 1 }).success).toBe(false);
   });
 
   it('refuse trees nested deeper than eight levels', () => {

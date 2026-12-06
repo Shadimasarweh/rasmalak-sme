@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FACT_KEYS, type FactKey } from '@/sme/profile/factKeys';
+import { FACTS, FACT_KEYS, type FactKey } from '@/sme/profile/factKeys';
 
 // The applicability condition a rule version carries (playbook W3b-05). Reviewers write it; the
 // three-valued evaluation that turns it into applies / does not apply / needs confirmation comes
@@ -27,6 +27,11 @@ const leaf = z.object({
   }
   if ((c.op === 'gte' || c.op === 'lte') && typeof c.value !== 'number') {
     ctx.addIssue({ code: 'custom', message: 'gte and lte compare numbers', path: ['value'] });
+  }
+  // A value the fact can never hold is a reviewer's slip; refuse it rather than let it never match.
+  const values = c.value === undefined ? [] : Array.isArray(c.value) ? c.value : [c.value];
+  if (values.some(v => !FACTS[c.fact].schema.safeParse(v).success)) {
+    ctx.addIssue({ code: 'custom', message: 'value is not one the fact can hold', path: ['value'] });
   }
 });
 

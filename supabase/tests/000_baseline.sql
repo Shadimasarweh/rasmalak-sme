@@ -173,6 +173,11 @@ begin
   insert into sme_action_evaluations (org_id) values (b) on conflict do nothing;
   insert into sme_product_events (org_id, user_id, event_name) values (b, ub, 'DashboardViewed');
   insert into sme_kpi_snapshots (org_id, period_key, kpi_version, input_digest, payload) values (b, '2026-11-01_2026-11-30', 'kpi-v1-proposed', repeat('b', 64), '{}') on conflict do nothing;
+  insert into legal_rule_versions (id, topic_id, version, effective_from, applicability, summary_en, summary_ar, source_ids, author_id)
+    values ('b1000000-0000-4000-b000-0000000000a1', (select id from legal_topics where code = 'jo.registration'), 99, '2026-01-01', '{"all":[]}',
+            'B', 'B', array[(select id from legal_sources order by created_at limit 1)], ub);
+  insert into sme_applicability_evaluations (org_id, topic_id, rule_version_id, engine_version, result, facts_digest)
+    values (b, (select id from legal_topics where code = 'jo.registration'), 'b1000000-0000-4000-b000-0000000000a1', 'app-1.0.0', 'applies', repeat('b', 64));
   insert into sme_forecast_runs (org_id, scenario_id, engine_version, as_of, input_digest, result, trigger)
     values (b, 'b1000000-0000-4000-b000-0000000000f1', '1.0.0', current_date, repeat('b', 64), '{}', 'request');
 end $$;

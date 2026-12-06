@@ -6,7 +6,7 @@ import { useIntl } from 'react-intl';
 import type { LucideIcon } from 'lucide-react';
 import {
   Home, LayoutDashboard, Kanban, Users, Building2, Handshake, CheckSquare, BarChart3, Zap, FileText,
-  Upload, Settings, LogOut, X, Landmark, ArrowLeftRight, ReceiptText, FileMinus, BriefcaseBusiness, KeyRound, TrendingUp, ChartLine, ListChecks, FileBarChart, Calculator, GraduationCap, FilePenLine, Scale, ShieldCheck,
+  Upload, Settings, LogOut, X, Landmark, ArrowLeftRight, ReceiptText, FileMinus, BriefcaseBusiness, KeyRound, TrendingUp, ChartLine, ListChecks, FileBarChart, Calculator, GraduationCap, FilePenLine, Scale, ShieldCheck, ClipboardCheck,
 } from 'lucide-react';
 import { useLogout } from '@/store/useStore';
 import { useAuthStore } from '@/store/authStore';
@@ -68,6 +68,7 @@ const SME_GROUPS: NavGroup[] = [
   },
   {
     id: 'compliance', labelKey: 'compliance.nav.group', labelDefault: 'Compliance', items: [
+      { id: 'compliance-applies', path: '/sme/compliance', icon: ClipboardCheck, labelKey: 'compliance.nav.applies', labelDefault: 'What applies to me', exact: true, permission: 'sme.compliance.read' },
       { id: 'compliance-topics', path: '/sme/compliance/topics', icon: Scale, labelKey: 'compliance.nav.topics', labelDefault: 'Guides and sources', permission: 'sme.compliance.read' },
     ],
   },

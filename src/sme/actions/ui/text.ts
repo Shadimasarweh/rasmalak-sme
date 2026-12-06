@@ -26,6 +26,10 @@ export interface ActionRow {
 export function useActionText(categories: CategoryOption[]) {
   const L = useLedgerText();
   const values = (params: Record<string, unknown>) => {
+    // compliance.applicability (W3b-05) names its topic in both languages.
+    if (typeof params.topic_en === 'string') {
+      return { topic: L.localName(params.topic_en, typeof params.topic_ar === 'string' ? params.topic_ar : null), count: Number(params.count ?? 0) };
+    }
     // profile.missing_fact (W2-03) names the missing item; show its label.
     if (typeof params.item === 'string') {
       const item = params.item;
@@ -68,6 +72,7 @@ export function actionHref(a: ActionRow): string | null {
     case 'stale_account_data': return '/sme/money/transactions/import';
     case 'concentration_risk': return a.subject_id ? `/sme/companies/${a.subject_id}` : '/sme/money/receivables';
     case 'profile.missing_fact': return '/sme/settings/business/profile';
+    case 'compliance.applicability': return typeof a.params.topic === 'string' ? `/sme/compliance#topic-${a.params.topic}` : '/sme/compliance';
     default: return null;
   }
 }

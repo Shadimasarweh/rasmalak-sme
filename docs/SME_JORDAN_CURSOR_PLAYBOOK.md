@@ -1311,9 +1311,11 @@ alter table legal_rule_versions add constraint legal_rule_versions_no_overlap
 3. Re-evaluation from the outbox: `BusinessProfileUpdated` re-evaluates that organization for topics referencing the changed facts; `RulePublished` (at its effective date) re-evaluates SME-enabled organizations that have a prior evaluation for the topic or have any fact the condition references. A result change emits `ApplicabilityEvaluated` and creates an action; unchanged results notify nobody.
 4. CMP-01 `/sme/compliance`: topics with a result chip, reasons, missing facts each with an inline "answer this" that writes the fact through W2-03 and re-evaluates, source links and reviewed date. With no published versions the page shows the honest empty state.
 
+   *As built (#17):* the screen evaluates live from the owner's current answers (`GET /api/sme/v1/compliance/applicability`), so it is never behind; the outbox worker records results and raises one action per topic (`compliance.applicability`: "check whether it applies" while answers are missing, "applies" once it does, resolved when it does not). The page runs the outbox after it responds, so an answer given there is recorded at once. `sme_applicability_evaluations` also keeps `topic_id` and `engine_version` (`app-1.0.0`). Also here: W3b-04's impacted-audience dry run (`rule_impact_inputs` gives the condition in force and each SME organization's answers to the facts either condition reads, unnamed; the server returns counts only). Facts a reviewer's condition compares must be values the fact can hold, or the draft is refused.
+
 **Acceptance (CMP-S01 — `tests/e2e/sme/cmp-s01-jofotara.spec.ts`, using a `TEST_` fixture rule)**
-- [ ] A company marked registered but unsure of its JoFotara status gets "needs confirmation", the reviewer's checklist and sources, and is never shown as compliant.
-- [ ] Blueprint §9: "applies" is not asserted when qualifying information is incomplete.
+- [x] A company marked registered but unsure of its JoFotara status gets "needs confirmation", the reviewer's checklist and sources, and is never shown as compliant.
+- [x] Blueprint §9: "applies" is not asserted when qualifying information is incomplete.
 
 ### W3b-06 Obligations and the compliance calendar
 
@@ -1712,15 +1714,15 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 | F4.08 Service hourly pricing | W3a-06 | ☑ | branch, no PR yet |
 | F4.09 Employee cost | W3a-06 (+ reviewer rule) | ☑ | branch, no PR yet |
 | F5.01 Jordan legal-source register | W3b-04 | ☑ | [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16) |
-| F5.02 Registration navigator | W3b-04, W3b-05 (structure); reviewers | ☐ | |
-| F5.03 Municipal and profession licensing | W3b-04, W3b-05 (structure); reviewers | ☐ | |
-| F5.04 Income tax guidance | W3b-04, W3b-05 (structure); reviewers | ☐ | |
-| F5.05 General sales tax guidance | W3b-04, W3b-05 (structure); reviewers | ☐ | |
-| F5.06 JoFotara compliance navigator | W3b-04, W3b-05 (structure); reviewers | ☐ | |
-| F5.07 Jordan labour and SSC guidance | W3b-04, W3b-05 (structure); reviewers | ☐ | |
+| F5.02 Registration navigator | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17); content waits for reviewers |
+| F5.03 Municipal and profession licensing | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17); content waits for reviewers |
+| F5.04 Income tax guidance | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17); content waits for reviewers |
+| F5.05 General sales tax guidance | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17); content waits for reviewers |
+| F5.06 JoFotara compliance navigator | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17); content waits for reviewers |
+| F5.07 Jordan labour and SSC guidance | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17); content waits for reviewers |
 | F5.08 Compliance calendar | W3b-06 | ☐ | |
 | F5.09 Jordan PDP practices | W3b-08 | ☐ | |
-| F5.15 Regulation update governance | W3b-04 | ☑ | [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16) (impacted-audience dry run with W3b-05) |
+| F5.15 Regulation update governance | W3b-04 | ☑ | [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), impacted-audience dry run in [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17) |
 
 | Screen | Prompt | Done | | Screen | Prompt | Done |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1729,7 +1731,7 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 | FIN-03 | W3a-02 | ☑ | | AI-03 | W3b-07 | ☐ |
 | FIN-04 | W3a-03 | ☑ | | AI-04 | W3b-07 | ☐ |
 | FIN-05 | W3a-07 | ☑ | | CAL-01 to CAL-04 | W3a-05 | ☑ |
-| FIN-06 | W3a-10 | ☑ | | CMP-01 | W3b-05 | ☐ |
+| FIN-06 | W3a-10 | ☑ | | CMP-01 | W3b-05 | ☑ [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17) |
 | LRN-01, LRN-02 | W3b-02 | ☑ | | CMP-02, CMP-04 | W3b-06 | ☐ |
 | LRN-03, LRN-04 | W3b-03 | ☑ | [#14](https://github.com/shadisaliba/rasmalak-crm/pull/14) | CMP-03, CMP-05 | W3b-04 | ☑ [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16) |
 

@@ -153,7 +153,7 @@ export function FinanceSection({ orgId, bundle, onSaved, saveLabel }: SectionPro
 
 type Draft = { status: FactStatus | ''; value: unknown };
 
-function FactValueInput({ factKey, value, onChange }: { factKey: FactKey; value: unknown; onChange: (v: unknown) => void }) {
+export function FactValueInput({ factKey, value, onChange }: { factKey: FactKey; value: unknown; onChange: (v: unknown) => void }) {
   const { t } = useT();
   const input = FACTS[factKey].input;
   if (input === 'boolean') {
