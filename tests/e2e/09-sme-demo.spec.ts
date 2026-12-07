@@ -14,12 +14,12 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(async ({ page }) => {
   await forceEnglish({ page });
   await signIn(page, process.env.TEST_EMAIL!, process.env.TEST_PASSWORD!);
-  await page.waitForURL(/\/crm\/dashboard/, { timeout: 15_000 });
+  await page.waitForURL(/\/sme\/dashboard/, { timeout: 15_000 });
 });
 
 test('sample data lives in its own organization', async ({ page }) => {
   test.skip(!KEY, 'Needs the local seed and service key');
-  await page.goto('/crm/money/accounts');
+  await page.goto('/sme/money/accounts');
   await expect(page.getByRole('heading', { name: 'Accounts and cash boxes' })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('demo-banner')).toHaveCount(0);
   await page.getByRole('button', { name: 'Explore with sample data' }).first().click();

@@ -5,13 +5,13 @@ export default {
   'service.microsoft_calendar': 'تقويم مايكروسوفت',
   'service.microsoft_calendar.desc': 'مزامنة الاجتماعات والمكالمات مع تقويم أوتلوك',
   'service.teams': 'مايكروسوفت تيمز',
-  'service.teams.desc': 'تسجيل مكالمات تيمز تلقائياً لجهات اتصال CRM',
+  'service.teams.desc': 'تسجيل مكالمات تيمز تلقائياً لجهات الاتصال لديك',
   'service.gmail': 'جيميل',
-  'service.gmail.desc': 'مزامنة الرسائل والإرسال من CRM',
+  'service.gmail.desc': 'مزامنة الرسائل وإرسالها من Rasmalak SME',
   'service.outlook': 'أوتلوك',
-  'service.outlook.desc': 'مزامنة الرسائل والإرسال من CRM',
+  'service.outlook.desc': 'مزامنة الرسائل وإرسالها من Rasmalak SME',
   'service.slack': 'سلاك',
-  'service.slack.desc': 'إشعارات CRM في قنوات سلاك',
+  'service.slack.desc': 'إشعارات Rasmalak SME في قنوات سلاك',
   'service.zoom': 'زووم',
   'service.zoom.desc': 'تسجيل اجتماعات زووم تلقائياً لجهات الاتصال',
 
@@ -31,11 +31,11 @@ export default {
 
   // Privacy preview
   'privacy.title': 'معاينة الخصوصية',
-  'privacy.matched': '{count} حدث يطابق جهات اتصال CRM الخاصة بك',
+  'privacy.matched': '{count} حدث يطابق جهات الاتصال لديك',
   'privacy.unmatched': '{count} حدث شخصي لن يتم مزامنته',
   'privacy.confirm': 'تأكيد وبدء المزامنة',
   'privacy.cancel': 'إلغاء',
-  'privacy.explanation': 'سيتم مزامنة الأحداث التي تشمل جهات اتصال CRM فقط. تبقى الأحداث الشخصية خاصة.',
+  'privacy.explanation': 'سيتم مزامنة الأحداث التي تشمل جهات الاتصال لديك فقط. تبقى الأحداث الشخصية خاصة.',
 
   // Sync
   'sync.lastSynced': 'آخر مزامنة',
@@ -58,7 +58,7 @@ export default {
   'tracking.clickTracking': 'تتبع النقر',
   'tracking.enable': 'تفعيل',
   'tracking.disable': 'تعطيل',
-  'tracking.note': 'عند التفعيل، يتم إضافة بكسل تتبع للرسائل المرسلة من CRM.',
+  'tracking.note': 'عند التفعيل، يتم إضافة بكسل تتبع للرسائل المرسلة من Rasmalak SME.',
 
   // Connection card
   'card.connectedAs': 'متصل بحساب',

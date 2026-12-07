@@ -14,6 +14,7 @@ import { diffLines, versionText } from '@/sme/content/diff';
 import LessonSectionContainer from '../CourseSection';
 import { useLearnText } from '../text';
 import { BlockEditor, cleanSections } from './BlockEditor';
+import { LinksEditor } from './LinksEditor';
 
 type Locale = 'ar' | 'en';
 export type VersionState = 'draft' | 'in_review' | 'changes_requested' | 'approved' | 'published' | 'retired';
@@ -24,7 +25,7 @@ interface Version {
   review_note: string | null; published_at: string | null; change_note: string | null; submitted_at: string | null;
 }
 interface ItemResponse {
-  item: { id: string; slug: string; kind: string; regulated: boolean; level: string | null; topic_tags: string[] };
+  item: { id: string; slug: string; kind: string; regulated: boolean; level: string | null; topic_tags: string[]; competency_tags?: string[]; tool_codes?: string[] };
   versions: Version[];
   my_roles: string[];
 }
@@ -89,7 +90,7 @@ export function ContentEditor() {
   if (load.status !== 'ready') {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-        <PageHeader title={T.t('learn.staff.title')} back={{ href: '/crm/staff/content', label: T.t('learn.staff.title') }} />
+        <PageHeader title={T.t('learn.staff.title')} back={{ href: '/sme/staff/content', label: T.t('learn.staff.title') }} />
         {load.status === 'loading' ? <DataState state="loading" /> : <DataState state={load.error.code === 'ACCESS_DENIED' ? 'denied' : 'failed'} message={errorText(load.error, T.intl.locale)} />}
       </div>
     );
@@ -140,7 +141,7 @@ export function ContentEditor() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-      <PageHeader title={<span dir="ltr">{item.slug}</span>} back={{ href: '/crm/staff/content', label: T.t('learn.staff.title') }}
+      <PageHeader title={<span dir="ltr">{item.slug}</span>} back={{ href: '/sme/staff/content', label: T.t('learn.staff.title') }}
         badge={item.regulated ? <Chip tone="warning">{T.t('learn.staff.regulated')}</Chip> : undefined}
         description={T.t('learn.staff.itemMeta', { kind: T.t(`learn.staff.kind.${item.kind}`), level: item.level ? T.t(`learn.level.${item.level}`) : '—', tags: item.topic_tags.join(', ') || '—' })} />
 
@@ -155,6 +156,7 @@ export function ContentEditor() {
 
       {item.regulated && <DataState state="review_needed" message={T.t('learn.staff.regulatedNote')} />}
       {open?.state === 'changes_requested' && open.review_note && <DataState state="partial" message={T.t('learn.staff.changesRequested', { note: open.review_note })} />}
+      {currentOrg && <LinksEditor orgId={currentOrg.id} itemId={item.id} competencyTags={item.competency_tags ?? []} toolCodes={item.tool_codes ?? []} />}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))', gap: '16px', alignItems: 'start' }}>
         <section style={{ ...card, display: 'flex', flexDirection: 'column', gap: '12px' }} aria-label={T.t('learn.staff.editor')}>

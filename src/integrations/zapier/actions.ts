@@ -11,7 +11,7 @@ export const actions = {
   create_contact: {
     key: 'create_contact',
     noun: 'Contact',
-    display: { label: 'Create Contact', description: 'Creates a new contact in Rasmalak CRM.' },
+    display: { label: 'Create Contact', description: 'Creates a new contact in Rasmalak SME.' },
     operation: {
       perform: { url: `${BASE}/contacts`, method: 'POST', headers: AUTH, body: { name: '{{bundle.inputData.name}}', email: '{{bundle.inputData.email}}', phone: '{{bundle.inputData.phone}}', company: '{{bundle.inputData.company}}', source: 'zapier' } },
       inputFields: [
@@ -28,7 +28,7 @@ export const actions = {
   create_deal: {
     key: 'create_deal',
     noun: 'Deal',
-    display: { label: 'Create Deal', description: 'Creates a new deal in Rasmalak CRM.' },
+    display: { label: 'Create Deal', description: 'Creates a new deal in Rasmalak SME.' },
     operation: {
       perform: { url: `${BASE}/deals`, method: 'POST', headers: AUTH, body: { title: '{{bundle.inputData.title}}', pipeline_id: '{{bundle.inputData.pipeline_id}}', stage_id: '{{bundle.inputData.stage_id}}', value: '{{bundle.inputData.value}}', currency: '{{bundle.inputData.currency}}', contact_id: '{{bundle.inputData.contact_id}}', source: 'zapier' } },
       inputFields: [
@@ -60,7 +60,7 @@ export const actions = {
   create_task: {
     key: 'create_task',
     noun: 'Task',
-    display: { label: 'Create Task', description: 'Creates a new task in Rasmalak CRM.' },
+    display: { label: 'Create Task', description: 'Creates a new task in Rasmalak SME.' },
     operation: {
       perform: { url: `${BASE}/tasks`, method: 'POST', headers: AUTH, body: { title: '{{bundle.inputData.title}}', description: '{{bundle.inputData.description}}', priority: '{{bundle.inputData.priority}}', due_date: '{{bundle.inputData.due_date}}', assigned_to: '{{bundle.inputData.assigned_to}}' } },
       inputFields: [

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CALCULATOR_CODES } from '@/sme/calc/core/types';
 import { contentBodySchema } from '../schema';
 
 export const localeParam = z.enum(['ar', 'en']);
@@ -11,6 +12,31 @@ export const listLessonsQuery = z.object({
 });
 
 export const lessonQuery = z.object({ locale: localeParam.default('ar') });
+
+// ── Learning plan (W3b-03) ──────────────────────────────────
+
+export const recommendationsQuery = z.object({
+  locale: localeParam.default('ar'),
+  limit: z.coerce.number().int().min(1).max(20).default(5),
+});
+
+export type RecommendationReasonKey = 'open_action' | 'in_progress' | 'matches_sector' | 'matches_legal_form' | 'starter';
+export interface RecommendedLesson {
+  item_id: string; slug: string; level: 'beginner' | 'intermediate' | 'advanced' | null; tool_codes: string[];
+  /** The language of title and summary; the reader's when published, otherwise the other. */
+  locale: 'ar' | 'en'; title: string; summary: string; est_minutes: number | null;
+  reasons: Array<{ key: RecommendationReasonKey; rule_codes: string[] }>;
+  action_ids: string[];
+}
+export interface RecommendationsResponse {
+  version: string;
+  confidence: 'normal' | 'low';
+  confidence_reason: 'weak_evidence' | null;
+  evidence_grade: 'A' | 'B' | 'C' | 'insufficient' | null;
+  items: RecommendedLesson[];
+  /** Open action id → slug of its best lesson. */
+  by_action: Record<string, string>;
+}
 
 export const progressBody = z.object({
   version_id: z.string().uuid(),
@@ -37,6 +63,12 @@ export const createItemBody = z.object({
   topic_tags: z.array(tag).max(20).default([]),
   competency_tags: z.array(tag).max(20).default([]),
 });
+
+/** A lesson's competency tags (matched to actions) and the calculators behind "Try it in my business". */
+export const itemLinksBody = z.object({
+  competency_tags: z.array(tag).max(20).optional(),
+  tool_codes: z.array(z.enum(CALCULATOR_CODES)).max(5).optional(),
+}).refine(v => v.competency_tags !== undefined || v.tool_codes !== undefined, { message: 'nothing to change' });
 
 export const draftBody = z.object({
   locale: localeParam,

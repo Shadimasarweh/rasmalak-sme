@@ -8,7 +8,8 @@ export async function forceEnglish({ page }: { page: Page }) {
 }
 
 export async function signIn(page: Page, email: string, password: string) {
-  await page.goto('/login');
+  // ?manual=1 shows the form even on a build with the demo sign-in turned on.
+  await page.goto('/login?manual=1');
   await page.getByPlaceholder('name@example.com').fill(email);
   await page.getByPlaceholder('Enter your password').fill(password);
   await page.getByRole('button', { name: /log in/i }).click();

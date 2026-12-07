@@ -12,7 +12,7 @@ import {
   CheckpointQuiz,
 } from './blocks';
 
-function BlockRenderer({
+export function BlockRenderer({
   block,
   quizPassed,
   onQuizPass,

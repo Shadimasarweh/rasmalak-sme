@@ -6,14 +6,14 @@ import "./globals.css";
 // Primary Arabic font is "Glass Flowers 3D 2" loaded via @font-face in globals.css
 
 export const metadata: Metadata = {
-  title: "Rasmalak CRM | راسمالك",
-  description: "Customer, sales and business management for small businesses. إدارة العملاء والمبيعات والأعمال للشركات الصغيرة.",
-  applicationName: "Rasmalak CRM",
+  title: "Rasmalak SME | راسمالك",
+  description: "Money, sales, tools and learning for small businesses in Jordan. المال والمبيعات والأدوات والتعلّم للشركات الصغيرة في الأردن.",
+  applicationName: "Rasmalak SME",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Rasmalak CRM",
+    title: "Rasmalak SME",
   },
   formatDetection: {
     telephone: false,
@@ -22,9 +22,9 @@ export const metadata: Metadata = {
     type: "website",
     locale: "ar_JO",
     alternateLocale: "en_US",
-    siteName: "Rasmalak CRM",
-    title: "Rasmalak CRM",
-    description: "Customer, sales and business management for small businesses.",
+    siteName: "Rasmalak SME",
+    title: "Rasmalak SME",
+    description: "Money, sales, tools and learning for small businesses in Jordan.",
   },
 };
 

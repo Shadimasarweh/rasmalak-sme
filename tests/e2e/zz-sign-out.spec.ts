@@ -10,7 +10,7 @@ test('sign out returns to the login page', async ({ browser }) => {
   const page = await context.newPage();
   await forceEnglish({ page });
   await signIn(page, process.env.TEST_EMAIL!, process.env.TEST_PASSWORD!);
-  await page.waitForURL(/\/crm\/dashboard/, { timeout: 15_000 });
+  await page.waitForURL(/\/sme\/dashboard/, { timeout: 15_000 });
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.waitForURL(/\/login/, { timeout: 15_000 });
   await context.close();

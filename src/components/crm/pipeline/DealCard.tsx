@@ -59,7 +59,7 @@ export function DealCard({ deal, contactName }: DealCardProps) {
 
         {/* Card content — clickable to navigate */}
         <div
-          onClick={() => router.push(`/crm/deals/${deal.id}`)}
+          onClick={() => router.push(`/sme/deals/${deal.id}`)}
           style={{ flex: 1, cursor: 'pointer', minWidth: 0 }}
         >
           <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--ds-text-heading)', marginBottom: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>

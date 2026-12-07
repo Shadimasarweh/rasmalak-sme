@@ -204,7 +204,7 @@ export function ContactList() {
                 {pageContacts.map(contact => (
                   <tr
                     key={contact.id}
-                    onClick={() => router.push(`/crm/contacts/${contact.id}`)}
+                    onClick={() => router.push(`/sme/contacts/${contact.id}`)}
                     style={{ borderBottom: '1px solid var(--ds-border)', cursor: 'pointer', transition: 'background 100ms ease' }}
                     onMouseEnter={e => (e.currentTarget.style.background = 'var(--ds-bg-tinted)')}
                     onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}

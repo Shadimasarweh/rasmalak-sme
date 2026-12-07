@@ -55,12 +55,12 @@ export function SavedScenarios() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-      <PageHeader title={T.t('tools.saved.title')} description={T.t('tools.saved.description')} back={{ href: '/crm/tools', label: T.t('tools.back') }} />
+      <PageHeader title={T.t('tools.saved.title')} description={T.t('tools.saved.description')} back={{ href: '/sme/tools', label: T.t('tools.back') }} />
       <SmeGate permission="sme.calc.run">
         {load.status === 'loading' && <DataState state="loading" />}
         {load.status === 'failed' && <DataState state="failed" message={errorText(load.error, T.intl.locale)} onRetry={() => { setLoad({ status: 'loading' }); setReloadKey(k => k + 1); }} />}
         {load.status === 'ready' && items.length === 0 && (
-          <DataState state="empty" message={T.t('tools.saved.empty')} action={<Link href="/crm/tools" style={{ ...secondaryButton, textDecoration: 'none' }}>{T.t('tools.title')}</Link>} />
+          <DataState state="empty" message={T.t('tools.saved.empty')} action={<Link href="/sme/tools" style={{ ...secondaryButton, textDecoration: 'none' }}>{T.t('tools.title')}</Link>} />
         )}
         {items.length > 0 && (
           <>
@@ -90,7 +90,7 @@ export function SavedScenarios() {
                     )}
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center', justifyContent: 'space-between' }}>
                       <Chip tone="info">{T.t('tools.version', { version: rec.calculator_version })}</Chip>
-                      <Link href={`/crm/tools/${rec.calculator_code}?record=${rec.id}`} style={{ fontSize: '13px', color: 'var(--ds-primary)' }}>{T.t('tools.saved.open')}</Link>
+                      <Link href={`/sme/tools/${rec.calculator_code}?record=${rec.id}`} style={{ fontSize: '13px', color: 'var(--ds-primary)' }}>{T.t('tools.saved.open')}</Link>
                     </div>
                   </li>
                 );

@@ -9,6 +9,7 @@ import { Button, Input } from '@/components/ui';
 import { ThemeLanguageSwitcher } from '@/components';
 import { HOME_ROUTE, ORG_SETUP_ROUTE, nextPathFromLocation } from '@/lib/routes';
 import { setConsent } from '@/sme/profile/client';
+import { loadPublishedNotice, noticeVersionLabel } from '@/sme/privacy/client';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -58,8 +59,11 @@ export default function SignupPage() {
     setIsLoading(false);
 
     if (result.success) {
-      // The terms checkbox above is required, so record both account-level consents now.
-      await Promise.all([setConsent(null, 'terms', true), setConsent(null, 'privacy_notice', true)]);
+      // The terms checkbox above is required, so record both account-level consents now, with the
+      // version of the privacy notice the person could read.
+      const notice = await loadPublishedNotice();
+      const locale = intl.locale.startsWith('ar') ? 'ar' : 'en';
+      await Promise.all([setConsent(null, 'terms', true), setConsent(null, 'privacy_notice', true, noticeVersionLabel(notice, locale))]);
       router.push(nextPathFromLocation() ?? ORG_SETUP_ROUTE);
     } else {
       setError(result.error || intl.formatMessage({ id: 'auth.signup_error', defaultMessage: 'Signup failed' }));
@@ -102,7 +106,7 @@ export default function SignupPage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
             </svg>
           </div>
-          <span className="text-[#FFFFFF] font-semibold text-lg">Rasmalak AI</span>
+          <span className="text-[#FFFFFF] font-semibold text-lg">Rasmalak SME</span>
         </div>
 
         {/* Abstract Growth Chart Visual */}
@@ -131,7 +135,7 @@ export default function SignupPage() {
         <div className="relative z-10">
           <h1 className="text-4xl font-bold text-[#FFFFFF] leading-tight mb-4">
             Master your money<br />
-            with <span style={{ color: 'var(--color-accent-growth)' }}>Rasmalak AI</span>
+            with <span style={{ color: 'var(--color-accent-growth)' }}>Rasmalak SME</span>
           </h1>
           <p className="text-[#FFFFFF]/60 text-base max-w-md mb-8">
             Join thousands of users in the MENA region taking control of their financial future. Track expenses, set budgets, and grow your wealth.
@@ -168,7 +172,7 @@ export default function SignupPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
               </svg>
             </div>
-            <span className="font-semibold text-lg" style={{ color: 'var(--color-text-primary)' }}>Rasmalak AI</span>
+            <span className="font-semibold text-lg" style={{ color: 'var(--color-text-primary)' }}>Rasmalak SME</span>
           </div>
 
           {/* Welcome Text */}
@@ -297,7 +301,10 @@ export default function SignupPage() {
                 style={{ borderColor: 'var(--color-border)', accentColor: 'var(--color-accent-growth)' }}
               />
               <label htmlFor="terms" className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
-                {intl.formatMessage({ id: 'auth.agree_terms', defaultMessage: 'I agree to the Terms of Service and Privacy Policy.' })}
+                {intl.formatMessage({ id: 'auth.agree_terms', defaultMessage: 'I agree to the Terms of Service and Privacy Policy.' })}{' '}
+                <Link href="/privacy" target="_blank" className="underline" style={{ color: 'var(--color-accent-growth)' }}>
+                  {intl.formatMessage({ id: 'privacy.public.readNotice' })}
+                </Link>
               </label>
             </div>
 

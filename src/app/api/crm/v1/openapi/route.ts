@@ -9,13 +9,13 @@ export async function GET() {
   const spec = {
     openapi: '3.0.3',
     info: {
-      title: 'Rasmalak CRM API',
-      description: 'Public REST API for Rasmalak CRM — the Arabic-first CRM for the MENA region.',
+      title: 'Rasmalak SME API',
+      description: 'Public REST API for the sales data in Rasmalak SME: contacts, companies, deals and tasks.',
       version: '1.0.0',
       contact: { name: 'Rasmalak Support', url: 'https://rasmalak.com' },
     },
     servers: [
-      { url: 'https://crm.rasmalak.com/api/crm/v1', description: 'Production' },
+      { url: 'https://www.rasmalaksme.com/api/crm/v1', description: 'Production' },
     ],
     security: [{ BearerAuth: [] }],
     components: {

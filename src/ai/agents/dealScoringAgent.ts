@@ -11,20 +11,14 @@
 import type { AgentDefinition, AgentPromptParams } from './types';
 import type { AIIntent } from '../types';
 
-const SUPPORTED_INTENTS: AIIntent[] = [
-  'analyze_spending',  // Reused for deal analysis
-];
+// Called by server tasks (cron jobs), never routed to by intent.
+const SUPPORTED_INTENTS: AIIntent[] = [];
 
 export const dealScoringAgent: AgentDefinition = {
-  id: 'chat' as AgentDefinition['id'],
+  id: 'deal_scoring',
   name: 'Deal Scoring',
   description: 'AI deal scoring engine that produces structured score JSON for pipeline deals',
   supportedIntents: SUPPORTED_INTENTS,
-  requiredMemoryFields: [],
-  requiredContextSlices: [],
-  needsDeterministicLayer: false,
-  canWriteMemory: false,
-  writableMemoryFields: [],
   maxContextTokens: 2000,
 
   outputSchema: {
@@ -41,7 +35,7 @@ export const dealScoringAgent: AgentDefinition = {
   },
 
   systemPromptBuilder: (_params: AgentPromptParams): string => {
-    return `You are Mustasharak's deal scoring engine, part of Rasmalak CRM.
+    return `You are Mustasharak's deal scoring engine, part of Rasmalak SME.
 
 Your task: analyze the provided deal context and produce a JSON score.
 

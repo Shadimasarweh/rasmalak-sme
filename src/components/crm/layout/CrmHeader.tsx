@@ -62,13 +62,14 @@ export function CrmHeader({ onMenuToggle }: CrmHeaderProps) {
     if (!notif.isRead) await markNotificationRead(notif.id);
     setShowNotifs(false);
     if (notif.entityType && notif.entityId) {
-      const routes: Record<string, string> = {
-        deal: '/crm/deals',
-        contact: '/crm/contacts',
-        task: '/crm/tasks',
+      const routes: Record<string, (id: string) => string> = {
+        deal: id => `/sme/deals/${id}`,
+        contact: id => `/sme/contacts/${id}`,
+        task: id => `/sme/tasks/${id}`,
+        sme_action: id => `/sme/money/actions#action-${id}`,
+        sme_obligation: id => `/sme/compliance/checklist#obligation-${id}`,
       };
-      const base = routes[notif.entityType] || '/crm';
-      router.push(`${base}/${notif.entityId}`);
+      router.push((routes[notif.entityType] ?? (id => `/sme/pipeline/${id}`))(notif.entityId));
     }
   };
 

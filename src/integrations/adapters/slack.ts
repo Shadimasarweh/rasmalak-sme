@@ -69,7 +69,7 @@ export function buildEventBlocks(
   blocks.push({ type: 'section', fields });
   blocks.push({
     type: 'context',
-    elements: [{ type: 'mrkdwn', text: '📎 _Rasmalak CRM_' }],
+    elements: [{ type: 'mrkdwn', text: '📎 _Rasmalak SME_' }],
   });
 
   return blocks;

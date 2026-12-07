@@ -385,7 +385,7 @@ export default {
   'header.switchToArabic': 'Switch to Arabic',
   'header.lightMode': 'Switch to light mode',
   'header.darkMode': 'Switch to dark mode',
-  'brand.name': 'Rasmalak',
+  'brand.name': 'Rasmalak SME',
   'nav.closeMenu': 'Close menu',
   'nav.main': 'Main',
 };

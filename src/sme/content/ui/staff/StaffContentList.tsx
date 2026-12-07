@@ -48,7 +48,7 @@ export function StaffContentList() {
       body: { slug: form.slug.trim(), kind: form.kind, regulated: form.regulated, level: form.level || null,
         topic_tags: form.tags.split(',').map(t => t.trim()).filter(Boolean) },
     });
-    if (r.ok) router.push(`/crm/staff/content/${r.data.id}`);
+    if (r.ok) router.push(`/sme/staff/content/${r.data.id}`);
     else setError(errorText(r.error, T.intl.locale));
   };
 
@@ -107,7 +107,7 @@ export function StaffContentList() {
               {items.map(item => (
                 <tr key={item.id}>
                   <td style={cell}>
-                    <Link href={`/crm/staff/content/${item.id}`} style={{ color: 'var(--ds-primary)', fontWeight: 500 }} dir="ltr">{item.slug}</Link>
+                    <Link href={`/sme/staff/content/${item.id}`} style={{ color: 'var(--ds-primary)', fontWeight: 500 }} dir="ltr">{item.slug}</Link>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginBlockStart: '4px' }}>
                       <Chip tone="info">{T.t(`learn.staff.kind.${item.kind}`)}</Chip>
                       {item.regulated && <Chip tone="warning">{T.t('learn.staff.regulated')}</Chip>}

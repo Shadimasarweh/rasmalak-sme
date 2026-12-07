@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'next/navigation';
+import Link from 'next/link';
+import { useParams, useSearchParams } from 'next/navigation';
 import { useOrg } from '@/store/orgStore';
 import { supabase } from '@/lib/supabaseClient';
 import { smeApi, errorText, type SmeApiError } from '@/sme/api/client';
@@ -11,6 +12,7 @@ import { SmeGate } from '@/sme/profile/ui/SmeGate';
 import { Chip, FormError, card, input, primaryButton, secondaryButton } from '@/sme/ledger/ui/shared';
 import { checklistItems, contentBodySchema, type ContentBody } from '../schema';
 import LessonSectionContainer from './CourseSection';
+import { currentPath, parseFrom, safeReturnPath, toolHref } from './links';
 import { useLearnText } from './text';
 
 type Locale = 'ar' | 'en';
@@ -20,7 +22,7 @@ interface LessonVersion {
   published_at: string; reviewed_at: string | null; legal_reviewed_at: string | null;
 }
 interface LessonResponse {
-  item: { id: string; slug: string; level: string | null; regulated: boolean; topic_tags: string[] };
+  item: { id: string; slug: string; level: string | null; regulated: boolean; topic_tags: string[]; tool_codes?: string[] };
   version: LessonVersion | null;
   available_locales: Locale[];
   progress: { version_id: string; last_section_id: string | null; completed_at: string | null; quiz_score: number | null } | null;
@@ -30,6 +32,10 @@ type Load = { status: 'loading' } | { status: 'failed'; error: SmeApiError } | {
 /** LRN-02: one lesson, with optional quizzes, resumable progress, a checklist and feedback. */
 export function LessonPage() {
   const { slug } = useParams<{ slug: string }>();
+  const search = useSearchParams();
+  // W3b-03: where the reader came from, and the exact view to go back to.
+  const origin = parseFrom(search.get('from'));
+  const returnTo = safeReturnPath(search.get('return'));
   const T = useLearnText();
   const { currentOrg } = useOrg();
   // A reader may open the other language when theirs is not published; nothing is translated.
@@ -103,7 +109,7 @@ export function LessonPage() {
     URL.revokeObjectURL(url);
   };
 
-  const back = { href: '/crm/learn', label: T.t('learn.back') };
+  const back = returnTo ? { href: returnTo, label: T.t('learn.link.back') } : { href: '/sme/learn', label: T.t('learn.back') };
   const other: Locale = locale === 'ar' ? 'en' : 'ar';
 
   return (
@@ -135,6 +141,7 @@ export function LessonPage() {
               {version.est_minutes && <Chip tone="info">{T.t('learn.minutes', { n: version.est_minutes })}</Chip>}
               <span>{T.t('learn.publishedOn', { date: T.date(version.published_at) })}</span>
               {locale !== T.uiLocale && <Chip tone="warning">{T.t(`learn.showingIn.${locale}`)}</Chip>}
+              {origin?.kind === 'action' && <Chip tone="info">{T.t('learn.link.fromAlert')}</Chip>}
             </div>
 
             {load.data.item.regulated && (
@@ -173,11 +180,40 @@ export function LessonPage() {
               )}
             </div>
 
+            {currentOrg && (load.data.item.tool_codes ?? []).length > 0 && (
+              <TryIt orgId={currentOrg.id} itemId={load.data.item.id} codes={load.data.item.tool_codes ?? []} fromAlert={origin?.kind === 'action'} />
+            )}
+
             {currentOrg && <Feedback orgId={currentOrg.id} versionId={version.id} />}
           </SmeGate>
         </>
       )}
     </div>
+  );
+}
+
+/**
+ * LRN-04: open a calculator with this lesson in mind. The calculator offers the business's figures
+ * but fills nothing until the reader asks, and links back to this lesson exactly as it was opened.
+ */
+function TryIt({ orgId, itemId, codes, fromAlert }: { orgId: string; itemId: string; codes: string[]; fromAlert: boolean }) {
+  const T = useLearnText();
+  const here = currentPath();
+  const opened = (code: string) => {
+    void smeApi('events', { orgId, method: 'POST', body: { event: 'LessonActionOpened', props: { tool: code, from_alert: fromAlert } } });
+  };
+  return (
+    <section data-testid="lesson-try-it" style={{ ...card, display: 'flex', flexDirection: 'column', gap: '10px' }} aria-labelledby="lesson-try">
+      <h2 id="lesson-try" style={{ fontSize: '14px', fontWeight: 600, margin: 0 }}>{T.t('learn.try.title')}</h2>
+      {codes.map(code => (
+        <div key={code} style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-start' }}>
+          <p style={{ fontSize: '13px', margin: 0, color: 'var(--ds-text-body)' }}>{T.t('learn.try.description', { calculator: T.t(`calc.${code}.title`) })}</p>
+          <Link href={toolHref(code, `lesson:${itemId}`, here)} onClick={() => opened(code)} style={{ ...primaryButton, textDecoration: 'none' }}>
+            {T.t(`calc.${code}.title`)}
+          </Link>
+        </div>
+      ))}
+    </section>
   );
 }
 

@@ -37,7 +37,7 @@ export function ContactDetail({ contactId }: ContactDetailProps) {
   const handleDelete = async () => {
     const success = await deleteContact(contactId);
     if (success) {
-      router.push('/crm/contacts');
+      router.push('/sme/contacts');
     }
     // On failure, crmStore already logs the error; user stays on page
     setConfirmDelete(false);
@@ -74,7 +74,7 @@ export function ContactDetail({ contactId }: ContactDetailProps) {
     <div>
       {/* Back button */}
       <button
-        onClick={() => router.push('/crm/contacts')}
+        onClick={() => router.push('/sme/contacts')}
         style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--ds-text-muted)', fontSize: '13px', marginBottom: '1rem', padding: 0 }}
       >
         <ArrowLeft size={16} />
@@ -279,7 +279,7 @@ function DealsTab({ deals }: { deals: { id: string; title: string; titleAr?: str
       {deals.map(deal => (
         <div
           key={deal.id}
-          onClick={() => router.push(`/crm/deals/${deal.id}`)}
+          onClick={() => router.push(`/sme/deals/${deal.id}`)}
           style={{ padding: '12px 16px', background: 'var(--ds-bg-tinted)', borderRadius: '8px', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
         >
           <div>

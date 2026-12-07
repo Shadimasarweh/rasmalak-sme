@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(24);
+select plan(25);
 
 create schema tests;
 grant usage on schema tests to authenticated;
@@ -91,7 +91,15 @@ select throws_ok($$ select content_publish((select id from rv)) $$, 'P0001', 'AC
 select tests.act_as('5e000000-0000-4000-a000-000000000003');
 select throws_like($$ select content_publish((select id from rv)) $$, 'VALIDATION_FAILED', 'regulated content cannot publish without a legal source and a date');
 reset role;
-update content_versions set legal_source_ids = array[gen_random_uuid()], valid_from = current_date where id = (select id from rv);
+update content_versions set legal_source_ids = array[(select id from legal_sources where official_url = 'https://www.ssc.gov.jo/')], valid_from = current_date
+where id = (select id from rv);
+set local role authenticated;
+select tests.act_as('5e000000-0000-4000-a000-000000000003');
+select throws_like($$ select content_publish((select id from rv)) $$, 'VALIDATION_FAILED', 'regulated content cannot cite a source no legal reviewer has checked');
+reset role;
+insert into legal_sources (authority_en, authority_ar, title_en, title_ar, official_url, category, review_state, reviewed_by, reviewed_at)
+values ('Test Authority', 'جهة اختبار', 'TEST_ source', 'مصدر اختبار', 'https://test.example.jo/notice', 'tax', 'approved', '5e000000-0000-4000-a000-000000000004', now());
+update content_versions set legal_source_ids = array[(select id from legal_sources where official_url = 'https://test.example.jo/notice')] where id = (select id from rv);
 set local role authenticated;
 select tests.act_as('5e000000-0000-4000-a000-000000000003');
 select is(content_publish((select id from rv)) ->> 'state', 'published', 'with a source and an effective date it publishes');

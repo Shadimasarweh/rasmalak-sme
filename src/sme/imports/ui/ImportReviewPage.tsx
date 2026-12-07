@@ -113,7 +113,7 @@ export function ImportReviewPage() {
     if (!orgId) return;
     const r = await smeApi(`import-batches/${batchId}/cancel`, { orgId, method: 'POST' });
     if (!r.ok) return setActionError(errorText(r.error, L.intl.locale));
-    router.push('/crm/money/transactions');
+    router.push('/sme/money/transactions');
   };
 
   const b = detail?.batch;
@@ -125,7 +125,7 @@ export function ImportReviewPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-      <PageHeader back={{ href: '/crm/money/transactions', label: L.t('sme.import.back') }} title={L.t('sme.import.review.title')}
+      <PageHeader back={{ href: '/sme/money/transactions', label: L.t('sme.import.back') }} title={L.t('sme.import.review.title')}
         description={b ? L.t('sme.import.review.subtitle', { file: b.file_name, account: accountName }) : undefined} />
       <SmeGate permission="sme.imports.execute">
         {loadError ? (
@@ -136,7 +136,7 @@ export function ImportReviewPage() {
           <DataState state="loading" message={polls > 80 ? L.t('sme.import.review.slow') : L.t('sme.import.review.parsing')} />
         ) : b.status === 'failed' ? (
           <DataState state="failed" message={L.t(`sme.import.failure.${b.error_detail?.reason ?? 'generic'}`)}
-            action={<Link href={`/crm/money/transactions/import?account=${b.account_id}`} style={{ fontSize: '13px', color: 'inherit', fontWeight: 500 }}>{L.t('sme.import.startAgain')}</Link>} />
+            action={<Link href={`/sme/money/transactions/import?account=${b.account_id}`} style={{ fontSize: '13px', color: 'inherit', fontWeight: 500 }}>{L.t('sme.import.startAgain')}</Link>} />
         ) : b.status === 'cancelled' ? (
           <DataState state="empty" message={L.t('sme.import.review.cancelled')} />
         ) : b.status === 'committed' ? (
@@ -145,7 +145,7 @@ export function ImportReviewPage() {
             <p style={{ margin: 0, fontSize: '14px', color: 'var(--ds-text-body)' }} data-testid="committed-summary">
               {L.t('sme.import.review.committedBody', { posted: accepted, excluded: counts.excluded ?? 0, invalid: counts.invalid ?? 0, date: L.dateTime(b.committed_at) })}
             </p>
-            <Link href={`/crm/money/transactions?account=${b.account_id}`} style={{ fontSize: '13px', color: 'var(--ds-primary)', fontWeight: 500 }}>{L.t('sme.import.review.viewTransactions')}</Link>
+            <Link href={`/sme/money/transactions?account=${b.account_id}`} style={{ fontSize: '13px', color: 'var(--ds-primary)', fontWeight: 500 }}>{L.t('sme.import.review.viewTransactions')}</Link>
           </section>
         ) : (
           <>

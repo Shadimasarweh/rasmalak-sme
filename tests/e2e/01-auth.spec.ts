@@ -10,7 +10,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 
 test.describe('Default locale', () => {
   test('a fresh browser loads in Arabic, right to left', async ({ page }) => {
-    await page.goto('/login');
+    await page.goto('/login?manual=1');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   });
@@ -20,7 +20,7 @@ test.describe('Login page', () => {
   test.beforeEach(forceEnglish);
 
   test('renders login form', async ({ page }) => {
-    await page.goto('/login');
+    await page.goto('/login?manual=1');
     await expect(page.getByRole('heading', { name: /welcome back/i })).toBeVisible();
     await expect(page.getByPlaceholder('name@example.com')).toBeVisible();
     await expect(page.getByPlaceholder('Enter your password')).toBeVisible();
@@ -30,7 +30,7 @@ test.describe('Login page', () => {
   });
 
   test('shows error on invalid credentials', async ({ page }) => {
-    await page.goto('/login');
+    await page.goto('/login?manual=1');
     await page.getByPlaceholder('name@example.com').fill('bad@example.com');
     await page.getByPlaceholder('Enter your password').fill('wrongpassword');
     await page.getByRole('button', { name: /log in/i }).click();
@@ -39,7 +39,7 @@ test.describe('Login page', () => {
   });
 
   test('password visibility toggle works', async ({ page }) => {
-    await page.goto('/login');
+    await page.goto('/login?manual=1');
     const passwordInput = page.getByPlaceholder('Enter your password');
     await expect(passwordInput).toHaveAttribute('type', 'password');
     // Click the eye icon toggle
@@ -49,7 +49,7 @@ test.describe('Login page', () => {
 
   test('a member of an organization lands on the CRM dashboard', async ({ page }) => {
     await signIn(page, process.env.TEST_EMAIL!, process.env.TEST_PASSWORD!);
-    await page.waitForURL(/\/crm\/dashboard/, { timeout: 15_000 });
+    await page.waitForURL(/\/sme\/dashboard/, { timeout: 15_000 });
   });
 
   test('a user without an organization lands on organization setup', async ({ page }) => {
@@ -57,7 +57,7 @@ test.describe('Login page', () => {
     const password = process.env.TEST_NO_ORG_PASSWORD;
     test.skip(!email || !password, 'Set TEST_NO_ORG_EMAIL and TEST_NO_ORG_PASSWORD to a user with no organization');
     await signIn(page, email!, password!);
-    await page.waitForURL(/\/crm\/setup/, { timeout: 15_000 });
+    await page.waitForURL(/\/sme\/setup/, { timeout: 15_000 });
   });
 });
 
@@ -109,7 +109,7 @@ test.describe('Auth guard', () => {
   test.beforeEach(forceEnglish);
 
   // In development AuthGuard bypasses its check; OrgGuard still sends signed-out users to /login.
-  for (const path of ['/', '/crm/dashboard', '/crm/contacts', '/crm/settings/security']) {
+  for (const path of ['/', '/sme/dashboard', '/sme/contacts', '/sme/settings/security']) {
     test(`redirects signed-out users from ${path} to login`, async ({ page }) => {
       await page.goto(path);
       await page.waitForURL(/\/login/, { timeout: 15_000 });

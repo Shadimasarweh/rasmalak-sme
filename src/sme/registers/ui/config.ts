@@ -8,7 +8,7 @@ export interface RegisterConfig {
   api: 'invoices' | 'bills';
   allocationsApi: 'invoice-allocations' | 'bill-allocations';
   unallocatedApi: 'receipts/unallocated' | 'payments/unallocated';
-  route: '/crm/money/receivables' | '/crm/money/payables';
+  route: '/sme/money/receivables' | '/sme/money/payables';
   partyRole: PartyRole;
   /** Prefix of the party columns: customer_company_id, supplier_company_id, ... */
   party: 'customer' | 'supplier';
@@ -27,13 +27,13 @@ export interface RegisterConfig {
 export const REGISTERS: Record<RegisterKind, RegisterConfig> = {
   invoice: {
     kind: 'invoice', api: 'invoices', allocationsApi: 'invoice-allocations', unallocatedApi: 'receipts/unallocated',
-    route: '/crm/money/receivables', partyRole: 'customer', party: 'customer', readPerm: 'sme.receivables.read',
+    route: '/sme/money/receivables', partyRole: 'customer', party: 'customer', readPerm: 'sme.receivables.read',
     writePerm: 'sme.receivables.write', msg: 'sme.receivables', statusMsg: 'sme.invoiceStatus', idField: 'invoice_id',
     refField: 'number', canWriteOff: true, canPayNew: false,
   },
   bill: {
     kind: 'bill', api: 'bills', allocationsApi: 'bill-allocations', unallocatedApi: 'payments/unallocated',
-    route: '/crm/money/payables', partyRole: 'supplier', party: 'supplier', readPerm: 'sme.payables.read',
+    route: '/sme/money/payables', partyRole: 'supplier', party: 'supplier', readPerm: 'sme.payables.read',
     writePerm: 'sme.payables.write', msg: 'sme.payables', statusMsg: 'sme.billStatus', idField: 'bill_id',
     refField: 'supplier_reference', canWriteOff: false, canPayNew: true,
   },

@@ -4,8 +4,9 @@ export type ConsentPurpose = (typeof CONSENT_PURPOSES)[number];
 /** Per-organization data-use consents; terms and the privacy notice are account-level. */
 export const DATA_USE_PURPOSES = ['bank_data_processing', 'document_processing', 'ai_processing'] as const satisfies readonly ConsentPurpose[];
 
-// Placeholder document versions until counsel approves the terms and the privacy notice is
-// published as reviewed content (W3b-08, gate G3). A new version asks users to consent again.
+// Placeholder document versions until counsel approves the terms (gate G3). Once the privacy
+// notice is published as reviewed content, its label (e.g. privacy-notice/ar/v1) is recorded
+// instead, and Data and privacy asks to accept a newer version.
 export const CONSENT_DOCUMENT_VERSIONS: Record<ConsentPurpose, string> = {
   terms: 'draft-2026-11',
   privacy_notice: 'draft-2026-11',

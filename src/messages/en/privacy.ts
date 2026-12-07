@@ -1,0 +1,67 @@
+// Data and privacy (W3b-08, F5.09): the privacy notice, data-use consents, the owner's export and
+// deletion requests. The notice and the owner guidance themselves are reviewed content (R16).
+const privacy: Record<string, string> = {
+  'nav': 'Data and privacy',
+  'title': 'Data and privacy',
+  'description': 'The privacy notice, what you have agreed to, a copy of the organization’s data, and requests to delete data.',
+  'error': 'That did not save. Try again.',
+  'cancel': 'Cancel',
+
+  'notice.title': 'Privacy notice',
+  'notice.published': 'Version {version}, in effect from {date}.',
+  'notice.read': 'Read the privacy notice',
+  'notice.pending': 'The privacy notice is being prepared and reviewed by our legal reviewer. You will be asked to read and accept it once it is published.',
+  'notice.accepted': 'You accepted the privacy notice on {date}.',
+  'notice.newVersion': 'A newer version has been published since.',
+  'notice.notAccepted': 'You have not accepted the privacy notice yet.',
+  'notice.accept': 'Accept this version',
+
+  'consents.title': 'How your data is used here',
+  'consents.note': 'These choices are yours and apply in this organization only. Each change is recorded, and a withdrawal applies from your next request.',
+  'consents.given': 'Given on {date}',
+  'consents.notGiven': 'Not given',
+  'consents.effect.bank_data_processing': 'Covers reading the bank statements you upload to build your records.',
+  'consents.effect.document_processing': 'Covers reading the invoices and receipts you upload. If you withdraw it, no new document is read.',
+  'consents.effect.ai_processing': 'Lets Ask Rasmalak answer from your business records. If you withdraw it, the assistant stops answering you straight away.',
+  'consents.withdraw': 'Withdraw',
+  'consents.give': 'Give consent',
+
+  'export.title': 'Download all of the organization’s data',
+  'export.description': 'A ZIP file with every record of this organization as CSV and JSON: accounts and transactions, customers and suppliers, invoices and bills, plans, compliance items, sales records, document details and the audit log. Credentials, billing records and internal processing records are left out. Each download is recorded in the audit log.',
+  'export.ownerOnly': 'Only the organization’s owner can download all of its data.',
+  'export.working': 'Preparing…',
+  'export.download': 'Download (ZIP)',
+  'export.history': 'Earlier downloads',
+  'export.rows': '{count, plural, one {# record} other {# records}}',
+
+  'deletion.title': 'Ask for data to be deleted',
+  'deletion.onHoldNote': 'Requests are recorded now and kept on hold until our data retention policy is approved. Nothing is deleted before then; the policy will say what can be deleted and what has to be kept.',
+  'deletion.askPersonal': 'Ask to delete my personal data',
+  'deletion.askOrganization': 'Ask to delete the organization’s data',
+  'deletion.confirm.personal': 'This request covers your account and the personal data linked to you in this organization. Anything you want us to know? (optional)',
+  'deletion.confirm.organization': 'This request covers all of this organization’s data. Anything you want us to know? (optional)',
+  'deletion.notePlaceholder': 'Optional note',
+  'deletion.submit': 'Send request',
+  'deletion.history': 'Requests',
+  'deletion.scope.personal': 'My personal data',
+  'deletion.scope.organization': 'The organization’s data',
+  'deletion.status.on_hold': 'On hold until the retention policy',
+  'deletion.status.withdrawn': 'Withdrawn',
+  'deletion.status.completed': 'Completed',
+  'deletion.withdraw': 'Withdraw request',
+
+  'guide.title': 'Your customers’ personal data',
+  'guide.description': 'Guidance for your business on handling the personal data of your customers and staff, written and reviewed by our legal reviewer.',
+  'guide.open': 'Open the guidance',
+  'guide.pending': 'This guidance is being prepared and reviewed. It will appear here once it is published.',
+
+  'public.brand': 'Rasmalak SME',
+  'public.pending': 'The privacy notice is being prepared and reviewed by our legal reviewer. It will appear here once it is approved.',
+  'public.notIn.en': 'Not yet available in English. The Arabic version follows.',
+  'public.notIn.ar': 'Not yet available in Arabic. The English version follows.',
+  'public.signup': 'Create an account',
+  'public.login': 'Sign in',
+  'public.readNotice': 'Read the privacy notice',
+};
+
+export default privacy;

@@ -1,17 +1,21 @@
-export const HOME_ROUTE = '/crm/dashboard';
-export const ORG_SETUP_ROUTE = '/crm/setup';
-export const INVITE_ROUTE_PREFIX = '/crm/invite/';
+export const HOME_ROUTE = '/sme/dashboard';
+export const ORG_SETUP_ROUTE = '/sme/setup';
+export const INVITE_ROUTE_PREFIX = '/sme/invite/';
 
-// Routes under /crm that a signed-in user without an organization must still reach.
+// Routes under /sme that a signed-in user without an organization must still reach.
 export function isOrgOptionalRoute(pathname: string): boolean {
   return pathname === ORG_SETUP_ROUTE || pathname.startsWith(INVITE_ROUTE_PREFIX);
 }
 
-// Only same-site CRM paths are accepted, so a crafted link cannot bounce a user to another site.
+const LEGACY_PREFIX = '/crm/';
+
+// Only same-site app paths are accepted, so a crafted link cannot bounce a user to another site.
+// Links made before the rename to Rasmalak SME (6 Dec 2026) still say /crm/; they map to /sme/.
 export function safeNextPath(raw: string | null | undefined): string | null {
-  if (!raw || !raw.startsWith('/crm/')) return null;
-  if (raw.startsWith('//') || raw.includes('\\') || raw.includes('://')) return null;
-  return raw;
+  const path = raw?.startsWith(LEGACY_PREFIX) ? `/sme/${raw.slice(LEGACY_PREFIX.length)}` : raw;
+  if (!path || !path.startsWith('/sme/')) return null;
+  if (path.startsWith('//') || path.includes('\\') || path.includes('://')) return null;
+  return path;
 }
 
 export function nextPathFromLocation(): string | null {

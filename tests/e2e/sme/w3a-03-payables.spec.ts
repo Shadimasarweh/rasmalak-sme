@@ -15,7 +15,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(async ({ page }) => {
   await forceEnglish({ page });
   await signIn(page, process.env.TEST_EMAIL!, process.env.TEST_PASSWORD!);
-  await page.waitForURL(/\/crm\/dashboard/, { timeout: 15_000 });
+  await page.waitForURL(/\/sme\/dashboard/, { timeout: 15_000 });
 });
 
 test('a bill paid in two parts', async ({ page, request }) => {
@@ -31,7 +31,7 @@ test('a bill paid in two parts', async ({ page, request }) => {
   const supplier = `Al-Quds Packaging ${run}`;
   await fetch(`${REST}/crm_companies`, { method: 'POST', headers: service, body: JSON.stringify({ org_id: ORG_A, name: supplier, created_by: OWNER_A }) });
 
-  await page.goto('/crm/money/payables');
+  await page.goto('/sme/money/payables');
   await expect(page.getByTestId('payables-due')).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: 'Record a bill' }).click();
   await page.getByLabel('Supplier', { exact: true }).selectOption({ label: supplier });
@@ -40,7 +40,7 @@ test('a bill paid in two parts', async ({ page, request }) => {
   await line.getByLabel('Description').fill('Boxes');
   await line.getByLabel('Unit price (JOD)').fill('800');
   await page.getByRole('button', { name: 'Save as approved' }).click();
-  await page.waitForURL(/\/crm\/money\/payables\/[0-9a-f-]{36}$/, { timeout: 15_000 });
+  await page.waitForURL(/\/sme\/money\/payables\/[0-9a-f-]{36}$/, { timeout: 15_000 });
   await expect(page.getByTestId('register-outstanding-amount')).toHaveText('JOD 800.000');
   expect(await balance(accountId)).toBe(2000000);
 
@@ -62,6 +62,6 @@ test('a bill paid in two parts', async ({ page, request }) => {
   await expect(page.locator('h1 + span')).toHaveText('Paid');
   expect(await balance(accountId)).toBe(1200000);
 
-  await page.goto('/crm/money/payables');
+  await page.goto('/sme/money/payables');
   await expect(page.getByText(supplier).first()).toBeVisible({ timeout: 15_000 });
 });

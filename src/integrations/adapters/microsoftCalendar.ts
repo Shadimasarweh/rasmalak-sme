@@ -162,7 +162,7 @@ export const microsoftCalendarAdapter: IntegrationAdapter = {
       method: 'POST',
       body: JSON.stringify({
         changeType: 'created,updated,deleted',
-        notificationUrl: 'https://crm.rasmalak.com/api/webhooks/microsoft',
+        notificationUrl: 'https://www.rasmalaksme.com/api/webhooks/microsoft',
         resource: '/me/events',
         expirationDateTime: expires.toISOString(),
         clientState,

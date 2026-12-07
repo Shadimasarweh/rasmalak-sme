@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 
 /**
  * OrgGuard — CRM route protection.
- * Redirects to /login if unauthenticated, /crm/setup if no org.
+ * Redirects to /login if unauthenticated, /sme/setup if no org.
  * Shows a skeleton matching the CRM shell shape while loading.
  */
 export function OrgGuard({ children }: { children: React.ReactNode }) {
@@ -25,7 +25,7 @@ export function OrgGuard({ children }: { children: React.ReactNode }) {
       return;
     }
     if (!isLoading && !currentOrg) {
-      router.replace('/crm/setup');
+      router.replace('/sme/setup');
       return;
     }
   }, [initialized, user, isLoading, currentOrg, router, pathname]);

@@ -130,7 +130,7 @@ export function OrgSetup() {
             marginBottom: '1.5rem',
           }}
         >
-          {t('org.setup.subtitle', 'Set up your CRM workspace')}
+          {t('org.setup.subtitle', 'Set up your business workspace')}
         </p>
 
         {/* Error */}

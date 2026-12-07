@@ -169,7 +169,7 @@ export function ImportStartPage() {
     if (!parsed.ok) return setError(errorText(parsed.error, L.intl.locale));
     createKey.rotate();
     parseKey.rotate();
-    router.push(`/crm/money/transactions/import/${batchId}`);
+    router.push(`/sme/money/transactions/import/${batchId}`);
   };
 
   const header = loaded && form ? (loaded.table.table[form.headerRow] ?? []).map((c, i) => String(c ?? '').trim() || L.t('sme.import.column', { n: i + 1 })) : [];
@@ -184,10 +184,10 @@ export function ImportStartPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-      <PageHeader back={{ href: '/crm/money/transactions', label: L.t('sme.import.back') }} title={L.t('sme.import.title')} description={L.t('sme.import.description')} />
+      <PageHeader back={{ href: '/sme/money/transactions', label: L.t('sme.import.back') }} title={L.t('sme.import.title')} description={L.t('sme.import.description')} />
       <SmeGate permission="sme.imports.execute">
         {accounts === null ? <DataState state="loading" /> : accounts.length === 0 ? (
-          <DataState state="empty" message={L.t('sme.import.noAccounts')} action={<Link href="/crm/money/accounts" style={{ color: 'var(--ds-primary)', fontSize: '13px' }}>{L.t('sme.money.accounts.add')}</Link>} />
+          <DataState state="empty" message={L.t('sme.import.noAccounts')} action={<Link href="/sme/money/accounts" style={{ color: 'var(--ds-primary)', fontSize: '13px' }}>{L.t('sme.money.accounts.add')}</Link>} />
         ) : (
           <>
             <section style={{ ...card, display: 'flex', flexDirection: 'column', gap: '12px' }} aria-labelledby="import-file">
@@ -303,7 +303,7 @@ function DuplicateNotice({ error, onDiscard }: { error: SmeApiError; onDiscard: 
         <button type="button" style={{ ...secondaryButton, alignSelf: 'flex-start' }} onClick={() => onDiscard(batchId)}>{L.t('sme.import.duplicate.discard')}</button>
       )}
       {batchId && status !== 'uploaded' && (
-        <Link href={`/crm/money/transactions/import/${batchId}`} style={{ color: 'var(--ds-primary)' }}>{L.t('sme.import.duplicate.view')}</Link>
+        <Link href={`/sme/money/transactions/import/${batchId}`} style={{ color: 'var(--ds-primary)' }}>{L.t('sme.import.duplicate.view')}</Link>
       )}
     </div>
   );

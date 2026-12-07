@@ -2,8 +2,8 @@
   "slug": "real_estate",
   "name": "Real Estate",
   "nameAr": "العقارات",
-  "description": "Complete real estate CRM with property viewing pipeline, buyer management, and deal tracking.",
-  "descriptionAr": "نظام إدارة علاقات العملاء العقاري الشامل مع مسار عرض العقارات وإدارة المشترين وتتبع الصفقات.",
+  "description": "Real estate sales with a property viewing pipeline, buyer management and deal tracking.",
+  "descriptionAr": "مبيعات العقارات مع مسار عرض العقارات وإدارة المشترين وتتبع الصفقات.",
   "industry": "real_estate",
   "region": "MENA",
   "icon": "Building2",
@@ -56,7 +56,7 @@
     }
   ],
   "aiPrompts": {
-    "context": "This is a real estate CRM. When advising on deals, consider property market dynamics, viewing conversion rates, seasonal patterns, and MENA real estate regulations. Key metrics: inquiry-to-viewing rate, viewing-to-offer rate, days on market.",
+    "context": "This is a real estate business. When advising on deals, consider property market dynamics, viewing conversion rates, seasonal patterns, and MENA real estate regulations. Key metrics: inquiry-to-viewing rate, viewing-to-offer rate, days on market.",
     "contextAr": "هذا نظام إدارة عقارات. عند تقديم النصائح، راعِ ديناميكيات سوق العقارات ومعدلات تحويل المعاينات والأنماط الموسمية ولوائح العقارات في المنطقة."
   }
 }

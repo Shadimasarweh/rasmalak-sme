@@ -36,13 +36,13 @@ export function PrivacyPreview({ matched, unmatchedCount, onConfirm, onCancel }:
         </div>
 
         <p style={{ fontSize: '13px', color: 'var(--ds-text-muted)', textAlign: 'center', lineHeight: 1.6, marginBottom: '1rem' }}>
-          {t('integrations.privacy.explanation', 'Only events involving your CRM contacts will be synced. Personal events stay private.')}
+          {t('integrations.privacy.explanation', 'Only events involving your contacts will be synced. Personal events stay private.')}
         </p>
 
         {/* Matched events */}
         <div style={{ background: 'var(--ds-bg-tinted)', border: '1px solid #D1FAE5', borderRadius: '12px', padding: '14px 18px', marginBottom: '12px' }}>
           <div style={{ fontSize: '14px', fontWeight: 500, color: 'var(--ds-accent-primary)', marginBottom: '8px' }}>
-            ✓ {t('integrations.privacy.matched', '{count} events match your CRM contacts').replace('{count}', String(matched.length))}
+            ✓ {t('integrations.privacy.matched', '{count} events match your contacts').replace('{count}', String(matched.length))}
           </div>
           <div style={{ maxHeight: '200px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px' }}>
             {matched.slice(0, 20).map(event => (

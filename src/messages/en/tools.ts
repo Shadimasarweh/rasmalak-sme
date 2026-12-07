@@ -101,6 +101,8 @@ const tools: Record<string, string> = {
   'error.above_maximum': 'This is above the highest allowed value.',
   'error.unknown_calculator': 'This calculator does not exist.',
   'error.generic': 'The calculation could not be completed.',
+  'fromLesson': 'Opened from a lesson. Your figures fill in only when you choose "Use my business figures", and nothing is saved until you decide.',
+  'fromLesson.back': 'Back to the lesson',
 };
 
 export default tools;

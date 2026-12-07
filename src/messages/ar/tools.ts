@@ -101,6 +101,8 @@ const tools: Record<string, string> = {
   'error.above_maximum': 'هذه القيمة أعلى من الحد الأقصى المسموح.',
   'error.unknown_calculator': 'هذه الحاسبة غير موجودة.',
   'error.generic': 'تعذّر إكمال الحساب.',
+  'fromLesson': 'فُتح من درس. تُملأ أرقامك فقط عندما تختار «استخدم أرقام منشأتي»، ولا يُحفظ شيء حتى تقرر.',
+  'fromLesson.back': 'ارجع إلى الدرس',
 };
 
 export default tools;

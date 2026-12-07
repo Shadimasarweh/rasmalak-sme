@@ -10,7 +10,7 @@ export const GET = smeRoute<unknown, { slug: string }>(async ({ request, db, par
   const { locale } = parseQuery(request, lessonQuery);
   if (!SLUG.test(params.slug)) throw new SmeError('NOT_FOUND', { field: 'slug' });
   const { data: item, error } = await db.from('content_items')
-    .select('id, slug, kind, level, topic_tags, regulated').eq('slug', params.slug).maybeSingle();
+    .select('id, slug, kind, level, topic_tags, regulated, tool_codes').eq('slug', params.slug).maybeSingle();
   if (error) throw fromDbError(error);
   if (!item) throw new SmeError('NOT_FOUND', { field: 'slug' });
   const [versions, progress] = await Promise.all([

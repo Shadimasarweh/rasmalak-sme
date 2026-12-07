@@ -24,10 +24,10 @@ const TONE: Record<DataQualityResult['grade'], { bg: string; border: string; tex
 };
 
 const FIX: Partial<Record<DataQualityReason['code'], string>> = {
-  no_transactions: '/crm/money/transactions/import',
-  stale_activity: '/crm/money/transactions/import',
-  short_history: '/crm/money/transactions/import',
-  low_categorization: '/crm/money/transactions',
+  no_transactions: '/sme/money/transactions/import',
+  stale_activity: '/sme/money/transactions/import',
+  short_history: '/sme/money/transactions/import',
+  low_categorization: '/sme/money/transactions',
 };
 
 /**

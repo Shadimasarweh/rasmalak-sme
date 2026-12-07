@@ -83,7 +83,7 @@ export function TransactionsPage() {
       <PageHeader title={L.t('sme.money.tx.title')} description={L.t('sme.money.tx.description')} actions={
         <>
           {canImport && accounts.some(a => a.status === 'active') && (
-            <Link href={`/crm/money/transactions/import${applied.account ? `?account=${applied.account}` : ''}`} style={{ ...secondaryButton, textDecoration: 'none' }}>
+            <Link href={`/sme/money/transactions/import${applied.account ? `?account=${applied.account}` : ''}`} style={{ ...secondaryButton, textDecoration: 'none' }}>
               {L.t('sme.money.tx.import')}
             </Link>
           )}

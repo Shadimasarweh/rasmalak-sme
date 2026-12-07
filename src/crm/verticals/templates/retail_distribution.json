@@ -2,8 +2,8 @@
   "slug": "retail_distribution",
   "name": "Retail & Distribution",
   "nameAr": "التجزئة والتوزيع",
-  "description": "FMCG and retail distribution CRM with account management pipeline, territory tracking, and reorder automation.",
-  "descriptionAr": "نظام إدارة علاقات العملاء للسلع الاستهلاكية والتوزيع بالتجزئة مع مسار إدارة الحسابات وتتبع المناطق وأتمتة إعادة الطلب.",
+  "description": "FMCG and retail distribution sales with an account management pipeline, territory tracking and reorder automation.",
+  "descriptionAr": "مبيعات السلع الاستهلاكية والتوزيع بالتجزئة مع مسار إدارة الحسابات وتتبع المناطق وأتمتة إعادة الطلب.",
   "industry": "retail_distribution",
   "region": "MENA",
   "icon": "Store",
@@ -53,7 +53,7 @@
     }
   ],
   "aiPrompts": {
-    "context": "This is a retail/FMCG distribution CRM. When advising, consider order frequency, territory coverage, seasonal demand, payment collection cycles, and shelf space competition. Key metrics: visit-to-order conversion, average order value, reorder rate.",
+    "context": "This is a retail/FMCG distribution business. When advising, consider order frequency, territory coverage, seasonal demand, payment collection cycles, and shelf space competition. Key metrics: visit-to-order conversion, average order value, reorder rate.",
     "contextAr": "هذا نظام إدارة توزيع تجزئة. عند تقديم النصائح، راعِ تكرار الطلبات وتغطية المناطق والطلب الموسمي ودورات تحصيل المدفوعات والمنافسة على مساحة الرفوف."
   }
 }

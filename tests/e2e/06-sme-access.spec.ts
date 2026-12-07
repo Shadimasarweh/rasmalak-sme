@@ -22,7 +22,7 @@ test.afterAll(removeInvitee);
 test('an adviser limited to reports, then revoked', async ({ page, browser }) => {
   test.skip(!KEY || !process.env.TEST_INVITEE_EMAIL, 'Needs the local seed and service key');
 
-  await page.goto('/crm/settings/business/access');
+  await page.goto('/sme/settings/business/access');
   await expect(page.getByRole('heading', { name: 'Roles and access' })).toBeVisible({ timeout: 15_000 });
   await page.getByLabel('Email address').fill(process.env.TEST_INVITEE_EMAIL!);
   await page.getByLabel('Role', { exact: true }).selectOption('adviser');
@@ -30,7 +30,7 @@ test('an adviser limited to reports, then revoked', async ({ page, browser }) =>
   await page.getByLabel('Reports').check();
   await page.getByRole('button', { name: 'Create invitation' }).click();
   const link = (await page.locator('code').first().textContent())?.trim() ?? '';
-  expect(link).toContain('/crm/invite/');
+  expect(link).toContain('/sme/invite/');
 
   const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   const invitee = await context.newPage();
@@ -39,9 +39,9 @@ test('an adviser limited to reports, then revoked', async ({ page, browser }) =>
   await invitee.getByPlaceholder('name@example.com').fill(process.env.TEST_INVITEE_EMAIL!);
   await invitee.getByPlaceholder('Enter your password').fill(process.env.TEST_INVITEE_PASSWORD!);
   await invitee.getByRole('button', { name: /log in/i }).click();
-  await invitee.waitForURL(/\/crm\/invite\//);
+  await invitee.waitForURL(/\/sme\/invite\//);
   await invitee.getByRole('button', { name: 'Accept invitation' }).click();
-  await invitee.waitForURL(/\/crm\/dashboard/);
+  await invitee.waitForURL(/\/sme\/dashboard/);
   await context.close();
 
   await page.reload();

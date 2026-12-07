@@ -1,7 +1,7 @@
 export default {
   // Setup
   'setup.title': 'Create Your Organization',
-  'setup.subtitle': 'Set up your CRM workspace',
+  'setup.subtitle': 'Set up your business workspace',
   'setup.name': 'Organization Name',
   'setup.namePlaceholder': 'Enter organization name',
   'setup.nameAr': 'Organization Name (Arabic)',
@@ -54,7 +54,7 @@ export default {
   'role.viewer': 'Viewer',
   'role.viewer.desc': 'Read-only access to data and reports',
   'role.bookkeeper': 'Bookkeeper',
-  'role.bookkeeper.desc': 'Records transactions, invoices and bills; no CRM pipeline access',
+  'role.bookkeeper.desc': 'Records transactions, invoices and bills; no sales pipeline access',
   'role.adviser': 'Adviser',
   'role.adviser.desc': 'Reads finances and reports in the modules you choose',
 
@@ -117,7 +117,7 @@ export default {
   'team.error.generic': 'Something went wrong. Please try again.',
   'team.error.change': 'You cannot make this change.',
   'invite.title': 'Join an organization',
-  'invite.description': 'You have been invited to join an organization in Rasmalak CRM.',
+  'invite.description': 'You have been invited to join an organization in Rasmalak SME.',
   'invite.accept': 'Accept invitation',
   'invite.accepting': 'Joining…',
   'invite.signInFirst': 'Sign in, or create an account, with the email address the invitation was sent to.',

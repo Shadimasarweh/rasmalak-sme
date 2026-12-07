@@ -14,7 +14,7 @@ export async function GET(
 ) {
   const { id: communicationId, hash } = await params;
 
-  let redirectUrl = 'https://crm.rasmalak.com'; // Fallback
+  let redirectUrl = 'https://www.rasmalaksme.com'; // Fallback
 
   try {
     const { data: comm } = await serviceDb()

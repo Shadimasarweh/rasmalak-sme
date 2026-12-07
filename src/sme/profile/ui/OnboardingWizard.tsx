@@ -47,7 +47,7 @@ export function OnboardingWizard() {
                 <section style={sectionCard}>
                   <h2 style={{ fontSize: '16px', fontWeight: 600, margin: 0, color: 'var(--ds-text-heading)' }}>{t('sme.onboarding.team.title')}</h2>
                   <p style={{ fontSize: '14px', color: 'var(--ds-text-body)', margin: 0 }}>{t('sme.onboarding.team.body')}</p>
-                  <Link href="/crm/settings/business/access" style={{ fontSize: '14px', color: 'var(--ds-primary)', fontWeight: 500 }}>{t('sme.onboarding.team.invite')}</Link>
+                  <Link href="/sme/settings/business/access" style={{ fontSize: '14px', color: 'var(--ds-primary)', fontWeight: 500 }}>{t('sme.onboarding.team.invite')}</Link>
                 </section>
                 <ConsentSection orgId={currentOrg.id} bundle={bundle} onSaved={reload} />
                 <button type="button" style={primaryButton} onClick={next}>{t('sme.onboarding.continue')}</button>

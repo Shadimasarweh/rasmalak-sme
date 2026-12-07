@@ -61,7 +61,8 @@ select is_empty(
      where n.nspname = 'public' and c.relkind in ('r', 'p')
        and c.relname not in (select table_name from tests.rows_per_table('00000000-0000-4000-b000-00000000000b'))
        and c.relname not in ('crm_vertical_templates', 'crm_workflow_templates', 'sme_lookup_values', 'sme_currencies', 'fx_rates',
-                             'platform_staff', 'content_items', 'content_versions') $$,
+                             'platform_staff', 'content_items', 'content_versions',
+                             'legal_sources', 'legal_topics', 'legal_rule_versions', 'sme_rate_limits') $$,
   'every table except the global catalogues is covered by the tenancy check'
 );
 
@@ -165,6 +166,32 @@ begin
     values ('b1000000-0000-4000-b000-0000000000e2', 'b1000000-0000-4000-b000-0000000000e1', 1, 'en', 'B', 'B', '{"sections":[]}', ub, 'published');
   insert into lesson_progress (user_id, org_id, item_id, version_id) values (ub, b, 'b1000000-0000-4000-b000-0000000000e1', 'b1000000-0000-4000-b000-0000000000e2');
   insert into lesson_feedback (user_id, org_id, item_id, version_id, useful) values (ub, b, 'b1000000-0000-4000-b000-0000000000e1', 'b1000000-0000-4000-b000-0000000000e2', true);
+  insert into sme_scheduled_items (org_id, label, direction, amount_minor, start_date, created_by) values (b, 'B rent', 'out', 1000, current_date, ub);
+  insert into sme_scenarios (id, org_id, name, created_by) values ('b1000000-0000-4000-b000-0000000000f1', b, 'B scenario', ub);
+  insert into sme_forecast_settings (org_id, buffer_minor) values (b, 0);
+  insert into sme_action_settings (org_id, rule_code) values (b, 'receivable_overdue') on conflict do nothing;
+  insert into sme_action_evaluations (org_id) values (b) on conflict do nothing;
+  insert into sme_product_events (org_id, user_id, event_name) values (b, ub, 'DashboardViewed');
+  insert into sme_kpi_snapshots (org_id, period_key, kpi_version, input_digest, payload) values (b, '2026-11-01_2026-11-30', 'kpi-v1-proposed', repeat('b', 64), '{}') on conflict do nothing;
+  insert into legal_rule_versions (id, topic_id, version, effective_from, applicability, summary_en, summary_ar, source_ids, author_id)
+    values ('b1000000-0000-4000-b000-0000000000a1', (select id from legal_topics where code = 'jo.registration'), 99, '2026-01-01', '{"all":[]}',
+            'B', 'B', array[(select id from legal_sources order by created_at limit 1)], ub);
+  insert into sme_applicability_evaluations (org_id, topic_id, rule_version_id, engine_version, result, facts_digest)
+    values (b, (select id from legal_topics where code = 'jo.registration'), 'b1000000-0000-4000-b000-0000000000a1', 'app-1.0.0', 'applies', repeat('b', 64));
+  insert into sme_obligations (id, org_id, source, title_custom, due_date, due_basis, status, owner_confirmed_at, created_by)
+    values ('b1000000-0000-4000-b000-0000000000a2', b, 'owner', 'B obligation', current_date + 3, 'owner_entered', 'scheduled', now(), ub);
+  insert into sme_obligation_reminders (org_id, obligation_id, due_date, offset_days)
+    values (b, 'b1000000-0000-4000-b000-0000000000a2', current_date + 3, 7);
+  insert into ai_conversations (id, org_id, user_id, title) values ('b1000000-0000-4000-b000-0000000000a3', b, ub, 'B question');
+  insert into ai_messages (org_id, conversation_id, role, content_redacted) values (b, 'b1000000-0000-4000-b000-0000000000a3', 'user', 'B question');
+  insert into ai_answer_traces (org_id, user_id, conversation_id, intent, intent_confidence, model, latency_ms)
+    values (b, ub, 'b1000000-0000-4000-b000-0000000000a3', 'financial_qa', 'high', 'mock', 1);
+  insert into sme_forecast_runs (org_id, scenario_id, engine_version, as_of, input_digest, result, trigger)
+    values (b, 'b1000000-0000-4000-b000-0000000000f1', '1.0.0', current_date, repeat('b', 64), '{}', 'request');
+  insert into sme_data_requests (org_id, kind, scope, status, hold_reason, requested_by)
+    values (b, 'deletion', 'personal', 'on_hold', 'retention_policy_pending', ub);
+  insert into sme_documents (org_id, file_name, storage_path, sha256, mime_type, byte_size, uploaded_by)
+    values (b, 'b-receipt.pdf', b || '/b1000000-0000-4000-b000-0000000000d1/b-receipt.pdf', repeat('b', 64), 'application/pdf', 100, ub);
 end $$;
 
 select is_empty(

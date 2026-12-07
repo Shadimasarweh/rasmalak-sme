@@ -385,7 +385,7 @@ export default {
   'header.switchToArabic': 'التبديل إلى العربية',
   'header.lightMode': 'التبديل إلى الوضع الفاتح',
   'header.darkMode': 'التبديل إلى الوضع الداكن',
-  'brand.name': 'راسمالك',
+  'brand.name': 'راسمالك SME',
   'nav.closeMenu': 'إغلاق القائمة',
   'nav.main': 'الرئيسية',
 };

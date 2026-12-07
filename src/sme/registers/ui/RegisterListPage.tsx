@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useOrg, useOrgPermission } from '@/store/orgStore';
 import { useCrm } from '@/store/crmStore';
 import { smeApi, errorText, type SmeApiError } from '@/sme/api/client';
@@ -14,6 +15,8 @@ import { RegisterForm } from './RegisterForm';
 import { PayablesOverview } from './PayablesOverview';
 import { AgeingTable } from './AgeingTable';
 import { PageHeader } from '@/sme/ui/PageHeader';
+import { useRecommendations } from '@/sme/content/ui/useRecommendations';
+import { lessonHref } from '@/sme/content/ui/links';
 
 export interface RegisterRow {
   invoice_id?: string; bill_id?: string; number?: string; supplier_reference?: string | null;
@@ -43,11 +46,35 @@ export function RegisterListPage({ kind }: { kind: RegisterKind }) {
   const { currentOrg } = useOrg();
   const canWrite = useOrgPermission(cfg.writePerm);
   const partyName = usePartyName();
-  const [status, setStatus] = useState<RegisterStatus | ''>('');
+  // Filters live in the address, so a link back from a lesson restores exactly this view (W3b-03).
+  const search = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [status, setStatusState] = useState<RegisterStatus | ''>(() => {
+    const s = search.get('status') ?? '';
+    return (FILTERS[kind] as string[]).includes(s) ? s as RegisterStatus | '' : '';
+  });
   const [load, setLoad] = useState<{ status: 'loading' } | { status: 'failed'; error: SmeApiError } | { status: 'ready'; items: RegisterRow[] }>({ status: 'loading' });
   const [reloadKey, setReloadKey] = useState(0);
   const [creating, setCreating] = useState(false);
-  const [view, setView] = useState<'list' | 'ageing'>('list');
+  const [view, setViewState] = useState<'list' | 'ageing'>(() => (search.get('view') === 'ageing' ? 'ageing' : 'list'));
+  const query = new URLSearchParams({ ...(status ? { status } : {}), ...(view === 'ageing' ? { view } : {}) }).toString();
+  const here = `${pathname}${query ? `?${query}` : ''}`;
+  const remember = (next: { status?: RegisterStatus | ''; view?: 'list' | 'ageing' }) => {
+    const s = next.status ?? status;
+    const v = next.view ?? view;
+    const q = new URLSearchParams({ ...(s ? { status: s } : {}), ...(v === 'ageing' ? { view: v } : {}) }).toString();
+    router.replace(`${pathname}${q ? `?${q}` : ''}`, { scroll: false });
+  };
+  const setStatus = (s: RegisterStatus | '') => { setStatusState(s); remember({ status: s }); };
+  const setView = (v: 'list' | 'ageing') => { setViewState(v); remember({ view: v }); };
+
+  // A late-receivables alert points to the lesson that helps with it.
+  const canLearn = useOrgPermission('sme.learn.use');
+  const { load: lessons } = useRecommendations(kind === 'invoice' && canLearn ? currentOrg?.id : undefined, 5);
+  const collectionsLesson = lessons.status === 'ready'
+    ? lessons.data.items.find(i => i.reasons.some(r => r.key === 'open_action' && r.rule_codes.includes('receivable_overdue')))
+    : undefined;
 
   useEffect(() => {
     if (!currentOrg) return;
@@ -68,6 +95,14 @@ export function RegisterListPage({ kind }: { kind: RegisterKind }) {
         actions={canWrite ? <button type="button" style={primaryButton} onClick={() => setCreating(!creating)}>{L.t(`${cfg.msg}.new`)}</button> : undefined} />
       <SmeGate permission={cfg.readPerm}>
         {kind === 'invoice' && <RegisterNote />}
+        {collectionsLesson && (
+          <p data-testid="receivables-lesson-hint" style={{ ...card, margin: 0, fontSize: '13px', background: 'var(--ds-bg-tinted)' }}>
+            <Link href={lessonHref(collectionsLesson.slug, 'view:receivables', here)}
+              style={{ color: 'var(--ds-primary)', fontWeight: 600, textDecoration: 'none' }}>
+              {L.t('learn.plan.receivablesHint', { title: collectionsLesson.title })}
+            </Link>
+          </p>
+        )}
         {kind === 'bill' && <PayablesOverview refreshKey={reloadKey} />}
         {creating && currentOrg && <RegisterForm kind={kind} orgId={currentOrg.id} onDone={() => { setCreating(false); setReloadKey(k => k + 1); }} onCancel={() => setCreating(false)} />}
         <div role="tablist" style={{ display: 'flex', gap: '6px' }}>

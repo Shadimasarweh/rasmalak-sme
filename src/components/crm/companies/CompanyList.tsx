@@ -90,7 +90,7 @@ export function CompanyList() {
             const people = contacts.filter(p => p.companyId === c.id).length;
             return (
               <li key={c.id} style={{ ...card, padding: '12px 14px' }}>
-                <Link href={`/crm/companies/${c.id}`} style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', textDecoration: 'none', color: 'inherit' }}>
+                <Link href={`/sme/companies/${c.id}`} style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', textDecoration: 'none', color: 'inherit' }}>
                   <span style={{ flex: 1, minWidth: '160px', fontSize: '15px', fontWeight: 500, color: 'var(--ds-text-heading)' }}>{isAr ? c.nameAr || c.name : c.name}</span>
                   {sme && (c.partyRoles ?? []).map(r => <Chip key={r}>{t(`sme.party.role.${r}`)}</Chip>)}
                   <span style={{ fontSize: '12px', color: 'var(--ds-text-muted)' }}>{t('crm.company.contactCount', { count: people })}</span>

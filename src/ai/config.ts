@@ -1,8 +1,8 @@
 /**
  * Rasmalak AI Configuration
  * =========================
- * Central configuration for the AI layer.
- * Change provider here to switch between Gemini, OpenAI, etc.
+ * Central configuration for the AI layer (rule R14: providers change here only). Ported from
+ * consumer main @720f174; the consumer's feature flags are not ported.
  */
 
 import { AIProvider, AIProviderConfig } from './types';
@@ -11,10 +11,14 @@ import { AIProvider, AIProviderConfig } from './types';
 // PROVIDER CONFIGURATION
 // ============================================
 
+function providerFromEnv(): AIProvider {
+  const value = process.env.AI_PROVIDER;
+  return value === 'openai' || value === 'mock' ? value : 'gemini';
+}
+
 export const AI_CONFIG: AIProviderConfig = {
-  // Which provider to use
-  // Options: 'gemini' | 'openai' | 'vertex' | 'local'
-  provider: 'gemini' as AIProvider,
+  // Gemini unless AI_PROVIDER says otherwise; CI sets AI_PROVIDER=mock.
+  provider: providerFromEnv(),
 
   // Which model to use for complex financial analysis
   // Gemini: 'gemini-3.1-pro-preview', 'gemini-2.5-pro', 'gemini-2.5-flash'
@@ -27,25 +31,27 @@ export const AI_CONFIG: AIProviderConfig = {
   // Fallback model used if the primary model fails or returns an error
   fallbackModel: 'gemini-3-pro-preview',
 
-  // Maximum tokens in response
-  maxTokens: 2048,
+  // Maximum tokens in response.
+  // Thinking models (Gemini 2.5+ / 3.x) bill internal reasoning against this budget,
+  // so 4096 leaves room for both reasoning and a complete visible answer.
+  maxTokens: 4096,
 
-  // Temperature (creativity)
-  // 0.0 = deterministic, 0.7 = balanced (recommended for finance), 1.0 = very creative
-  temperature: 0.7,
+  // Low: answers restate evidence, they do not invent (R15).
+  temperature: 0.3,
 };
 
 // ============================================
-// FEATURE FLAGS
+// THINKING / REASONING SETTINGS
 // ============================================
-
-export const AI_FEATURES = {
-  chatEnabled: true,
-  insightsEnabled: true,
-  predictionsEnabled: true,
-  learningEnabled: true,
-  dialectDetectionEnabled: true,
-  requireConfirmation: true,
+// Caps reasoning tokens on Gemini thinking models so they don't eat the
+// visible output budget, and forbids the API from returning thought
+// summaries (which were leaking into chat replies).
+export const AI_THINKING = {
+  // Max tokens the model is allowed to spend on internal reasoning.
+  // 0 disables thinking entirely; 256 is enough for short financial reasoning chains.
+  thinkingBudget: 256,
+  // Never expose internal thought summaries to the client.
+  includeThoughts: false,
 };
 
 // ============================================
@@ -82,35 +88,24 @@ export const API_CONFIG = {
 // ============================================
 
 export function getProviderApiKey(): string {
-  const provider = AI_CONFIG.provider;
-
-  switch (provider) {
+  switch (AI_CONFIG.provider) {
     case 'gemini':
       return process.env.GOOGLE_AI_API_KEY || '';
     case 'openai':
       return process.env.OPENAI_API_KEY || '';
-    case 'vertex':
-      return process.env.GOOGLE_AI_API_KEY || '';
     default:
       return '';
   }
 }
 
-export function validateConfig(): { valid: boolean; errors: string[] } {
-  const errors: string[] = [];
-
-  const apiKey = getProviderApiKey();
-  if (!apiKey && AI_CONFIG.provider !== 'local') {
-    errors.push(`Missing API key for provider: ${AI_CONFIG.provider}`);
-  }
-
-  if (!AI_CONFIG.model) {
-    errors.push('AI model not specified in config');
-  }
-
-  return {
-    valid: errors.length === 0,
-    errors,
-  };
+/** Whether calls can be made: the mock needs no key. */
+export function isProviderConfigured(): boolean {
+  return AI_CONFIG.provider === 'mock' || getProviderApiKey() !== '';
 }
 
+export function validateConfig(): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  if (!isProviderConfigured()) errors.push(`Missing API key for provider: ${AI_CONFIG.provider}`);
+  if (!AI_CONFIG.model) errors.push('AI model not specified in config');
+  return { valid: errors.length === 0, errors };
+}
