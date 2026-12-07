@@ -54,6 +54,9 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob: https:",
               "font-src 'self' data:",
+              // Uploaded PDFs are previewed from a blob: URL in an <object> (AI-02).
+              "object-src 'self' blob:",
+              "frame-src 'self' blob:",
               "connect-src 'self' https://*.supabase.co https://generativelanguage.googleapis.com https://api.openai.com",
               "frame-ancestors 'none'",
               "base-uri 'self'",
