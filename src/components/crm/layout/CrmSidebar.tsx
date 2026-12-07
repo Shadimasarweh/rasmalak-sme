@@ -6,7 +6,7 @@ import { useIntl } from 'react-intl';
 import type { LucideIcon } from 'lucide-react';
 import {
   Home, LayoutDashboard, Kanban, Users, Building2, Handshake, CheckSquare, BarChart3, Zap, FileText,
-  Upload, Settings, LogOut, X, Landmark, ArrowLeftRight, ReceiptText, FileMinus, BriefcaseBusiness, KeyRound, TrendingUp, ChartLine, ListChecks, FileBarChart, Calculator, GraduationCap, FilePenLine, Scale, ShieldCheck, ClipboardCheck, ListTodo, CalendarDays, MessagesSquare, DatabaseBackup, ScanText,
+  Upload, Settings, LogOut, X, Landmark, ArrowLeftRight, ReceiptText, FileMinus, BriefcaseBusiness, KeyRound, TrendingUp, ChartLine, ListChecks, FileBarChart, Calculator, GraduationCap, FilePenLine, Scale, ShieldCheck, ClipboardCheck, ListTodo, CalendarDays, MessagesSquare, DatabaseBackup, ScanText, Gauge,
 } from 'lucide-react';
 import { useLogout } from '@/store/useStore';
 import { useAuthStore } from '@/store/authStore';
@@ -89,6 +89,7 @@ const SME_GROUPS: NavGroup[] = [
       { id: 'data', path: '/sme/settings/business/data', icon: DatabaseBackup, labelKey: 'privacy.nav', labelDefault: 'Data and privacy' },
       { id: 'content-review', path: '/sme/staff/content', icon: FilePenLine, labelKey: 'sme.nav.contentReview', labelDefault: 'Content review', staffOnly: true },
       { id: 'rules-review', path: '/sme/staff/rules', icon: ShieldCheck, labelKey: 'compliance.nav.staffRules', labelDefault: 'Rules review', staffOnly: true },
+      { id: 'pilot-kpis', path: '/sme/staff/pilot', icon: Gauge, labelKey: 'pilot.nav', labelDefault: 'Pilot KPIs', staffOnly: true },
       { id: 'settings', path: '/sme/settings', icon: Settings, labelKey: 'crm.nav.settings', labelDefault: 'Settings', exact: true },
     ],
   },

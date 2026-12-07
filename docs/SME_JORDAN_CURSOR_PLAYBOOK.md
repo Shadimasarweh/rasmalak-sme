@@ -1486,9 +1486,25 @@ alter table legal_rule_versions add constraint legal_rule_versions_no_overlap
 
 Cursor builds only the instrumentation; the pilot itself is run by the product team.
 
-- [ ] KPI views over `sme_product_events` and the domain tables for the eight blueprint §13 KPIs: activation (profile plus one verified import or manual first transaction within 7 days), data trust, useful financial action within 30 days, forecast reliability (projected vs actual cleared cash at fixed horizons, sufficient-data organizations only), AI grounded-answer rate (from `ai_answer_traces`), weekly retention for an actionable reason, compliance accuracy (expert-sampled), and support burden (import failures and unresolved data issues per 100 active businesses). Targets are set after the pilot baseline.
-- [ ] A staff-only dashboard at `/staff/pilot` reading those views. No organization names or amounts appear in it.
+- [x] KPI views over `sme_product_events` and the domain tables for the eight blueprint §13 KPIs: activation (profile plus one verified import or manual first transaction within 7 days), data trust, useful financial action within 30 days, forecast reliability (projected vs actual cleared cash at fixed horizons, sufficient-data organizations only), AI grounded-answer rate (from `ai_answer_traces`), weekly retention for an actionable reason, compliance accuracy (expert-sampled), and support burden (import failures and unresolved data issues per 100 active businesses). Targets are set after the pilot baseline.
+- [x] A staff-only dashboard at `/staff/pilot` reading those views. No organization names or amounts appear in it.
 - [ ] Gates G3 and G8 recorded; incident-response runbook in `docs/runbooks/`.
+  The runbook is [`docs/runbooks/incident-response.md`](runbooks/incident-response.md). G3 and G8 are human sign-offs and stay open in `docs/gates/wave-1.md` until their owners sign.
+
+*As built (W4-01):*
+- **Where the numbers come from.** Views in the `sme_pilot` schema hold a row per business; the API does not expose that schema and no client role may use it. Only `sme_pilot_kpis(p_from, p_to)` reads them: security definer, platform staff only (`is_staff()`, any role, not revoked), a period of Jordan dates of at most 371 days ending no later than today. It returns counts and percentages, never an organization id, a name or an amount. `GET /api/staff/v1/pilot?from=&to=` calls it.
+- **Small numbers.** A figure that fewer than 5 businesses stand behind (`sme_pilot.min_businesses()`) is not returned at all, only `too_few`; a pilot of a few dozen businesses is otherwise identifiable. There is no per-business drill-down: the basis behind each figure (R4) is its definition, the count it is a share of, and the number of businesses.
+- **Who counts.** Jordanian organizations that are not demo workspaces. A business is active in a period when a person did something in it: an audit row with a person as actor, or a product event.
+- **Definitions** (method `pilot-kpi-v1-proposed`; the product team confirms them, and targets are set after the pilot baseline):
+  - *Activation:* businesses created in the period and at least 7 days old; activated when by day 7 the profile has governorate, municipality, sector and premises (from `profile.updated` audits) and there is a committed import or a manual transaction.
+  - *Data trust:* posted records as at the period's end, without opening balances, own-account transfers and reversed pairs, that came from an import or a document, are categorized, and whose account had activity in the last 14 days of the period. Reconciliation is shown as not measured: the ledger has no reconciliation status.
+  - *Useful financial action within 30 days:* businesses active in the 30 days ending with the period that resolved an action, turned it into a task or a reminder, or saved a forecast scenario.
+  - *Forecast reliability:* for weeks 1, 4 and 13, the base forecast's closing cash against the cash the same accounts held on that date, for runs with data quality A or B; the first run of each business in a week counts. Error is |projected − actual| / the larger of the two; the median and the share within 10% are shown. A date counts when it is in the period and at least 7 days old.
+  - *AI grounded-answer rate:* model answers (not canned replies) to numeric and regulatory intents whose every validation stage passed and that rest on evidence ids or citations. Expert review of a sample waits on G3.
+  - *Weekly retention for a reason:* for each Sunday-to-Saturday week, of the businesses that recorded, reviewed or decided something in the four weeks before, the share that did so in the week. Views, lessons and questions are not a reason.
+  - *Compliance accuracy:* expert-sampled, so not computed; the dashboard shows the size of the applicability pool and waits on G2 and G3.
+  - *Support burden:* per 100 active businesses, failed imports and failed documents in the period, and stale-account or uncategorized-backlog actions still open at its end.
+- **Dashboard.** `/sme/staff/pilot` (Pilot KPIs in the sidebar's Business group, shown to platform staff only): periods of 4, 13 and 52 weeks, a card per KPI with its definition under "How it is measured", and the R3 states (loading, empty, partial when any figure is hidden or not measured, validated, stale after 30 minutes, permission denied, failed).
 
 ---
 

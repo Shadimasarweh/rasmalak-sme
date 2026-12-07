@@ -197,6 +197,7 @@ Seeded local users (password `Passw0rd!local`): `owner.a@example.test` (Org A ow
 | `/sme/compliance/checklist`, `/sme/compliance/calendar` | Compliance checklist (CMP-02) and calendar (CMP-04): items from reviewed rules and the owner's own, each date's basis, reminders, done as the owner's record |
 | `/sme/compliance/topics`, `/sme/compliance/topics/[code]` | Laws and official sources (CMP-03): reviewed guidance per topic with its sources, dates, reviewer and version history |
 | `/sme/staff/rules` | Rules and sources for platform staff (CMP-05): source register, rule versions, legal review, publication |
+| `/sme/staff/pilot` | Pilot KPIs for platform staff (Wave 4): the eight blueprint §13 KPIs as counts and percentages, hidden below 5 businesses, no organization names or amounts |
 | `/sme/sales` | Sales overview (KPIs, recent activity, at-risk deals) |
 | `/sme/pipeline` | Pipeline board |
 | `/sme/contacts`, `/sme/contacts/[id]` | Contacts |
