@@ -187,6 +187,7 @@ Seeded local users (password `Passw0rd!local`): `owner.a@example.test` (Org A ow
 | `/sme/money/receivables`, `/sme/money/payables` | Invoice records and supplier bills, with ageing |
 | `/sme/money/documents`, `/sme/money/documents/[id]` | Documents (F3.05, AI-02): upload a receipt, invoice or bill, read it, check each field against the preview, then create a draft bill or invoice or record the transaction; questions about the document |
 | `/sme/money/forecast` | 13-week cash forecast (FIN-05): weekly in, out and closing, assumptions, scheduled items, scenarios |
+| `/sme/money/actions` | Needs your attention (F1.11): actions from the rules in `src/sme/actions/rules`, reminders, alert settings |
 | `/sme/tools`, `/sme/tools/[code]`, `/sme/tools/saved` | Calculators (blueprint §8), one service for every screen; saved scenarios |
 | `/sme/money/reports` | Reports and summary (FIN-06): KPIs for a period (`kpi-v1-proposed`, gate G1), five reports as CSV, Excel or PDF with provenance |
 | `/sme/learn`, `/sme/learn/[slug]` | Published lessons (blueprint §6); `?from=&return=` link a lesson back to the alert or view that opened it |
