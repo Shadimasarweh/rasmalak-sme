@@ -11,5 +11,5 @@ feature reaches production. Status as recorded; "open" means no sign-off yet.
 | G4 AI and document-extraction hosting decided | Security lead | **Decided** | 7 Dec 2026 | Hosted: Google Gemini, with the same API key as the consumer Rasmalak app (decided in chat by the product owner). The assistant (W3b-07) may run in production; document reading (W3b-09) also waits on G7. |
 | G5 First paid segment and minimum bookkeeping maturity | Product owner | Open | | |
 | G6 Receivables register vs official invoices confirmed | Product owner | **Confirmed** | 19 Nov 2026 | The receivables register records invoices issued elsewhere. It is not a tax invoice and is not submitted to JoFotara. W3a-02 copy and labels follow this. |
-| G7 Malware scanning approach for uploads chosen | Security lead | Open | | Blocks W2-06 and W3b-09 in production. |
+| G7 Malware scanning approach for uploads chosen | Security lead | Open | | Blocks W2-06 and W3b-09 in production. Both run on the demo site by the product owner's decision of 8 Dec 2026 (see `decisions.md`); uploads are not scanned until this gate is decided. |
 | G8 Backup, RPO ≤ 24 h, RTO ≤ 8 h confirmed with a tested restore | Engineering lead | Open | | |
