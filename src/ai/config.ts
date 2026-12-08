@@ -28,8 +28,9 @@ export const AI_CONFIG: AIProviderConfig = {
   // Fast model for simple intents (greetings, explanations, out-of-scope)
   flashModel: 'gemini-2.5-flash',
 
-  // Fallback model used if the primary model fails or returns an error
-  fallbackModel: 'gemini-3-pro-preview',
+  // Fallback model used if the primary model fails or returns an error. A stable model, because
+  // gemini-3-pro-preview is not offered to the production key (checked 8 Dec 2026).
+  fallbackModel: 'gemini-2.5-pro',
 
   // Maximum tokens in response.
   // Thinking models (Gemini 2.5+ / 3.x) bill internal reasoning against this budget,
