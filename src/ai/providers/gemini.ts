@@ -88,6 +88,13 @@ function buildUrl(model: string, apiKey: string, stream = false): string {
   return `${GEMINI_BASE}/${model}:${method}?key=${apiKey}${extra}`;
 }
 
+// Gemini's reason for refusing a call (used-up credits, a bad key, a rejected schema) is the only
+// clue during an outage, so it goes to the server log. Never log the URL: it carries the key.
+function logGeminiError(model: string, httpStatus: number, error?: { message?: string; status?: string }): void {
+  const status = error?.status ? ` ${error.status}` : '';
+  console.error(`[gemini] ${model} HTTP ${httpStatus}${status}: ${(error?.message ?? '').slice(0, 300)}`);
+}
+
 /**
  * Strip OpenAI-style additionalProperties / strict fields that Gemini
  * doesn't understand, and convert `anyOf: [{type:T},{type:"null"}]` to
@@ -235,9 +242,10 @@ export async function sendChatCompletion(
 
     clearTimeout(timeoutId);
 
-    const data = (await response.json()) as GeminiResponse;
+    const data = (await response.json().catch(() => ({}))) as GeminiResponse;
 
     if (!response.ok || data.error) {
+      logGeminiError(model, response.status, data.error);
       return { success: false, error: 'AI service error. Please try again later.' };
     }
 
@@ -329,7 +337,12 @@ export async function* sendStreamingChatCompletion(
     return;
   }
 
-  if (!response.ok || !response.body) return;
+  if (!response.ok) {
+    const data = (await response.json().catch(() => ({}))) as GeminiResponse;
+    logGeminiError(model, response.status, data.error);
+    return;
+  }
+  if (!response.body) return;
 
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -352,7 +365,10 @@ export async function* sendStreamingChatCompletion(
 
         try {
           const chunk = JSON.parse(jsonStr) as GeminiResponse;
-          if (chunk.error) return;
+          if (chunk.error) {
+            logGeminiError(model, response.status, chunk.error);
+            return;
+          }
 
           const text = extractVisibleText(chunk.candidates?.[0]?.content?.parts);
           if (text) yield text;
