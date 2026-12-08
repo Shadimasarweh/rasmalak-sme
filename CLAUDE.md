@@ -6,7 +6,7 @@ This is the primary reference for any AI assistant working on this repository. R
 
 ## What This Project Is
 
-This repository is the **Rasmalak SME platform**: the business side of Rasmalak, now a standalone product, separate from the consumer (individuals) app, with its own repository, Supabase project and Vercel project. The product is called **Rasmalak SME** (decision of 6 Dec 2026), and its pages live under `/sme/`. Old `/crm/` addresses redirect there. The GitHub repository, the Vercel project, the local folder and internal code names (`src/crm`, `components/crm`, `crm.*` message ids, database tables) still say "crm"; that is history, not the product name, so don't put "CRM" back in anything people see.
+This repository is the **Rasmalak SME platform**: the business side of Rasmalak, now a standalone product, separate from the consumer (individuals) app, with its own repository, Supabase project and Vercel project. The product is called **Rasmalak SME** (decision of 6 Dec 2026), and its pages live under `/sme/`. Old `/crm/` addresses redirect there. The Vercel project, the local folder and internal code names (`src/crm`, `components/crm`, `crm.*` message ids, database tables) still say "crm"; that is history, not the product name, so don't put "CRM" back in anything people see.
 
 It helps small businesses in Jordan run the business. Everything below is one product:
 
@@ -172,7 +172,9 @@ Seeded local users (password `Passw0rd!local`): `owner.a@example.test` (Org A ow
 
 ## Branches and Deployment
 
-- `main` deploys to production. Feature work goes on a branch, one playbook prompt per branch (`sme/<prompt-id>-<slug>`), merged by pull request after review.
+- The repository is `Shadimasarweh/rasmalak-sme` (moved from `shadisaliba/rasmalak-crm` on 8 Dec 2026; old links and remotes redirect). The Vercel project `rasmalak-crm` is connected to it: `main` deploys to production and every other branch to a preview.
+- Feature work goes on a branch, one playbook prompt per branch (`sme/<prompt-id>-<slug>`), merged by pull request after review.
+- Production and previews share the hosted Supabase project. A branch with new migrations needs them applied there first (`supabase db push --linked`, with the owner's approval), before it is merged or previewed, or the live screens break.
 - Vercel needs every variable in `.env.example` that the deployed features use. `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET` are required.
 
 ---

@@ -1750,28 +1750,28 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 | F1.02 Cash and account register | W2-04, W2-05 | ☑ | branch, no PR yet |
 | F1.03 Transaction intake & reconciliation | W2-06, W3a-02, W3a-03 | ☐ | |
 | F1.04 Jordan payment channels | W2-04, W3a-04 | ☑ | branch, no PR yet |
-| F1.05 Revenue intelligence | W3a-08 | ☑ | [#11](https://github.com/shadisaliba/rasmalak-crm/pull/11) (G1 sign-off pending) |
-| F1.06 Expense intelligence | W2-04, W3a-08 | ☑ | [#11](https://github.com/shadisaliba/rasmalak-crm/pull/11) (G1 sign-off pending) |
+| F1.05 Revenue intelligence | W3a-08 | ☑ | [#11](https://github.com/Shadimasarweh/rasmalak-sme/pull/11) (G1 sign-off pending) |
+| F1.06 Expense intelligence | W2-04, W3a-08 | ☑ | [#11](https://github.com/Shadimasarweh/rasmalak-sme/pull/11) (G1 sign-off pending) |
 | F1.07 Receivables | W3a-02, W3a-04 | ☑ | branch, no PR yet |
 | F1.08 Payables and suppliers | W3a-03 | ☑ | branch, no PR yet |
-| F1.09 13-week cash forecast | W3a-07 | ☑ | [#8](https://github.com/shadisaliba/rasmalak-crm/pull/8) |
-| F1.10 Profit and business KPIs | W3a-08 | ☑ | [#11](https://github.com/shadisaliba/rasmalak-crm/pull/11) (G1 sign-off pending) |
-| F1.11 Financial health actions | W3a-09 | ☑ | [#9](https://github.com/shadisaliba/rasmalak-crm/pull/9) |
+| F1.09 13-week cash forecast | W3a-07 | ☑ | [#8](https://github.com/Shadimasarweh/rasmalak-sme/pull/8) |
+| F1.10 Profit and business KPIs | W3a-08 | ☑ | [#11](https://github.com/Shadimasarweh/rasmalak-sme/pull/11) (G1 sign-off pending) |
+| F1.11 Financial health actions | W3a-09 | ☑ | [#9](https://github.com/Shadimasarweh/rasmalak-sme/pull/9) |
 | F2.01 Starting a business in Jordan | W3b-01, W3b-02 (structure); reviewers (content) | ☐ | |
 | F2.02 Cash and financial literacy | W3b-02 | ☐ | |
 | F2.03 Tax and invoicing awareness | W3b-02 (regulated; reviewers) | ☐ | |
 | F2.04 Funding and credit readiness | W3b-02 | ☐ | |
 | F2.05 Operating a small business | W3b-02 | ☐ | |
 | F2.09 Content lifecycle and credentials | W3b-01 | ☑ | branch, no PR yet |
-| F2.10 Personal recommendations | W3b-03 | ☑ | [#14](https://github.com/shadisaliba/rasmalak-crm/pull/14) |
-| F3.01 Natural-language financial Q&A | W3b-07 | ☑ | [#19](https://github.com/shadisaliba/rasmalak-crm/pull/19), [#20](https://github.com/shadisaliba/rasmalak-crm/pull/20), [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
-| F3.02 Cash collections advisor | W3a-09, W3b-07 | ☑ | [#20](https://github.com/shadisaliba/rasmalak-crm/pull/20), [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
-| F3.03 Jordan tax information assistant | W3b-04, W3b-07 | ☐ | Structure in [#20](https://github.com/shadisaliba/rasmalak-crm/pull/20), [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21); answers wait for reviewed rules |
-| F3.04 Business setup assistant | W3b-04, W3b-05, W3b-07 | ☐ | Structure in [#20](https://github.com/shadisaliba/rasmalak-crm/pull/20), [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21); answers wait for reviewed rules |
-| F3.05 Document analysis | W3b-09 | ☑ | [#23](https://github.com/shadisaliba/rasmalak-crm/pull/23), [#24](https://github.com/shadisaliba/rasmalak-crm/pull/24) |
-| F3.06 Playbook and calculator routing | W3b-03, W3b-07 | ☑ | [#20](https://github.com/shadisaliba/rasmalak-crm/pull/20), [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
-| F3.11 Assistant governance | W3b-07 | ☑ | [#20](https://github.com/shadisaliba/rasmalak-crm/pull/20), [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
-| F4.01 Cash forecast | W3a-06, W3a-07 | ☑ | [#8](https://github.com/shadisaliba/rasmalak-crm/pull/8) (opens FIN-05) |
+| F2.10 Personal recommendations | W3b-03 | ☑ | [#14](https://github.com/Shadimasarweh/rasmalak-sme/pull/14) |
+| F3.01 Natural-language financial Q&A | W3b-07 | ☑ | [#19](https://github.com/Shadimasarweh/rasmalak-sme/pull/19), [#20](https://github.com/Shadimasarweh/rasmalak-sme/pull/20), [#21](https://github.com/Shadimasarweh/rasmalak-sme/pull/21) |
+| F3.02 Cash collections advisor | W3a-09, W3b-07 | ☑ | [#20](https://github.com/Shadimasarweh/rasmalak-sme/pull/20), [#21](https://github.com/Shadimasarweh/rasmalak-sme/pull/21) |
+| F3.03 Jordan tax information assistant | W3b-04, W3b-07 | ☐ | Structure in [#20](https://github.com/Shadimasarweh/rasmalak-sme/pull/20), [#21](https://github.com/Shadimasarweh/rasmalak-sme/pull/21); answers wait for reviewed rules |
+| F3.04 Business setup assistant | W3b-04, W3b-05, W3b-07 | ☐ | Structure in [#20](https://github.com/Shadimasarweh/rasmalak-sme/pull/20), [#21](https://github.com/Shadimasarweh/rasmalak-sme/pull/21); answers wait for reviewed rules |
+| F3.05 Document analysis | W3b-09 | ☑ | [#23](https://github.com/Shadimasarweh/rasmalak-sme/pull/23), [#24](https://github.com/Shadimasarweh/rasmalak-sme/pull/24) |
+| F3.06 Playbook and calculator routing | W3b-03, W3b-07 | ☑ | [#20](https://github.com/Shadimasarweh/rasmalak-sme/pull/20), [#21](https://github.com/Shadimasarweh/rasmalak-sme/pull/21) |
+| F3.11 Assistant governance | W3b-07 | ☑ | [#20](https://github.com/Shadimasarweh/rasmalak-sme/pull/20), [#21](https://github.com/Shadimasarweh/rasmalak-sme/pull/21) |
+| F4.01 Cash forecast | W3a-06, W3a-07 | ☑ | [#8](https://github.com/Shadimasarweh/rasmalak-sme/pull/8) (opens FIN-05) |
 | F4.02 Break-even | W3a-06 | ☑ | branch, no PR yet |
 | F4.03 Profit margin and markup | W3a-06 | ☑ | branch, no PR yet |
 | F4.04 Working capital | W3a-06 | ☑ | branch, no PR yet |
@@ -1780,27 +1780,27 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 | F4.07 Product pricing | W3a-06 | ☑ | branch, no PR yet |
 | F4.08 Service hourly pricing | W3a-06 | ☑ | branch, no PR yet |
 | F4.09 Employee cost | W3a-06 (+ reviewer rule) | ☑ | branch, no PR yet |
-| F5.01 Jordan legal-source register | W3b-04 | ☑ | [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16) |
-| F5.02 Registration navigator | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17); content waits for reviewers |
-| F5.03 Municipal and profession licensing | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17); content waits for reviewers |
-| F5.04 Income tax guidance | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17); content waits for reviewers |
-| F5.05 General sales tax guidance | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17); content waits for reviewers |
-| F5.06 JoFotara compliance navigator | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17); content waits for reviewers |
-| F5.07 Jordan labour and SSC guidance | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17); content waits for reviewers |
-| F5.08 Compliance calendar | W3b-06 | ☑ | [#18](https://github.com/shadisaliba/rasmalak-crm/pull/18) |
-| F5.09 Jordan PDP practices | W3b-08 | ☐ | Mechanics in [#22](https://github.com/shadisaliba/rasmalak-crm/pull/22); the notice, the owner guidance and the retention policy wait for G3 |
-| F5.15 Regulation update governance | W3b-04 | ☑ | [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16), impacted-audience dry run in [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17) |
+| F5.01 Jordan legal-source register | W3b-04 | ☑ | [#16](https://github.com/Shadimasarweh/rasmalak-sme/pull/16) |
+| F5.02 Registration navigator | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/Shadimasarweh/rasmalak-sme/pull/16), [#17](https://github.com/Shadimasarweh/rasmalak-sme/pull/17); content waits for reviewers |
+| F5.03 Municipal and profession licensing | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/Shadimasarweh/rasmalak-sme/pull/16), [#17](https://github.com/Shadimasarweh/rasmalak-sme/pull/17); content waits for reviewers |
+| F5.04 Income tax guidance | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/Shadimasarweh/rasmalak-sme/pull/16), [#17](https://github.com/Shadimasarweh/rasmalak-sme/pull/17); content waits for reviewers |
+| F5.05 General sales tax guidance | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/Shadimasarweh/rasmalak-sme/pull/16), [#17](https://github.com/Shadimasarweh/rasmalak-sme/pull/17); content waits for reviewers |
+| F5.06 JoFotara compliance navigator | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/Shadimasarweh/rasmalak-sme/pull/16), [#17](https://github.com/Shadimasarweh/rasmalak-sme/pull/17); content waits for reviewers |
+| F5.07 Jordan labour and SSC guidance | W3b-04, W3b-05 (structure); reviewers | ☐ | Structure in [#16](https://github.com/Shadimasarweh/rasmalak-sme/pull/16), [#17](https://github.com/Shadimasarweh/rasmalak-sme/pull/17); content waits for reviewers |
+| F5.08 Compliance calendar | W3b-06 | ☑ | [#18](https://github.com/Shadimasarweh/rasmalak-sme/pull/18) |
+| F5.09 Jordan PDP practices | W3b-08 | ☐ | Mechanics in [#22](https://github.com/Shadimasarweh/rasmalak-sme/pull/22); the notice, the owner guidance and the retention policy wait for G3 |
+| F5.15 Regulation update governance | W3b-04 | ☑ | [#16](https://github.com/Shadimasarweh/rasmalak-sme/pull/16), impacted-audience dry run in [#17](https://github.com/Shadimasarweh/rasmalak-sme/pull/17) |
 
 | Screen | Prompt | Done | | Screen | Prompt | Done |
 | --- | --- | --- | --- | --- | --- | --- |
-| FIN-01 | W3a-11 | ☑ | | AI-01 | W3b-07 | ☑ [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
-| FIN-02 | W2-05, W2-06 | ☑ | | AI-02 | W3b-09 | ☑ [#24](https://github.com/shadisaliba/rasmalak-crm/pull/24) |
-| FIN-03 | W3a-02 | ☑ | | AI-03 | W3b-07 | ☑ [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
-| FIN-04 | W3a-03 | ☑ | | AI-04 | W3b-07 | ☑ [#21](https://github.com/shadisaliba/rasmalak-crm/pull/21) |
+| FIN-01 | W3a-11 | ☑ | | AI-01 | W3b-07 | ☑ [#21](https://github.com/Shadimasarweh/rasmalak-sme/pull/21) |
+| FIN-02 | W2-05, W2-06 | ☑ | | AI-02 | W3b-09 | ☑ [#24](https://github.com/Shadimasarweh/rasmalak-sme/pull/24) |
+| FIN-03 | W3a-02 | ☑ | | AI-03 | W3b-07 | ☑ [#21](https://github.com/Shadimasarweh/rasmalak-sme/pull/21) |
+| FIN-04 | W3a-03 | ☑ | | AI-04 | W3b-07 | ☑ [#21](https://github.com/Shadimasarweh/rasmalak-sme/pull/21) |
 | FIN-05 | W3a-07 | ☑ | | CAL-01 to CAL-04 | W3a-05 | ☑ |
-| FIN-06 | W3a-10 | ☑ | | CMP-01 | W3b-05 | ☑ [#17](https://github.com/shadisaliba/rasmalak-crm/pull/17) |
-| LRN-01, LRN-02 | W3b-02 | ☑ | | CMP-02, CMP-04 | W3b-06 | ☑ [#18](https://github.com/shadisaliba/rasmalak-crm/pull/18) |
-| LRN-03, LRN-04 | W3b-03 | ☑ | [#14](https://github.com/shadisaliba/rasmalak-crm/pull/14) | CMP-03, CMP-05 | W3b-04 | ☑ [#16](https://github.com/shadisaliba/rasmalak-crm/pull/16) |
+| FIN-06 | W3a-10 | ☑ | | CMP-01 | W3b-05 | ☑ [#17](https://github.com/Shadimasarweh/rasmalak-sme/pull/17) |
+| LRN-01, LRN-02 | W3b-02 | ☑ | | CMP-02, CMP-04 | W3b-06 | ☑ [#18](https://github.com/Shadimasarweh/rasmalak-sme/pull/18) |
+| LRN-03, LRN-04 | W3b-03 | ☑ | [#14](https://github.com/Shadimasarweh/rasmalak-sme/pull/14) | CMP-03, CMP-05 | W3b-04 | ☑ [#16](https://github.com/Shadimasarweh/rasmalak-sme/pull/16) |
 
 ---
 
