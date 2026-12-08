@@ -88,12 +88,14 @@ export const API_CONFIG = {
 // ENVIRONMENT VARIABLES
 // ============================================
 
+// Trimmed because a key pasted with a stray space or newline still reads as configured, and Gemini
+// sends the key in the URL, where the space would make every call fail.
 export function getProviderApiKey(): string {
   switch (AI_CONFIG.provider) {
     case 'gemini':
-      return process.env.GOOGLE_AI_API_KEY || '';
+      return (process.env.GOOGLE_AI_API_KEY ?? '').trim();
     case 'openai':
-      return process.env.OPENAI_API_KEY || '';
+      return (process.env.OPENAI_API_KEY ?? '').trim();
     default:
       return '';
   }
