@@ -1757,7 +1757,7 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 | --- | --- | --- | --- |
 | F1.01 Business profile & JOD settings | W2-03 | ☑ | branch, no PR yet |
 | F1.02 Cash and account register | W2-04, W2-05 | ☑ | branch, no PR yet |
-| F1.03 Transaction intake & reconciliation | W2-06, W3a-02, W3a-03 | ☑ | branch, no PR yet |
+| F1.03 Transaction intake & reconciliation | W2-06, W3a-02, W3a-03 | ☑ | [#31](https://github.com/Shadimasarweh/rasmalak-sme/pull/31) |
 | F1.04 Jordan payment channels | W2-04, W3a-04 | ☑ | branch, no PR yet |
 | F1.05 Revenue intelligence | W3a-08 | ☑ | [#11](https://github.com/Shadimasarweh/rasmalak-sme/pull/11) (G1 sign-off pending) |
 | F1.06 Expense intelligence | W2-04, W3a-08 | ☑ | [#11](https://github.com/Shadimasarweh/rasmalak-sme/pull/11) (G1 sign-off pending) |
