@@ -15,6 +15,7 @@ const assistant: Record<string, string> = {
   'reply.needs_facts': 'To know what applies, first answer {count, plural, one {this question} other {these questions}} about your business: {facts}',
   'reply.fallback': 'I couldn’t give you an answer I can check against your records, so I’m not giving one. The figures I looked at are listed below.',
   'reply.not_configured': 'The assistant isn’t switched on for this workspace yet.',
+  'reply.unavailable': 'I can’t reach the AI service right now, so I can’t answer this yet. Your records are fine. Try again in a few minutes.',
   'reply.tool_denied': 'Some of what this needs is outside what your role can see, so the answer leaves it out.',
   'reply.learning_found': 'These lessons cover it:',
   'reply.learning_none': 'There’s no lesson on this yet. Learn lists what is available.',

@@ -56,7 +56,7 @@ const SME_GROUPS: NavGroup[] = [
       { id: 'transactions', path: '/sme/money/transactions', icon: ArrowLeftRight, labelKey: 'sme.nav.transactions', labelDefault: 'Transactions', permission: 'sme.ledger.read' },
       { id: 'receivables', path: '/sme/money/receivables', icon: ReceiptText, labelKey: 'sme.nav.receivables', labelDefault: 'Invoice records', permission: 'sme.receivables.read' },
       { id: 'payables', path: '/sme/money/payables', icon: FileMinus, labelKey: 'sme.nav.payables', labelDefault: 'Bills', permission: 'sme.payables.read' },
-      { id: 'money-documents', path: '/sme/money/documents', icon: ScanText, labelKey: 'sme.doc.nav', labelDefault: 'Documents', permission: 'sme.ledger.read' },
+      { id: 'money-documents', path: '/sme/money/documents', icon: ScanText, labelKey: 'sme.doc.nav', labelDefault: 'Read a document', permission: 'sme.ledger.read' },
       { id: 'forecast', path: '/sme/money/forecast', icon: ChartLine, labelKey: 'forecast.nav', labelDefault: 'Cash forecast', permission: 'sme.forecast.read' },
       { id: 'money-reports', path: '/sme/money/reports', icon: FileBarChart, labelKey: 'reports.nav', labelDefault: 'Reports', permission: 'sme.ledger.read' },
     ],

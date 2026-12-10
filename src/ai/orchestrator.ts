@@ -173,19 +173,27 @@ export type CompletionResult = { ok: true; text: string; model: string } | { ok:
 
 const COMPLETION_TIMEOUT_MS = 45_000;
 
-/** One model call, bounded in time. Validation happens in the caller, before anything is shown. */
+/**
+ * One answer, bounded in time: the chosen model, then the fallback model if that one fails (a
+ * preview model withdrawn or overloaded). Validation happens in the caller, before anything is shown.
+ */
 export async function complete(req: CompletionRequest): Promise<CompletionResult> {
   if (!isProviderConfigured()) return { ok: false, reason: 'not_configured' };
   const model = req.tier === 'flash' ? AI_CONFIG.flashModel ?? AI_CONFIG.model : AI_CONFIG.model;
+  const fallback = AI_CONFIG.provider !== 'mock' && AI_CONFIG.fallbackModel && AI_CONFIG.fallbackModel !== model ? AI_CONFIG.fallbackModel : null;
+  const attempt = async (): Promise<{ ok: true; text: string; model: string } | { ok: false }> => {
+    for (const m of fallback ? [model, fallback] : [model]) {
+      const r = await send(req.prompt.messages, { model: m, max_tokens: req.maxTokens ?? AI_CONFIG.maxTokens, responseSchema: req.schema });
+      if (r.ok) return { ...r, model: m };
+    }
+    return { ok: false };
+  };
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<'timeout'>(resolve => { timer = setTimeout(() => resolve('timeout'), COMPLETION_TIMEOUT_MS); });
   try {
-    const response = await Promise.race([
-      send(req.prompt.messages, { model, max_tokens: req.maxTokens ?? AI_CONFIG.maxTokens, responseSchema: req.schema }),
-      timeout,
-    ]);
+    const response = await Promise.race([attempt(), timeout]);
     if (response === 'timeout') return { ok: false, reason: 'timeout' };
-    return response.ok ? { ok: true, text: response.text, model: AI_CONFIG.provider === 'mock' ? 'mock' : model } : { ok: false, reason: 'provider_error' };
+    return response.ok ? { ok: true, text: response.text, model: AI_CONFIG.provider === 'mock' ? 'mock' : response.model } : { ok: false, reason: 'provider_error' };
   } catch {
     return { ok: false, reason: 'provider_error' };
   } finally {

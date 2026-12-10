@@ -22,7 +22,11 @@ describe('intent classifier (SME)', () => {
     ['Could we take on a part-time accountant?', 'scenario_request'],
     ['ما رأيك بمباراة اليوم؟', 'out_of_scope'],
     ['مرحبا', 'greeting'],
+    ['Hello there', 'greeting'],
     ['شكراً كتير', 'gratitude'],
+    ['Thanks, and which invoices are overdue?', 'collections_advice'],
+    ['مرحبا، قديش الكاش اللي معي؟', 'financial_qa'],
+    ['شكرا، كيف أحصّل الفواتير المتأخرة؟', 'collections_advice'],
   ];
   for (const [message, intent] of cases) {
     it(`reads "${message}" as ${intent}`, () => expect(classifyIntent(message).intent).toBe(intent));

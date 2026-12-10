@@ -9,7 +9,8 @@ const gemini = vi.fn();
 vi.mock('./providers/gemini', () => ({ sendChatCompletion: (...args: unknown[]) => gemini(...args) }));
 vi.mock('./providers/openai', () => ({ sendChatCompletion: vi.fn() }));
 
-const { completeForServerTask } = await import('./orchestrator');
+const { completeForServerTask, complete } = await import('./orchestrator');
+const { AI_CONFIG } = await import('./config');
 
 const deal = {
   title: 'Shop fit-out', value: 1234.567, currency: 'JOD', stageName: 'Qualified', daysInStage: 3, avgDaysForStage: 14,
@@ -64,5 +65,28 @@ describe('completeForServerTask', () => {
       payload: { language: 'en', report: { kind: 'rep_brief', data: { repName: 'Lina', openDeals: [], todayTasks: [], overdueItems: [], language: 'en' } } },
     });
     expect(result).toEqual({ ok: true, output: { text: 'Pipeline steady this week.' } });
+  });
+});
+
+describe('complete', () => {
+  const prompt = { system: 'rules', messages: [{ role: 'system' as const, content: 'rules' }, { role: 'user' as const, content: 'How much cash do I have?' }] };
+  const models = () => gemini.mock.calls.map(c => (c[1] as { model: string }).model);
+
+  it('answers with the main model when it works', async () => {
+    gemini.mockResolvedValue({ success: true, content: '{"answer":"ok"}', usage: {} });
+    expect(await complete({ prompt })).toEqual({ ok: true, text: '{"answer":"ok"}', model: AI_CONFIG.model });
+    expect(models()).toEqual([AI_CONFIG.model]);
+  });
+
+  it('tries the fallback model when the main one fails', async () => {
+    gemini.mockResolvedValueOnce({ success: false, error: 'AI service error.' }).mockResolvedValueOnce({ success: true, content: '{"answer":"ok"}', usage: {} });
+    expect(await complete({ prompt })).toEqual({ ok: true, text: '{"answer":"ok"}', model: AI_CONFIG.fallbackModel });
+    expect(models()).toEqual([AI_CONFIG.model, AI_CONFIG.fallbackModel]);
+  });
+
+  it('reports a provider error when both fail', async () => {
+    gemini.mockResolvedValue({ success: false, error: 'AI service error.' });
+    expect(await complete({ prompt, tier: 'flash' })).toEqual({ ok: false, reason: 'provider_error' });
+    expect(models()).toEqual([AI_CONFIG.flashModel, AI_CONFIG.fallbackModel]);
   });
 });

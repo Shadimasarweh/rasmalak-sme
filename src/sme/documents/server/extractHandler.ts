@@ -15,7 +15,7 @@ interface StartRow { id: string; storage_path: string; sha256: string; mime_type
 /**
  * Outbox handler for DocumentExtractionRequested (service role; every query filters by org_id).
  * The file must be the one the person hashed, of the type it claims, before it is sent anywhere.
- * Problems with the file or the model's reply fail the document with a reason; database errors
+ * Problems with the file, the model or its reply fail the document with a reason; database errors
  * are thrown, so the outbox retries them.
  */
 export async function handleDocumentExtractionRequested(event: OutboxEvent, db: SupabaseClient = getSupabaseServerClient()): Promise<void> {
@@ -49,8 +49,9 @@ export async function handleDocumentExtractionRequested(event: OutboxEvent, db: 
     file: { fileName: doc.file_name, mimeType: doc.mime_type, bytes, sha256: doc.sha256 },
   });
   if (!result.ok) {
-    // A provider outage is retried by the outbox; a missing configuration or a timeout is reported.
-    if (result.reason === 'provider_error' && event.attempts < 3) throw new Error('document extraction provider error');
+    // Reported at once, outage included: an outbox retry waits for the next worker run, which can
+    // be a day away where the cron is daily, while the document sat "being read". The reason is
+    // one the person can retry from the document's screen.
     return fail('PARSE_FAILED', { reason: `model_${result.reason}` });
   }
   const normalized = normalizeExtraction(parseModelJson(result.text), todayInAmman());
