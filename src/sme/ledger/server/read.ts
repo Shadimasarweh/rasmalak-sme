@@ -34,7 +34,7 @@ export async function listTransactions(db: SupabaseClient, orgId: string, query:
   if (after === null) throw new SmeError('VALIDATION_FAILED', { field: 'cursor' });
   const filter = {
     account_id: query.account, category_id: query.category, channel: query.channel,
-    from: query.from, to: query.to, q: query.q, after,
+    from: query.from, to: query.to, q: query.q, import_batch_id: query.batch, reconciliation: query.reconciliation, after,
   };
   const { data, error } = await db.rpc('sme_transactions_page', { p_org: orgId, p_filter: filter, p_limit: query.limit });
   if (error) throw fromDbError(error);

@@ -111,6 +111,41 @@ select tests.categorize(tests.tx(4, tests.today() - 42, 3000, 'manual', now() - 
 select tests.categorize(tests.tx(5, tests.today() - 1, -1000, 'manual', now() - interval '1 day'), now() + interval '2 days');
 insert into tests.ids values ('rev', tests.tx(5, tests.today() - 6, 7000, 'manual', now() - interval '6 days'));
 select tests.tx(5, tests.today() - 6, -7000, 'reversal', now() - interval '6 days', null, tests.id('rev'));
+-- Reconciliation at the period's end: P1's import is matched to an invoice in full and P2's is
+-- marked as needing no invoice. P3's mark was withdrawn, P4's receipt is matched only in part,
+-- P5's mark came after the period, and P1's manual payment has nothing.
+do $$
+declare
+  v_tx uuid;
+  v_inv uuid;
+  v_mark uuid;
+  n int;
+  amount bigint;
+  u constant uuid := 'a0000000-0000-4000-a000-000000000001';
+begin
+  for n, amount in select * from (values (1, 5000::bigint), (4, 1000::bigint)) v loop
+    select id into v_tx from sme_transactions where org_id = tests.id('p' || n) and amount_minor > 0 and source_kind in ('import', 'manual');
+    with c as (insert into crm_companies (org_id, name, created_by) values (tests.id('p' || n), 'TEST_ Customer', u) returning id)
+    insert into sme_invoices (org_id, number, customer_company_id, issue_date, due_date, currency, subtotal_minor, total_minor, status, idempotency_key, created_by)
+    select tests.id('p' || n), 'TEST_-1', c.id, tests.today() - 40, tests.today() - 10, 'JOD', 5000, 5000, 'open', 'test-inv-' || n, u from c
+    returning id into v_inv;
+    insert into sme_invoice_allocations (org_id, invoice_id, transaction_id, amount_minor, idempotency_key, created_by, created_at)
+    values (tests.id('p' || n), v_inv, v_tx, amount, 'test-alloc-' || n, u, now() - interval '2 days');
+  end loop;
+  insert into sme_reconciliation_marks (org_id, transaction_id, mark, reason_code, idempotency_key, created_by, created_at)
+  select tests.id('p2'), id, 'no_match_needed', 'no_document', 'test-mark-2', u, now() - interval '3 days'
+    from sme_transactions where org_id = tests.id('p2') and source_kind = 'import';
+  insert into sme_reconciliation_marks (org_id, transaction_id, mark, reason_code, idempotency_key, created_by, created_at)
+  select tests.id('p3'), id, 'no_match_needed', 'payroll', 'test-mark-3', u, now() - interval '20 days'
+    from sme_transactions where org_id = tests.id('p3') and source_kind = 'import'
+  returning id into v_mark;
+  insert into sme_reconciliation_marks (org_id, transaction_id, mark, note, withdraws, idempotency_key, created_by, created_at)
+  select tests.id('p3'), transaction_id, 'withdrawn', 'TEST_ wrong', id, 'test-withdraw-3', u, now() - interval '10 days'
+    from sme_reconciliation_marks where id = v_mark;
+  insert into sme_reconciliation_marks (org_id, transaction_id, mark, reason_code, idempotency_key, created_by, created_at)
+  select tests.id('p5'), id, 'no_match_needed', 'bank_charge', 'test-mark-5', u, now() + interval '2 days'
+    from sme_transactions where org_id = tests.id('p5') and source_kind = 'manual' and amount_minor = -1000;
+end $$;
 
 -- Acting on insight in the last 30 days: P1 resolved an action, P2 made it a task, P3 saved a
 -- scenario. P4 exported a report and P5, P6 only looked. A worker's resolution is nobody's action.
@@ -193,11 +228,12 @@ select is(tests.r('cohort') -> 'activation' -> 'first_data' ->> 'part', '4', 'fi
 select is(tests.r('cohort') -> 'activation' ->> 'too_recent', '1', 'a business younger than 7 days is not judged yet');
 
 select is(tests.r('main') -> 'data_trust' ->> 'part' || '/' || (tests.r('main') -> 'data_trust' ->> 'whole') || ' from ' || (tests.r('main') -> 'data_trust' ->> 'businesses'),
-  '2/6 from 5', 'data trust: 2 of 6 records are sourced, categorized and current; opening balances and the reversed pair are left out');
+  '2/6 from 5', 'data trust: 2 of 6 records are sourced, categorized, reconciled and current; opening balances and the reversed pair are left out');
 select is(tests.r('main') -> 'data_trust' -> 'source' ->> 'percent', '50.0', 'records from an import or a document');
 select is(tests.r('main') -> 'data_trust' -> 'category' ->> 'percent', '66.7', 'categorized by the period''s end; a later categorization does not count');
 select is(tests.r('main') -> 'data_trust' -> 'recent' ->> 'percent', '66.7', 'records on accounts updated within 14 days');
-select is(tests.r('main') -> 'data_trust' -> 'reconciliation', '{"status":"not_measured"}', 'reconciliation is not measured yet');
+select is(tests.r('main') -> 'data_trust' -> 'reconciliation' ->> 'part' || '/' || (tests.r('main') -> 'data_trust' -> 'reconciliation' ->> 'whole'), '2/6',
+  'reconciled at the period''s end: a full match and a live mark; a withdrawn mark, a part match and a later mark do not count');
 
 select is(tests.r('main') -> 'useful_action' ->> 'part' || '/' || (tests.r('main') -> 'useful_action' ->> 'whole'), '3/6',
   'useful action: P1–P3 acted on insight; exports, page views and a worker''s resolution do not count');
@@ -223,7 +259,7 @@ select is(tests.r('main') -> 'support_burden' -> 'import_failures' ->> 'per_100'
 select is(tests.r('main') -> 'support_burden' -> 'document_failures' ->> 'per_100', '16.7', 'one document could not be read');
 select is(tests.r('main') -> 'support_burden' -> 'open_data_issues' ->> 'count', '2', 'open data-quality actions; resolved ones and other rules do not count');
 
-select is(tests.r('main') ->> 'version', 'pilot-kpi-v1-proposed', 'the method is versioned');
+select is(tests.r('main') ->> 'version', 'pilot-kpi-v2-proposed', 'the method is versioned');
 
 select * from finish();
 rollback;

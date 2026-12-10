@@ -1,3 +1,5 @@
+import type { TransactionReconciliation } from '@/sme/reconciliation/types';
+
 export type AccountKind = 'bank' | 'cash' | 'wallet' | 'card' | 'other';
 export type SourceKind = 'manual' | 'import' | 'document' | 'opening_balance' | 'transfer' | 'reversal';
 export type CategoryKind = 'income' | 'expense' | 'transfer' | 'owner_equity' | 'financing' | 'tax' | 'opening_balance';
@@ -62,4 +64,5 @@ export interface TransactionRow {
     classified_by: string | null;
     classified_at: string | null;
   };
+  reconciliation: TransactionReconciliation;
 }

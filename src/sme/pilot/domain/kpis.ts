@@ -3,7 +3,7 @@
  * count or a percentage. A figure that fewer than `min_businesses` businesses stand behind
  * arrives as 'too_few', with no number at all.
  */
-export const PILOT_KPI_VERSION = 'pilot-kpi-v1-proposed';
+export const PILOT_KPI_VERSION = 'pilot-kpi-v2-proposed';
 
 export type Share =
   | { status: 'measured'; part: number; whole: number; businesses: number; percent: number }
@@ -30,7 +30,7 @@ export interface PilotKpis {
   businesses: number;
   active: number;
   activation: Share & { profile: Share; first_data: Share; too_recent: number };
-  data_trust: Share & { source: Share; category: Share; recent: Share; reconciliation: { status: 'not_measured' } };
+  data_trust: Share & { source: Share; category: Share; recent: Share; reconciliation: Share };
   useful_action: Share;
   forecast_reliability: ForecastCheck[];
   ai_grounded: { all: Share; numeric: Share; regulatory: Share; review: { status: 'review_needed' } };

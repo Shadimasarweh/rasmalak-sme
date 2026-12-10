@@ -5,10 +5,10 @@ const measured = (percent: number): Share => ({ status: 'measured', part: 1, who
 const perHundred = { status: 'measured', count: 1, businesses: 6, per_100: 16.7 } as const;
 
 const kpis = (over: Partial<PilotKpis> = {}): PilotKpis => ({
-  version: 'pilot-kpi-v1-proposed', from: '2026-11-10', to: '2026-12-07', as_of: '2026-12-07T10:00:00Z', min_businesses: 5,
+  version: 'pilot-kpi-v2-proposed', from: '2026-11-10', to: '2026-12-07', as_of: '2026-12-07T10:00:00Z', min_businesses: 5,
   businesses: 7, active: 6,
   activation: { ...measured(50), profile: measured(80), first_data: measured(60), too_recent: 1 },
-  data_trust: { ...measured(30), source: measured(50), category: measured(60), recent: measured(70), reconciliation: { status: 'not_measured' } },
+  data_trust: { ...measured(30), source: measured(50), category: measured(60), recent: measured(70), reconciliation: measured(40) },
   useful_action: measured(50),
   forecast_reliability: [1, 4, 13].map(weeks => ({ weeks, status: 'measured', checks: 5, businesses: 5, median_error_percent: 9.1, within_10_percent: 60 })),
   ai_grounded: { all: measured(60), numeric: { status: 'too_few' }, regulatory: { status: 'too_few' }, review: { status: 'review_needed' } },

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CURRENCY_CODES } from '@/sme/money';
+import { RECONCILIATION_FILTERS } from '@/sme/reconciliation/domain/reconciliation';
 
 // Minor units travel as strings: bigint does not survive JSON, and 16 digits stay within both
 // the ledger bound (±9e15) and JavaScript's safe integer range.
@@ -78,6 +79,9 @@ export const listTransactionsQuery = z.object({
   from: isoDate.optional(),
   to: isoDate.optional(),
   q: text(100).optional(),
+  /** An import batch: the transactions one statement posted. */
+  batch: uuid.optional(),
+  reconciliation: z.enum(RECONCILIATION_FILTERS).optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50),
   cursor: z.string().max(400).optional(),
 });

@@ -172,7 +172,7 @@ function KpiCard({ id, how, children }: { id: string; how: string; children: Rea
   );
 }
 
-function Status({ status, min }: { status: 'too_few' | 'no_data' | 'not_measured' | 'review_needed'; min: number }) {
+function Status({ status, min }: { status: 'too_few' | 'no_data' | 'review_needed'; min: number }) {
   const P = usePilotText();
   return <Chip tone={status === 'too_few' ? 'warning' : 'info'}>{P.t(`pilot.status.${status}`, { min: P.number(min) })}</Chip>;
 }
@@ -189,7 +189,7 @@ function Headline({ share, unit, min }: { share: Share; unit: string; min: numbe
   );
 }
 
-function Parts({ parts, min, literal }: { parts: ReadonlyArray<readonly [string, Share | { status: 'not_measured' }]>; min: number; literal?: boolean }) {
+function Parts({ parts, min, literal }: { parts: ReadonlyArray<readonly [string, Share]>; min: number; literal?: boolean }) {
   const P = usePilotText();
   return (
     <dl style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>

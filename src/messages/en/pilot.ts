@@ -17,7 +17,6 @@ const pilot: Record<string, string> = {
   'from': '{count, plural, one {from # business} other {from # businesses}}',
   'status.too_few': 'Hidden: fewer than {min} businesses',
   'status.no_data': 'No data for this period yet',
-  'status.not_measured': 'Not measured yet',
   'status.review_needed': 'Needs expert review',
   'how': 'How it is measured',
 
@@ -34,7 +33,7 @@ const pilot: Record<string, string> = {
   'trust.category': 'Categorized',
   'trust.recent': 'On an account updated in the last 14 days',
   'trust.reconciliation': 'Reconciled',
-  'trust.how': 'Transactions recorded by the end of the period, leaving out opening balances, own-account transfers and reversed pairs. A record counts when it came from an imported statement or a document, is categorized, and its account was updated within 14 days of the period’s end. Reconciliation is not measured: the ledger has no reconciliation status yet.',
+  'trust.how': 'Transactions recorded by the end of the period, leaving out opening balances, own-account transfers and reversed pairs. A record counts when it came from an imported statement or a document, is categorized, is reconciled, and its account was updated within 14 days of the period’s end. Reconciled means that by the period’s end it was fully matched to invoice records or supplier bills, marked as needing no invoice or bill, or categorized as a transfer.',
 
   'action.title': 'Useful financial action',
   'action.unit': '{part} of {whole} active businesses',
