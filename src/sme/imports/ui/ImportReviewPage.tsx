@@ -8,6 +8,7 @@ import { smeApi, errorText, type SmeApiError } from '@/sme/api/client';
 import { DataState } from '@/sme/ui/DataState';
 import { PageHeader } from '@/sme/ui/PageHeader';
 import { SmeGate } from '@/sme/profile/ui/SmeGate';
+import { ImportMatchingNote } from '@/sme/reconciliation/ui/ReconciliationSummary';
 import { CHANNELS } from '@/sme/ledger/api/schemas';
 import {
   CATEGORY_KIND_ORDER, Chip, Field, FormError, allowedCategories, card, input, muted, parseAmount, primaryButton,
@@ -145,6 +146,7 @@ export function ImportReviewPage() {
             <p style={{ margin: 0, fontSize: '14px', color: 'var(--ds-text-body)' }} data-testid="committed-summary">
               {L.t('sme.import.review.committedBody', { posted: accepted, excluded: counts.excluded ?? 0, invalid: counts.invalid ?? 0, date: L.dateTime(b.committed_at) })}
             </p>
+            {orgId && <ImportMatchingNote orgId={orgId} batchId={batchId} />}
             <Link href={`/sme/money/transactions?account=${b.account_id}`} style={{ fontSize: '13px', color: 'var(--ds-primary)', fontWeight: 500 }}>{L.t('sme.import.review.viewTransactions')}</Link>
           </section>
         ) : (

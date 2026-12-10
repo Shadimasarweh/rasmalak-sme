@@ -185,7 +185,7 @@ Seeded local users (password `Passw0rd!local`): `owner.a@example.test` (Org A ow
 |---|---|
 | `/sme/dashboard` | Home: the financial home (FIN-01) for Jordanian organizations, the sales dashboard otherwise |
 | `/sme/onboarding` | Business onboarding (blueprint §4) |
-| `/sme/money/accounts`, `/sme/money/transactions`, `/sme/money/transactions/import` | Accounts and cashboxes, the ledger, statement imports |
+| `/sme/money/accounts`, `/sme/money/transactions`, `/sme/money/transactions/import` | Accounts and cashboxes, the ledger with matching to invoice records and supplier bills (F1.03: status per transaction, "no invoice or bill needed" marks, what is still to match), statement imports |
 | `/sme/money/receivables`, `/sme/money/payables` | Invoice records and supplier bills, with ageing |
 | `/sme/money/documents`, `/sme/money/documents/[id]` | Documents (F3.05, AI-02): upload a receipt, invoice or bill, read it, check each field against the preview, then create a draft bill or invoice or record the transaction; questions about the document |
 | `/sme/money/forecast` | 13-week cash forecast (FIN-05): weekly in, out and closing, assumptions, scheduled items, scenarios |

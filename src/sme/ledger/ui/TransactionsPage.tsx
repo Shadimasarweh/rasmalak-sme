@@ -14,19 +14,27 @@ import type { AccountSummary, TransactionRow } from '../types';
 import { FxFields, type FxValue } from './FxFields';
 import { ChannelBreakdown } from './ChannelBreakdown';
 import { PageHeader } from '@/sme/ui/PageHeader';
+import { RECONCILIATION_FILTERS, type ReconciliationFilter } from '@/sme/reconciliation/domain/reconciliation';
+import { ReconciliationChip } from '@/sme/reconciliation/ui/ReconciliationChip';
+import { MatchPanel } from '@/sme/reconciliation/ui/MatchPanel';
+import { ReconciliationSummaryCard } from '@/sme/reconciliation/ui/ReconciliationSummary';
 import {
   CATEGORY_KIND_ORDER, Chip, FX_SOURCE_LABEL_KEYS, Field, FormError, allowedCategories, card, formGrid, input, muted,
   parseAmount, primaryButton, secondaryButton, useIdempotencyKey, useLedgerReferenceData, useLedgerText,
   type CategoryOption, type CounterpartyOption,
 } from './shared';
 
-interface Filters { account: string; from: string; to: string; category: string; channel: string; q: string }
+interface Filters { account: string; from: string; to: string; category: string; channel: string; q: string; batch: string; reconciliation: '' | ReconciliationFilter }
 type Load =
   | { status: 'loading' }
   | { status: 'failed'; error: SmeApiError }
   | { status: 'ready'; items: TransactionRow[]; next: string | null; loadingMore?: boolean };
 
-const EMPTY_FILTERS: Filters = { account: '', from: '', to: '', category: '', channel: '', q: '' };
+const EMPTY_FILTERS: Filters = { account: '', from: '', to: '', category: '', channel: '', q: '', batch: '', reconciliation: '' };
+
+function reconciliationParam(value: string | null): Filters['reconciliation'] {
+  return RECONCILIATION_FILTERS.find(f => f === value) ?? '';
+}
 
 function queryString(filters: Filters, cursor?: string | null): string {
   const params = new URLSearchParams();
@@ -42,7 +50,9 @@ export function TransactionsPage() {
   const { currentOrg } = useOrg();
   const canPost = useOrgPermission('sme.ledger.post');
   const canImport = useOrgPermission('sme.imports.execute');
-  const [filters, setFilters] = useState<Filters>({ ...EMPTY_FILTERS, account: search.get('account') ?? '' });
+  const [filters, setFilters] = useState<Filters>({
+    ...EMPTY_FILTERS, account: search.get('account') ?? '', batch: search.get('batch') ?? '', reconciliation: reconciliationParam(search.get('reconciliation')),
+  });
   const [applied, setApplied] = useState<Filters>(filters);
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [accounts, setAccounts] = useState<AccountSummary[]>([]);
@@ -119,8 +129,23 @@ export function TransactionsPage() {
                 {CHANNELS.map(c => <option key={c} value={c}>{L.t(`sme.channel.${c}`)}</option>)}
               </select>
             </Field>
+            <Field text={L.t('reconcile.filter')}>
+              <select value={filters.reconciliation} onChange={e => setFilters({ ...filters, reconciliation: reconciliationParam(e.target.value) })} style={input}>
+                <option value="">{L.t('reconcile.filter.all')}</option>
+                {RECONCILIATION_FILTERS.map(f => <option key={f} value={f}>{L.t(f === 'outstanding' ? 'reconcile.filter.outstanding' : `reconcile.status.${f}`)}</option>)}
+              </select>
+            </Field>
             <Field text={L.t('sme.money.tx.search')}><input type="search" value={filters.q} onChange={e => setFilters({ ...filters, q: e.target.value })} style={input} /></Field>
           </div>
+          {applied.batch && (
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <Chip tone="info">{L.t('reconcile.batchFilter')}</Chip>
+              <button type="button" style={{ ...secondaryButton, padding: '3px 10px', fontSize: '12px' }}
+                onClick={() => { setFilters({ ...filters, batch: '' }); setApplied({ ...applied, batch: '' }); }}>
+                {L.t('reconcile.batchFilter.clear')}
+              </button>
+            </div>
+          )}
           <div style={{ display: 'flex', gap: '8px' }}>
             <button type="submit" style={primaryButton}>{L.t('sme.money.tx.apply')}</button>
             {filtered && <button type="button" style={secondaryButton} onClick={() => { setFilters(EMPTY_FILTERS); setApplied(EMPTY_FILTERS); }}>{L.t('sme.money.tx.clear')}</button>}
@@ -128,6 +153,15 @@ export function TransactionsPage() {
         </form>
 
         {currentOrg && <ChannelBreakdown orgId={currentOrg.id} from={applied.from} to={applied.to} refreshKey={reloadKey} />}
+        {currentOrg && (
+          <ReconciliationSummaryCard orgId={currentOrg.id} refreshKey={reloadKey}
+            scope={{ account: applied.account, from: applied.from, to: applied.to, batch: applied.batch }}
+            onShowOutstanding={applied.reconciliation === 'outstanding' ? undefined : () => {
+              const next = { ...applied, reconciliation: 'outstanding' as const };
+              setFilters(next);
+              setApplied(next);
+            }} />
+        )}
         {load.status === 'loading' ? (
           <DataState state="loading" />
         ) : load.status === 'failed' ? (
@@ -261,7 +295,7 @@ function TransactionItem({ row, orgId, categories, counterparties, onChanged }: 
   const L = useLedgerText();
   const canPost = useOrgPermission('sme.ledger.post');
   const canReverse = useOrgPermission('sme.ledger.reverse');
-  const [open, setOpen] = useState<'none' | 'classify' | 'reverse' | 'details'>('none');
+  const [open, setOpen] = useState<'none' | 'classify' | 'reverse' | 'match' | 'details'>('none');
   const toggle = (panel: typeof open) => setOpen(open === panel ? 'none' : panel);
   const inflow = BigInt(row.amount_minor) > 0n;
   const c = row.classification;
@@ -279,6 +313,7 @@ function TransactionItem({ row, orgId, categories, counterparties, onChanged }: 
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
             {row.source_kind !== 'manual' && <Chip tone="info">{L.t(`sme.sourceKind.${row.source_kind}`)}</Chip>}
             {row.is_estimate && <Chip tone="warning">{L.t('sme.money.tx.estimate')}</Chip>}
+            <ReconciliationChip status={row.reconciliation.status} />
             {row.is_reversed && row.reversal_id && (
               <a href={`#tx-${row.reversal_id}`} style={{ fontSize: '12px', color: 'var(--ds-primary)' }}>{L.t('sme.money.tx.reversedLink')}</a>
             )}
@@ -297,10 +332,14 @@ function TransactionItem({ row, orgId, categories, counterparties, onChanged }: 
         {canReverse && !row.is_reversed && !row.is_reversal && (
           <button type="button" style={secondaryButton} aria-expanded={open === 'reverse'} onClick={() => toggle('reverse')}>{L.t('sme.money.tx.reverse')}</button>
         )}
+        {row.reconciliation.status !== null && row.reconciliation.status !== 'not_applicable' && (
+          <button type="button" style={secondaryButton} aria-expanded={open === 'match'} onClick={() => toggle('match')}>{L.t('reconcile.open')}</button>
+        )}
         <button type="button" style={secondaryButton} aria-expanded={open === 'details'} onClick={() => toggle('details')}>{L.t('sme.money.tx.details')}</button>
       </div>
       {open === 'classify' && <ClassifyPanel row={row} orgId={orgId} categories={categories} counterparties={counterparties} onDone={() => { setOpen('none'); onChanged(); }} />}
       {open === 'reverse' && <ReversePanel row={row} orgId={orgId} onDone={() => { setOpen('none'); onChanged(); }} />}
+      {open === 'match' && <MatchPanel orgId={orgId} transactionId={row.id} reconciliation={row.reconciliation} onChanged={onChanged} />}
       {open === 'details' && <ProvenancePanel row={row} counterparties={counterparties} />}
     </li>
   );

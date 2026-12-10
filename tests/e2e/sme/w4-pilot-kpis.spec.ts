@@ -63,7 +63,7 @@ test('staff see the eight KPIs with their basis, no business named, and small gr
   const res = await kpis(request, `?from=${addDays(today, -27)}&to=${today}`);
   expect(res.status()).toBe(200);
   const raw = await res.text();
-  expect(JSON.parse(raw).kpis.version).toBe('pilot-kpi-v1-proposed');
+  expect(JSON.parse(raw).kpis.version).toBe('pilot-kpi-v2-proposed');
   // Counts and percentages only: no organization, no name, no amount field.
   for (const leak of [ORG_A, OWNER_A, 'Org A', 'Org B', '_minor', 'amount']) expect(raw).not.toContain(leak);
 
@@ -77,7 +77,7 @@ test('staff see the eight KPIs with their basis, no business named, and small gr
     'Weekly return for a reason', 'Compliance accuracy', 'Support burden']) {
     await expect(board.getByRole('heading', { level: 2, name: title })).toBeVisible();
   }
-  await expect(page.getByTestId('pilot-basis')).toContainText('pilot-kpi-v1-proposed');
+  await expect(page.getByTestId('pilot-basis')).toContainText('pilot-kpi-v2-proposed');
 
   // The seed has two Jordanian businesses, so every figure is hidden or has no data yet.
   await expect(page.getByRole('status').filter({ hasText: 'Some figures are hidden' })).toBeVisible();

@@ -25,6 +25,7 @@ import compliance from './compliance';
 import assistant from './assistant';
 import privacy from './privacy';
 import pilot from './pilot';
+import reconcile from './reconcile';
 
 // Flatten all domain messages into a single object with prefixed keys
 function flatten(obj: Record<string, string>, prefix: string): Record<string, string> {
@@ -63,6 +64,7 @@ const messages: Record<string, string> = {
   ...flatten(assistant, 'assistant'),
   ...flatten(privacy, 'privacy'),
   ...flatten(pilot, 'pilot'),
+  ...flatten(reconcile, 'reconcile'),
 };
 
 export default messages;

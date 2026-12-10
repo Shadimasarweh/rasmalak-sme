@@ -809,6 +809,14 @@ Add the foreign key `sme_transactions.import_batch_id → sme_import_batches(id)
 - [ ] Killing the commit mid-way (test hook that raises after half the rows) leaves zero rows posted.
 - [ ] Dashboard figures recompute exactly once (one `ImportCommitted` event processed).
 
+*As built (F1.03 reconciliation, migration `20261213000000_sme_reconciliation.sql`):*
+- **Status, derived, never stored.** View `sme_transaction_reconciliation` (security invoker) gives each posted transaction one of: `not_applicable` (opening balances, own-account transfers, reversals and reversed originals, or a transfer or opening-balance category), `matched` (net allocations to invoice records or supplier bills cover the amount), `no_match_needed` (a live mark, below), `partly_matched`, `unmatched`. Someone who can't read the register a transaction would match against (receivables for inflows, payables for outflows) sees no status and no matched amount.
+- **"No invoice or bill needed."** `sme_reconciliation_marks` is append-only (immutable trigger, no write policies). `sme_mark_no_match_needed` (`sme.ledger.post`; reason `no_document`, `bank_charge`, `payroll`, `owner_or_loan`, `refund` or `other`, with a note required for `other`; refused when the transaction is not applicable, already matched or already marked) and `sme_withdraw_no_match` (reason required) each add a row and an audit (`ledger.transaction.no_match_marked`, `ledger.transaction.no_match_withdrawn`) in one transaction, with `Idempotency-Key`. Decision of 10 Dec 2026 in `docs/gates/decisions.md`.
+- **Matching** reuses `sme_allocate_receipt` and `sme_allocate_payment`. `sme_match_candidates` returns the transaction's current matches and up to 200 open records in its currency, likeliest first; `src/sme/reconciliation/domain` ranks them (`match-rank-1`: same amount, then same customer or supplier, then earliest due date) and proposes the smaller of the two amounts left. Nothing is matched automatically, and there is no bank statement closing-balance check.
+- **API.** `GET transactions?reconciliation=outstanding|<status>&batch=` (each row carries `reconciliation: {status, matched_minor, mark}`); `GET transactions/reconciliation?account&batch&from&to` (counts by status, what is still to match per currency and direction, how many are hidden from the caller, as-of time); `GET transactions/{id}/match-options`; `POST transactions/{id}/no-match`; `POST transactions/{id}/no-match/withdraw`.
+- **Screens.** FIN-02 shows a status chip on each transaction, a Matching panel (current matches, ranked open records with the amount to match, the mark and its withdrawal), a Matching filter, and a summary card (still to match per direction and currency, with its basis and as-of time; partial when some transactions are hidden from the caller) that drills down to the "Still to match" filter. The import report links to the batch's posted lines that still need matching.
+- **Tests.** pgTAP `supabase/tests/300_sme_reconciliation.sql`; Vitest `src/sme/reconciliation/domain/reconciliation.test.ts`; Playwright `tests/e2e/sme/fin-03-reconcile.spec.ts`.
+
 ### W2-07 Demo organization and data quality
 
 **Goal.** Demo data that can never mix with live data (§4 acceptance), and a shared data-quality signal.
@@ -1496,16 +1504,16 @@ Cursor builds only the instrumentation; the pilot itself is run by the product t
 - **Where the numbers come from.** Views in the `sme_pilot` schema hold a row per business; the API does not expose that schema and no client role may use it. Only `sme_pilot_kpis(p_from, p_to)` reads them: security definer, platform staff only (`is_staff()`, any role, not revoked), a period of Jordan dates of at most 371 days ending no later than today. It returns counts and percentages, never an organization id, a name or an amount. `GET /api/staff/v1/pilot?from=&to=` calls it.
 - **Small numbers.** A figure that fewer than 5 businesses stand behind (`sme_pilot.min_businesses()`) is not returned at all, only `too_few`; a pilot of a few dozen businesses is otherwise identifiable. There is no per-business drill-down: the basis behind each figure (R4) is its definition, the count it is a share of, and the number of businesses.
 - **Who counts.** Jordanian organizations that are not demo workspaces. A business is active in a period when a person did something in it: an audit row with a person as actor, or a product event.
-- **Definitions** (method `pilot-kpi-v1-proposed`; the product team confirms them, and targets are set after the pilot baseline):
+- **Definitions** (method `pilot-kpi-v2-proposed`; the product team confirms them, and targets are set after the pilot baseline):
   - *Activation:* businesses created in the period and at least 7 days old; activated when by day 7 the profile has governorate, municipality, sector and premises (from `profile.updated` audits) and there is a committed import or a manual transaction.
-  - *Data trust:* posted records as at the period's end, without opening balances, own-account transfers and reversed pairs, that came from an import or a document, are categorized, and whose account had activity in the last 14 days of the period. Reconciliation is shown as not measured: the ledger has no reconciliation status.
+  - *Data trust:* posted records as at the period's end, without opening balances, own-account transfers and reversed pairs, that came from an import or a document, are categorized, are reconciled, and whose account had activity in the last 14 days of the period. Reconciled means that at the period's end the record's allocations to invoice records or supplier bills covered it, a "no invoice or bill needed" mark was live, or its category was an own-account transfer (F1.03; method v2, which replaced v1's "reconciliation not measured").
   - *Useful financial action within 30 days:* businesses active in the 30 days ending with the period that resolved an action, turned it into a task or a reminder, or saved a forecast scenario.
   - *Forecast reliability:* for weeks 1, 4 and 13, the base forecast's closing cash against the cash the same accounts held on that date, for runs with data quality A or B; the first run of each business in a week counts. Error is |projected − actual| / the larger of the two; the median and the share within 10% are shown. A date counts when it is in the period and at least 7 days old.
   - *AI grounded-answer rate:* model answers (not canned replies) to numeric and regulatory intents whose every validation stage passed and that rest on evidence ids or citations. Expert review of a sample waits on G3.
   - *Weekly retention for a reason:* for each Sunday-to-Saturday week, of the businesses that recorded, reviewed or decided something in the four weeks before, the share that did so in the week. Views, lessons and questions are not a reason.
   - *Compliance accuracy:* expert-sampled, so not computed; the dashboard shows the size of the applicability pool and waits on G2 and G3.
   - *Support burden:* per 100 active businesses, failed imports and failed documents in the period, and stale-account or uncategorized-backlog actions still open at its end.
-- **Dashboard.** `/sme/staff/pilot` (Pilot KPIs in the sidebar's Business group, shown to platform staff only): periods of 4, 13 and 52 weeks, a card per KPI with its definition under "How it is measured", and the R3 states (loading, empty, partial when any figure is hidden or not measured, validated, stale after 30 minutes, permission denied, failed).
+- **Dashboard.** `/sme/staff/pilot` (Pilot KPIs in the sidebar's Business group, shown to platform staff only): periods of 4, 13 and 52 weeks, a card per KPI with its definition under "How it is measured", and the R3 states (loading, empty, partial when any figure is hidden, validated, stale after 30 minutes, permission denied, failed).
 
 ---
 
@@ -1749,7 +1757,7 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 | --- | --- | --- | --- |
 | F1.01 Business profile & JOD settings | W2-03 | ☑ | branch, no PR yet |
 | F1.02 Cash and account register | W2-04, W2-05 | ☑ | branch, no PR yet |
-| F1.03 Transaction intake & reconciliation | W2-06, W3a-02, W3a-03 | ☐ | |
+| F1.03 Transaction intake & reconciliation | W2-06, W3a-02, W3a-03 | ☑ | [#31](https://github.com/Shadimasarweh/rasmalak-sme/pull/31) |
 | F1.04 Jordan payment channels | W2-04, W3a-04 | ☑ | branch, no PR yet |
 | F1.05 Revenue intelligence | W3a-08 | ☑ | [#11](https://github.com/Shadimasarweh/rasmalak-sme/pull/11) (G1 sign-off pending) |
 | F1.06 Expense intelligence | W2-04, W3a-08 | ☑ | [#11](https://github.com/Shadimasarweh/rasmalak-sme/pull/11) (G1 sign-off pending) |
