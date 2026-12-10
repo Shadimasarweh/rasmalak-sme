@@ -145,6 +145,15 @@ export const MOCK_FIXTURES: MockFixture[] = [
     reply: 'MOCK report.',
   },
   {
+    // Small talk: a greeting or thanks gets a short reply in kind, with no figures.
+    name: 'assistant-small-talk',
+    when: c => c.structured && /^(hello|hi|hey|thanks|thank you|مرحبا|اهلا|أهلا|السلام عليكم|شكرا|شكراً|يسلمو)[\s!.,،]*$/i.test(c.lastUser.trim()),
+    reply: c => JSON.stringify({
+      answer: arabic(c.lastUser) ? 'أهلًا! كيف أقدر أساعدك في عملك اليوم؟' : 'Hello! How can I help with your business today?',
+      period: null, evidence_ids: [], assumptions: [], next_action: null,
+    }),
+  },
+  {
     // A structured answer that states nothing, so it passes every check.
     name: 'assistant-default',
     when: c => c.structured,

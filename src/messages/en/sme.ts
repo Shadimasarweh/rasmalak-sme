@@ -641,8 +641,8 @@ export default {
   'home.retry': 'Try again',
 
   // Documents (W3b-09, AI-02)
-  'doc.nav': 'Documents',
-  'doc.title': 'Documents',
+  'doc.nav': 'Read a document',
+  'doc.title': 'Read a document',
   'doc.description': 'Upload a supplier bill, an invoice or a receipt. Rasmalak reads it, you check what it read, and only then is anything saved.',
   'doc.back': 'Back to documents',
   'doc.uploadedAt': 'Uploaded {when}',
@@ -688,6 +688,8 @@ export default {
   'doc.failed.size': 'The file is too large to read.',
   'doc.failed.file': 'The stored file does not match the one uploaded. Upload it again.',
   'doc.failed.reading': 'The document could not be read this time.',
+  'doc.failed.service': 'The reading service can’t be reached right now. The file is saved: try reading it again in a few minutes.',
+  'doc.failed.notConfigured': 'Document reading isn’t switched on for this workspace yet.',
   'doc.review.waiting': 'This document is waiting for someone who can review documents.',
   'doc.rejected.title': 'Rejected',
   'doc.rejected.noReason': 'No reason was given.',

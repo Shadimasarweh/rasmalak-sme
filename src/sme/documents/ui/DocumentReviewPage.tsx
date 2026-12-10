@@ -148,6 +148,8 @@ function failureKey(doc: DocumentDetail): string {
   if (reason === 'content_mismatch' || reason === 'file_type' || doc.error_code === 'UNSUPPORTED_FILE_TYPE') return 'type';
   if (reason === 'too_large' || doc.error_code === 'FILE_TOO_LARGE') return 'size';
   if (reason === 'file_missing' || reason === 'hash_mismatch') return 'file';
+  if (reason === 'model_provider_error' || reason === 'model_timeout') return 'service';
+  if (reason === 'model_not_configured') return 'notConfigured';
   return 'reading';
 }
 

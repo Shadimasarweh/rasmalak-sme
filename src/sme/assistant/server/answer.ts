@@ -2,7 +2,6 @@ import 'server-only';
 import { createIntl, createIntlCache } from 'react-intl';
 import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { classifyIntent } from '@/ai/orchestrator/intentClassifier';
 import { assistantAgent } from '@/ai/agents/assistantAgent';
 import { composePrompt } from '@/ai/orchestrator/promptComposer';
 import { selectEvidence } from '@/ai/context/contextSelector';
@@ -23,6 +22,7 @@ import { runTool, type ToolCall, type ToolContext, type ToolName } from '../tool
 import { checkEvidence } from '../domain/evidenceCheck';
 import { checkRegulatory } from '../domain/regulatoryCheck';
 import { extractHiring, isHiring, missingHiring, type HiringParams } from '../domain/extract';
+import { classifyInConversation, FOLLOW_UP_RULE, hiringSaidEarlier, ownWords, type PastTurn } from '../domain/followUp';
 import { redact, type RedactionLog } from '../domain/redact';
 import type { ScenarioOverride } from '@/sme/forecast/domain/types';
 import type { AssistantReply, Awaiting, NextAction, ReplyKind, TurnOutput } from '../api/schemas';
@@ -32,6 +32,9 @@ import type { AssistantReply, Awaiting, NextAction, ReplyKind, TurnOutput } from
 // structured answer, and validate it before anyone sees it. Nothing is streamed, so validation
 // always runs before text reaches the client (step 7). A failing answer gets one retry with its
 // violations listed, then the bilingual fallback.
+//
+// It is a conversation: a follow-up carries on the topic before it, and greetings, thanks and
+// unclear messages are answered by the model in context, with the fixed replies as the fallback.
 
 export interface TurnInput {
   db: SupabaseClient; org: string; locale: 'ar' | 'en'; message: string; conversationId: string | null; correlationId: string; idem: string;
@@ -42,6 +45,9 @@ export interface TurnInput {
 // Asked from a document's screen, every question is about that document, except the ones
 // with fixed replies.
 const OUTSIDE_DOCUMENT_SCOPE: AIIntent[] = ['greeting', 'gratitude', 'out_of_scope'];
+
+/** How many earlier messages the model sees: enough to follow a conversation, bounded in tokens. */
+const HISTORY_MESSAGES = 10;
 
 interface ToolLog { tool: ToolName; denied: boolean; error: boolean; evidence_ids: string[] }
 interface Generated { reply: AssistantReply; validation: ValidationResult[]; model: string }
@@ -90,23 +96,23 @@ function safeAction(a: NextAction | null): NextAction | null {
 
 async function loadHistory(db: SupabaseClient, org: string, conversationId: string) {
   const { data, error } = await db.from('ai_messages').select('role, content_redacted, payload')
-    .eq('org_id', org).eq('conversation_id', conversationId).order('created_at', { ascending: false }).limit(8);
+    .eq('org_id', org).eq('conversation_id', conversationId).order('created_at', { ascending: false }).limit(HISTORY_MESSAGES);
   if (error) throw fromDbError(error);
   const rows = (data ?? []).reverse();
   const lastAssistant = [...rows].reverse().find(r => r.role === 'assistant');
   const awaiting = (lastAssistant?.payload as { awaiting?: Awaiting | null } | null)?.awaiting ?? null;
-  return { turns: rows.map(r => ({ role: r.role as 'user' | 'assistant', content: r.content_redacted })), awaiting };
+  return { turns: rows.map((r): PastTurn => ({ role: r.role as 'user' | 'assistant', content: r.content_redacted })), awaiting };
 }
 
-/** An answer to the assistant's own question carries on the scenario it asked about. */
-function classify(message: string, awaiting: Awaiting | null, today: string): IntentClassification {
-  if (awaiting?.scenario === 'hiring') {
+/** An answer to the assistant's own question carries on the scenario it asked about; any other follow-up, the topic before it. */
+function classify(message: string, history: { turns: PastTurn[]; awaiting: Awaiting | null }, today: string): IntentClassification {
+  if (history.awaiting?.scenario === 'hiring') {
     const found = extractHiring(message, today);
     if (found.wage_minor || found.start_date || found.count) {
       return { intent: 'scenario_request', confidence: 'high', confidenceScore: 0.9, needsClarification: false, matchedRule: 'awaiting_hiring' };
     }
   }
-  return classifyIntent(message);
+  return classifyInConversation(message, history.turns);
 }
 
 export async function answerTurn(input: TurnInput): Promise<TurnOutput> {
@@ -117,9 +123,9 @@ export async function answerTurn(input: TurnInput): Promise<TurnOutput> {
   // Step 2 before anything else: no tool or model runs for someone who may not ask.
   await callRpc(input.db, 'sme_assistant_begin', { p_org: input.org });
 
-  const history = input.conversationId ? await loadHistory(input.db, input.org, input.conversationId) : { turns: [], awaiting: null };
+  const history = input.conversationId ? await loadHistory(input.db, input.org, input.conversationId) : { turns: [] as PastTurn[], awaiting: null };
   // Only the user's own words are classified: a document's text never chooses an intent or a tool.
-  let classification = classify(input.message, history.awaiting, today);
+  let classification = classify(input.message, history, today);
   if (input.documentId && !OUTSIDE_DOCUMENT_SCOPE.includes(classification.intent)) {
     classification = { intent: 'document_question', confidence: 'high', confidenceScore: 0.9, needsClarification: false, matchedRule: 'document_scope' };
   }
@@ -139,16 +145,25 @@ export async function answerTurn(input: TurnInput): Promise<TurnOutput> {
     if (!evidence.length && toolLog.some(l => l.denied)) return { reply: reply('limitation', T.t('reply.tool_denied')), validation: [], model: 'none' };
     return generateAnswer({ T, message: input.message, evidence, history: history.turns, scope, locale: input.locale, extraAssumptions, caveat });
   };
+  // A reply in the flow of the conversation, held to the same checks; the fixed reply when there is none.
+  const converse = async (fixed: AssistantReply, answeredAs: ReplyKind, tier: 'primary' | 'flash'): Promise<Generated> => {
+    const g = await generateAnswer({ T, message: input.message, evidence, history: history.turns, scope, locale: input.locale, extraAssumptions: [], caveat: null, tier });
+    return g.reply.kind === 'answer' ? { ...g, reply: { ...g.reply, kind: answeredAs } } : { ...g, reply: fixed };
+  };
 
   let outcome: Generated;
   const canned = (r: AssistantReply): Generated => ({ reply: r, validation: [], model: 'none' });
   const intent = classification.needsClarification ? 'unclear' : classification.intent;
 
   switch (intent) {
-    case 'greeting': outcome = canned(reply('greeting', T.t('reply.greeting'))); break;
-    case 'gratitude': outcome = canned(reply('gratitude', T.t('reply.gratitude'))); break;
+    case 'greeting': outcome = await converse(reply('greeting', T.t('reply.greeting')), 'greeting', 'flash'); break;
+    case 'gratitude': outcome = await converse(reply('gratitude', T.t('reply.gratitude')), 'gratitude', 'flash'); break;
     case 'out_of_scope': outcome = canned(reply('out_of_scope', T.t('reply.out_of_scope'))); break;
-    case 'unclear': outcome = canned(reply('clarify', T.t('reply.clarify'))); break;
+    case 'unclear':
+      // The words name no topic: with the month's summary the model can answer, or ask one question.
+      await run({ tool: 'get_financial_summary' });
+      outcome = await converse(reply('clarify', T.t('reply.clarify')), 'answer', 'primary');
+      break;
     case 'document_question': {
       if (!input.documentId) {
         outcome = canned(reply('limitation', T.t('reply.document_open'), {
@@ -179,10 +194,12 @@ export async function answerTurn(input: TurnInput): Promise<TurnOutput> {
     case 'learning_request': {
       const r = await run({ tool: 'search_lessons', args: { query: input.message } });
       const first = r.evidence[0];
-      outcome = canned(reply('learning', T.t(r.evidence.length ? 'reply.learning_found' : 'reply.learning_none'), {
-        evidence: r.evidence,
-        next_action: first?.source_ref ? { kind: 'open_lesson', target: first.source_ref, label: first.label.slice(0, 80) } : { kind: 'open_page', target: '/sme/learn', label: T.t('action.open_learn') },
-      }));
+      const toLesson: NextAction = first?.source_ref
+        ? { kind: 'open_lesson', target: first.source_ref, label: first.label.slice(0, 80) }
+        : { kind: 'open_page', target: '/sme/learn', label: T.t('action.open_learn') };
+      // Explained in plain words, with the reviewed lesson as the next step.
+      outcome = await converse(reply('learning', T.t(r.evidence.length ? 'reply.learning_found' : 'reply.learning_none'), { evidence: r.evidence, next_action: toLesson }), 'answer', 'primary');
+      if (outcome.reply.kind === 'answer') outcome.reply.next_action = toLesson;
       break;
     }
 
@@ -209,8 +226,10 @@ export async function answerTurn(input: TurnInput): Promise<TurnOutput> {
     }
 
     case 'scenario_request': {
-      if (isHiring(input.message) || history.awaiting?.scenario === 'hiring') {
-        const known: HiringParams = { ...(history.awaiting?.known ?? {}), ...stripUndefined(extractHiring(input.message, today)) };
+      // "And if they start in March?" after a hiring answer is the same hire, with what was said before.
+      const said = classification.matchedRule === FOLLOW_UP_RULE ? hiringSaidEarlier(history.turns, today) : null;
+      if (isHiring(input.message) || history.awaiting?.scenario === 'hiring' || said) {
+        const known: HiringParams = { ...(said ?? {}), ...(history.awaiting?.known ?? {}), ...stripUndefined(extractHiring(input.message, today)) };
         const missing = missingHiring(known);
         if (missing.length) {
           outcome = canned(reply('question', T.t('reply.ask_hiring', { count: known.count ?? 0, missing: T.list(missing.map(m => T.t(`reply.ask_hiring.${m}`))) }), {
@@ -289,28 +308,31 @@ async function hiringEvidence(run: (c: ToolCall) => Promise<{ evidence: Evidence
 }
 
 async function generateAnswer(args: {
-  T: ReturnType<typeof texts>; message: string; evidence: EvidenceItem[]; history: Array<{ role: 'user' | 'assistant'; content: string }>;
+  T: ReturnType<typeof texts>; message: string; evidence: EvidenceItem[]; history: PastTurn[];
   scope: { organization: string; period: string }; locale: 'ar' | 'en'; extraAssumptions: string[]; caveat: string | null;
+  tier?: 'primary' | 'flash';
 }): Promise<Generated> {
   const { T } = args;
   const selection = selectEvidence(args.evidence, assistantAgent.maxContextTokens);
   const known = new Set(selection.evidence.map(e => e.id));
-  let history = args.history.slice(-6);
+  const said = ownWords(args.message, args.history);
+  let history = args.history.slice(-HISTORY_MESSAGES);
   let last: ValidationResult[] = [];
   let model = 'none';
 
   for (let attempt = 0; attempt < 2; attempt++) {
     const prompt = composePrompt(assistantAgent, { language: args.locale, evidence: selection.evidence, userMessage: args.message, conversationHistory: history, scope: args.scope });
-    const r = await orchestrator.complete({ prompt, schema: { name: 'assistant_answer', schema: AssistantAnswerSchema } });
+    const r = await orchestrator.complete({ prompt, schema: { name: 'assistant_answer', schema: AssistantAnswerSchema }, tier: args.tier });
     if (!r.ok) {
-      return { reply: reply('limitation', T.t(r.reason === 'not_configured' ? 'reply.not_configured' : 'reply.fallback'), { evidence: selection.evidence }), validation: [], model };
+      // A service that cannot be reached is said plainly, not dressed up as an answer that failed its checks.
+      return { reply: reply('limitation', T.t(r.reason === 'not_configured' ? 'reply.not_configured' : 'reply.unavailable'), { evidence: selection.evidence }), validation: [], model };
     }
     model = r.model;
     let parsed: z.infer<typeof answerSchema> | null = null;
     try { parsed = answerSchema.parse(JSON.parse(r.text)); } catch { parsed = null; }
     last = parsed
       ? validateOutput(r.text, assistantAgent, [
-          () => checkEvidence([parsed!.answer, parsed!.period ?? '', ...parsed!.assumptions].join('\n'), selection.evidence, args.message),
+          () => checkEvidence([parsed!.answer, parsed!.period ?? '', ...parsed!.assumptions].join('\n'), selection.evidence, said),
           () => checkRegulatory(parsed!.answer, parsed!.evidence_ids, selection.evidence),
           () => {
             const unknown = parsed!.evidence_ids.filter(id => !known.has(id));

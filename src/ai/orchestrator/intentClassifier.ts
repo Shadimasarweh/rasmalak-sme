@@ -153,12 +153,21 @@ function level(score: number): ConfidenceLevel {
   return score >= 0.85 ? 'high' : score >= CLARIFY_BELOW ? 'medium' : 'low';
 }
 
+const OPENERS: AIIntent[] = ['greeting', 'gratitude'];
+
 export function classifyIntent(message: string, hasAttachments = false): IntentClassification {
   const text = normalizeArabic(message);
   if (!text) return { intent: 'unclear', confidence: 'low', confidenceScore: 0, needsClarification: true };
 
   for (const rule of PATTERN_RULES) {
-    if (rule.patterns.some(p => p.test(text))) {
+    const match = rule.patterns.map(p => p.exec(text)).find(m => m !== null);
+    if (match) {
+      // "Thanks, and which invoices are overdue?" is the question, not the thanks.
+      if (OPENERS.includes(rule.intent)) {
+        const rest = text.slice(match.index + match[0].length).replace(/^[\s,،.!?؟؛:;-]+/, '');
+        const inner = rest ? classifyIntent(rest, hasAttachments) : null;
+        if (inner && inner.intent !== 'unclear') return inner;
+      }
       // A very short message gives less to go on.
       const score = text.length < 6 && rule.intent !== 'greeting' && rule.intent !== 'gratitude' ? rule.confidence - 0.2 : rule.confidence;
       return { intent: rule.intent, confidence: level(score), confidenceScore: score, needsClarification: score < CLARIFY_BELOW, matchedRule: rule.name };

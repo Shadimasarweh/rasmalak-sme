@@ -131,7 +131,7 @@ test('the documents screen reads right to left in Arabic', async ({ page }) => {
   // Registered after forceEnglish, so it runs last on every load.
   await page.addInitScript(() => localStorage.setItem('rasmalak-storage', JSON.stringify({ state: { language: 'ar', theme: 'light' } })));
   await page.goto('/sme/money/documents');
-  await expect(page.getByRole('heading', { level: 1, name: 'المستندات' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'قراءة مستند' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.getByRole('heading', { name: 'ارفع مستندًا' })).toBeVisible();
 });
